@@ -253,47 +253,62 @@ public final class CopycatTextures {
 
 	/**
 	 * Maps a quad drawn with the copycat base texture onto the copied block,
-	 * one quad per layer. Like Create's copycats, the texture is placed by
-	 * where the face sits in the block rather than by its own UVs, so every
-	 * face lines up with the closed block and with neighbouring blocks. Quads
-	 * with any other texture are left alone.
+	 * one quad per layer. Each face takes the copied block's face in the
+	 * direction it points once placed, and the texture turns along with the
+	 * part, so every facing looks like the north one turned. Quads with any
+	 * other texture are left alone.
 	 *
-	 * @param layersFor the copied layers for a side, by direction once placed
-	 * @param facing    where the quad's model faces once placed; models are
-	 *                  made facing north and turned clockwise into place
-	 * @param bakeColor whether to bake the tint into the vertices, for buffers
-	 *                  that are drawn without block colors
+	 * @param layersFor  the copied layers for a side, by direction once placed
+	 * @param facing     where the part faces; parts are made facing north and
+	 *                   turned clockwise into place
+	 * @param byPosition true for a quad that is already in place, which takes
+	 *                   the texture by where it sits in the part, like Create's
+	 *                   copycats. False for a quad still modelled facing
+	 *                   north, which follows its own UVs instead, since moving
+	 *                   parts are modelled in other poses than their resting one
+	 * @param bakeColor  whether to bake the tint into the vertices, for
+	 *                   buffers that are drawn without block colors
 	 */
 	public static List<BakedQuad> retexture(BakedQuad quad, Function<Direction, List<Face>> layersFor,
-		Direction facing, boolean bakeColor) {
+		Direction facing, boolean byPosition, boolean bakeColor) {
 		if (!quad.getSprite().contents().name().equals(BASE_TEXTURE))
 			return List.of(quad);
 		int turns = clockwiseTurns(facing);
-		Direction side = turn(quad.getDirection(), turns);
+		Direction side = byPosition ? quad.getDirection() : turn(quad.getDirection(), turns);
 		List<Face> layers = layersFor.apply(side);
 		if (layers.isEmpty())
 			return List.of(quad);
 
 		List<BakedQuad> result = new ArrayList<>(layers.size());
 		for (Face layer : layers)
-			result.add(retexture(quad, layer, side, turns, bakeColor));
+			result.add(retexture(quad, layer, side, turns, byPosition, bakeColor));
 		return result;
 	}
 
-	private static BakedQuad retexture(BakedQuad quad, Face face, Direction side, int turns, boolean bakeColor) {
+	private static BakedQuad retexture(BakedQuad quad, Face face, Direction side, int turns, boolean byPosition,
+		boolean bakeColor) {
+		TextureAtlasSprite base = quad.getSprite();
+		// Where the face would point on the same part facing north
+		Direction northSide = turn(side, 4 - turns);
 		int[] data = quad.getVertices().clone();
 		for (int i = 0; i < 4; i++) {
 			int offset = i * STRIDE;
-			float x = Float.intBitsToFloat(data[offset]);
-			float y = Float.intBitsToFloat(data[offset + 1]);
-			float z = Float.intBitsToFloat(data[offset + 2]);
-			for (int turn = 0; turn < turns; turn++) {
-				float turnedX = 1 - z;
-				z = x;
-				x = turnedX;
+			float s, t;
+			if (byPosition) {
+				float x = Float.intBitsToFloat(data[offset]);
+				float y = Float.intBitsToFloat(data[offset + 1]);
+				float z = Float.intBitsToFloat(data[offset + 2]);
+				for (int turn = 0; turn < turns; turn++) {
+					float turnedX = z;
+					z = 1 - x;
+					x = turnedX;
+				}
+				s = Mth.clamp(faceS(northSide, x, z), 0, 1);
+				t = Mth.clamp(faceT(northSide, y, z), 0, 1);
+			} else {
+				s = (Float.intBitsToFloat(data[offset + UV]) - base.getU0()) / (base.getU1() - base.getU0());
+				t = (Float.intBitsToFloat(data[offset + UV + 1]) - base.getV0()) / (base.getV1() - base.getV0());
 			}
-			float s = Mth.clamp(faceS(side, x, z), 0, 1);
-			float t = Mth.clamp(faceT(side, y, z), 0, 1);
 			data[offset + UV] = Float.floatToRawIntBits(face.u(s, t));
 			data[offset + UV + 1] = Float.floatToRawIntBits(face.v(s, t));
 			if (bakeColor && face.color() != -1)
@@ -365,7 +380,7 @@ public final class CopycatTextures {
 	private static List<BakedQuad> retextureAll(List<BakedQuad> quads, List<List<Face>> layers, Direction facing) {
 		List<BakedQuad> result = new ArrayList<>(quads.size());
 		for (BakedQuad quad : quads)
-			result.addAll(retexture(quad, side -> layers.get(side.get3DDataValue()), facing, true));
+			result.addAll(retexture(quad, side -> layers.get(side.get3DDataValue()), facing, false, true));
 		return result;
 	}
 

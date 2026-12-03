@@ -19,6 +19,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.client.ChunkRenderTypeSet;
 import net.minecraftforge.client.model.data.ModelData;
@@ -81,11 +82,14 @@ public class CopycatTrainPartModel extends BakedModelWrapperWithData {
 		Map<Direction, List<Face>> faces = new EnumMap<>(Direction.class);
 		List<BakedQuad> result = new ArrayList<>(quads.size());
 		// Block models are already turned into place by their blockstate
+		Direction facing = state != null && state.hasProperty(HorizontalDirectionalBlock.FACING)
+			? state.getValue(HorizontalDirectionalBlock.FACING)
+			: Direction.NORTH;
 		for (BakedQuad quad : quads)
 			result.addAll(CopycatTextures.retexture(quad,
 				direction -> faces.computeIfAbsent(direction,
 					d -> CopycatTextures.resolve(material, d, wrappedData, null, pos)),
-				Direction.NORTH, false));
+				facing, true, false));
 		return result;
 	}
 
