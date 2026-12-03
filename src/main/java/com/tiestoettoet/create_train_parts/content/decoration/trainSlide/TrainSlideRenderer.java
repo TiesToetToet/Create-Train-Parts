@@ -143,7 +143,9 @@ public class TrainSlideRenderer extends SafeBlockEntityRenderer<TrainSlideBlockE
             if (facing == Direction.WEST && face != Direction.UP && face != Direction.DOWN)
                 face = face.getClockWise();
 
-            int variant = CTPartialModels.variantCode(facing, connectedState, face);
+            // The per-facing models turn their tops to keep casing connections lined up
+            // with the world, but copycats turn with the part, so they always use north's
+            int variant = CTPartialModels.variantCode(copycat ? Direction.NORTH : facing, connectedState, face);
             SuperByteBuffer partial_top = CopycatTextures.variant(AllPartialModels.TRAIN_SLIDE_TOP.get(blockTexture), state, variant, copycatFaces, facing);
             SuperByteBuffer partial_centre = CopycatTextures.variant(AllPartialModels.TRAIN_SLIDE_CENTRE.get(blockTexture), state, variant, copycatFaces, facing);
             SuperByteBuffer partial_block = CopycatTextures.variant(AllPartialModels.TRAIN_SLIDE.get(blockTexture), state, variant, copycatFaces, facing);

@@ -539,7 +539,9 @@ public class TrainStepRenderer extends SafeBlockEntityRenderer<TrainStepBlockEnt
                 if (facing == Direction.WEST && face != Direction.UP && face != Direction.DOWN)
                     face = face.getClockWise();
 
-                int variant = CTPartialModels.variantCode(facing, connectedState, face);
+                // The per-facing models turn their tops to keep casing connections lined up
+                // with the world, but copycats turn with the part, so they always use north's
+                int variant = CTPartialModels.variantCode(copycat ? Direction.NORTH : facing, connectedState, face);
                 SuperByteBuffer partial_move = CopycatTextures.variant(AllPartialModels.TRAIN_STEP_MOVE.get(blockTexture), state, variant, copycatFaces, facing);
                 SuperByteBuffer partial_flap = CopycatTextures.variant(AllPartialModels.TRAIN_STEP_FLAP.get(blockTexture), state, variant, copycatFaces, facing);
                 SuperByteBuffer partial_block = CopycatTextures.variant(AllPartialModels.TRAIN_STEP.get(blockTexture), state, variant, copycatFaces, facing);
