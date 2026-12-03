@@ -117,6 +117,15 @@ public final class BellowCollisionGeometry {
     }
 
     /**
+     * Whether both frames open towards the other bellow, which is required for
+     * a connection between them to make sense.
+     */
+    public static boolean openTowardsEachOther(Vec3 first, Vec3 firstOutward, Vec3 second, Vec3 secondOutward) {
+        Vec3 between = second.subtract(first);
+        return firstOutward.dot(between) > 0 && secondOutward.dot(between) < 0;
+    }
+
+    /**
      * @param firstUp       unit vector pointing up in the first carriage's
      *                      frame, so the curve drops below the frame along the
      *                      carriage's own vertical and stays attached to it on
@@ -188,6 +197,12 @@ public final class BellowCollisionGeometry {
                 if (firstBellow.facing() != secondBellow.facing().getOpposite())
                     continue;
                 if (!firstBellow.size().equals(secondBellow.size()))
+                    continue;
+                // Opposite facings alone also match the front bellow of one
+                // carriage with the rear bellow of the next, which would loop
+                // the curve back through both carriages.
+                if (!openTowardsEachOther(firstBellow.position(), firstBellow.outward(),
+                        secondBellow.position(), secondBellow.outward()))
                     continue;
 
                 double distanceSqr = firstBellow.position().distanceToSqr(secondBellow.position());
