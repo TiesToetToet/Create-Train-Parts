@@ -104,6 +104,14 @@ repositories {
     maven {
         url "https://cursemaven.com"
     }
+    exclusiveContent {
+        forRepository { maven { url = "https://maven.ryanhcode.dev/releases" } } // Sable Companion
+        filter { includeGroup "dev.ryanhcode.sable-companion" }
+    }
+    exclusiveContent {
+        forRepository { maven { url = "https://api.modrinth.com/maven" } }
+        filter { includeGroup "maven.modrinth" }
+    }
 }
 
 base {
@@ -157,6 +165,17 @@ dependencies {
     compileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}")
     runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}")
     implementation("com.tterrag.registrate:Registrate:${registrate_version}")
+    // Sable trains, only for testing the bellow compat in runClient
+    localRuntime "maven.modrinth:sable:fg9dTRz9"
+    localRuntime "maven.modrinth:create-aeronautics:demX2roU"
+    localRuntime "maven.modrinth:loconautics:UFlwCsft"
+    // Falls back to no-op defaults unless Sable itself is installed
+    jarJar(implementation("dev.ryanhcode.sable-companion:sable-companion-common-${minecraft_version}")) {
+        version {
+            strictly "[${sable_companion_version},2.0.0)"
+            prefer sable_companion_version
+        }
+    }
 
 //    localRuntime "curse.maven:create-better-fps-1217518:6968199"
 //    localRuntime "curse.maven:sodium-394468:6382651"

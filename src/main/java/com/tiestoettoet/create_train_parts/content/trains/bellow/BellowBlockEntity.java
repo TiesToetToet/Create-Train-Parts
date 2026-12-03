@@ -2,6 +2,7 @@ package com.tiestoettoet.create_train_parts.content.trains.bellow;
 
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.tiestoettoet.create_train_parts.compat.sable.SableBellowConnections;
 import com.tiestoettoet.create_train_parts.foundation.collision.BellowSize;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -18,6 +19,21 @@ public class BellowBlockEntity extends SmartBlockEntity {
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        // Bellows on Sable sub-levels are connected client side, see there.
+        if (level != null && level.isClientSide)
+            SableBellowConnections.onLoad(this);
+    }
+
+    @Override
+    public void invalidate() {
+        super.invalidate();
+        if (level != null && level.isClientSide)
+            SableBellowConnections.onUnload(this);
     }
 
     public BellowSize getSize() {

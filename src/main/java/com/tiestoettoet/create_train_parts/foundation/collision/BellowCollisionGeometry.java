@@ -117,6 +117,15 @@ public final class BellowCollisionGeometry {
     }
 
     /**
+     * Same as above for frames that may be tilted, see the parameters below.
+     */
+    public static List<BellowSegment> buildSegments(Vec3 first, Vec3 firstOutward, Vec3 firstUp,
+            Vec3 second, Vec3 secondOutward, Vec3 secondUp, BellowSize size) {
+        return buildSegments(first, firstOutward, firstUp, second, secondOutward, secondUp, size,
+                RENDER_SEGMENT_LENGTH);
+    }
+
+    /**
      * Whether both frames open towards the other bellow, which is required for
      * a connection between them to make sense.
      */
