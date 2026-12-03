@@ -95,6 +95,7 @@ public class CopycatTrainSlideBlock extends TrainSlideBlock implements TrainPart
 		refresh(level, pos);
 		refresh(level, (BlockPos) neighbors.get("left").get("pos"));
 		refresh(level, (BlockPos) neighbors.get("right").get("pos"));
+		syncRow(level, pos);
 	}
 
 	private static void refresh(Level level, BlockPos pos) {
