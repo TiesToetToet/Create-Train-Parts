@@ -7,7 +7,10 @@ import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.foundation.data.SharedProperties;
 import com.tiestoettoet.create_train_parts.content.contraptions.behaviour.StepMovingInteraction;
 import com.tiestoettoet.create_train_parts.content.decoration.encasing.EncasedCTBehaviour;
+import com.tiestoettoet.create_train_parts.content.decoration.slidingWindow.CopycatSlidingWindowBlock;
 import com.tiestoettoet.create_train_parts.content.decoration.slidingWindow.SlidingWindowBlock;
+import com.tiestoettoet.create_train_parts.content.decoration.trainSlide.CopycatTrainSlideBlock;
+import com.tiestoettoet.create_train_parts.content.decoration.trainStep.CopycatTrainStepBlock;
 import com.tiestoettoet.create_train_parts.content.decoration.trainSlide.TrainSlideBlock;
 import com.tiestoettoet.create_train_parts.content.decoration.trainStep.TrainStepBlock;
 import com.tiestoettoet.create_train_parts.content.decoration.trainStep.TrainStepGenerator;
@@ -85,6 +88,18 @@ public class AllBlocks {
 									() -> com.simibubi.create.AllSpriteShifts.RAILWAY_CASING))
 					.register();
 
+	public static final BlockEntry<CopycatTrainStepBlock> TRAIN_STEP_COPYCAT = REGISTRATE
+					.block("train_step_copycat", CopycatTrainStepBlock::new)
+					.transform(BuilderTransformers.copycatTrainStep())
+					.lang("Copycat Train Step")
+					.register();
+
+	public static final BlockEntry<CopycatTrainSlideBlock> TRAIN_SLIDE_COPYCAT = REGISTRATE
+					.block("train_slide_copycat", CopycatTrainSlideBlock::new)
+					.transform(BuilderTransformers.copycatTrainSlide())
+					.lang("Copycat Train Slide")
+					.register();
+
 	public static final BlockEntry<SlidingWindowBlock> GLASS_SLIDING_WINDOW = REGISTRATE
 					.block("glass_sliding_window", SlidingWindowBlock::new)
 					.properties(p -> p.mapColor(MapColor.COLOR_LIGHT_BLUE)
@@ -125,6 +140,12 @@ public class AllBlocks {
 									.sound(SoundType.NETHERITE_BLOCK))
 					.transform(BuilderTransformers.slidingWindow("train",
 									() -> com.simibubi.create.AllSpriteShifts.RAILWAY_CASING))
+					.register();
+
+	public static final BlockEntry<CopycatSlidingWindowBlock> COPYCAT_SLIDING_WINDOW = REGISTRATE
+					.block("copycat_sliding_window", CopycatSlidingWindowBlock::new)
+					.transform(BuilderTransformers.copycatSlidingWindow())
+					.lang("Copycat Sliding Window")
 					.register();
 
 	public static final BlockEntry<CrossingBlock> CROSSING = REGISTRATE.block("crossing", CrossingBlock::new)

@@ -1,5 +1,8 @@
 package com.tiestoettoet.create_train_parts.content.decoration.slidingWindow;
 
+import com.tiestoettoet.create_train_parts.foundation.block.copycat.CopycatMaterialBehaviour;
+import com.tiestoettoet.create_train_parts.foundation.block.copycat.TrainPartCopycat;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import com.simibubi.create.AllKeys;
 import com.simibubi.create.api.contraption.BlockMovementChecks;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
@@ -77,7 +80,15 @@ public class SlidingWindowBlockEntity extends SmartBlockEntity implements IHaveG
     }
 
     @Override
+    public ModelData getModelData() {
+        CopycatMaterialBehaviour material = getBehaviour(CopycatMaterialBehaviour.TYPE);
+        return material == null ? super.getModelData() : material.getModelData();
+    }
+
+    @Override
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+        if (getBlockState().getBlock() instanceof TrainPartCopycat)
+            behaviours.add(new CopycatMaterialBehaviour(this));
         behaviours.add(selectionMode = new SlidingWindowOptionBehaviour<>(SelectionMode.class,
                 CreateTrainPartsLang.translateDirect("sliding_window.mode"), this, new SlidingWindowModeSlot(), be -> ((SlidingWindowBlockEntity) be).collectSlidingWindowGroup()));
 

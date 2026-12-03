@@ -28,6 +28,8 @@ MATERIALS = {
     "brass": "create:block/brass_casing",
     "copper": "create:block/copper_casing",
     "train": "create:block/railway_casing",
+    # Copycat parts draw the copycat base, and CopycatTextures swaps in the copied block
+    "copycat": "create:block/copycat_base",
 }
 
 # Must match Direction.get3DDataValue()

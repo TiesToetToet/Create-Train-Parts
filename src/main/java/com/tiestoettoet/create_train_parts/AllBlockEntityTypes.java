@@ -19,14 +19,15 @@ public class AllBlockEntityTypes {
 					.renderer(() -> AllBlockEntityRenderers::trainStepRenderer)
 					.validBlocks(AllBlocks.TRAIN_STEP_ANDESITE, AllBlocks.TRAIN_STEP_BRASS,
 									AllBlocks.TRAIN_STEP_COPPER,
-									AllBlocks.TRAIN_STEP_TRAIN)
+									AllBlocks.TRAIN_STEP_TRAIN, AllBlocks.TRAIN_STEP_COPYCAT)
 					.register();
 
 	public static final BlockEntityEntry<TrainSlideBlockEntity> TRAIN_SLIDE = REGISTRATE
 					.blockEntity("train_slide", TrainSlideBlockEntity::new)
 					.renderer(() -> AllBlockEntityRenderers::trainSlideRenderer)
 					.validBlocks(AllBlocks.TRAIN_SLIDE_ANDESITE, AllBlocks.TRAIN_SLIDE_BRASS,
-									AllBlocks.TRAIN_SLIDE_COPPER, AllBlocks.TRAIN_SLIDE_TRAIN)
+									AllBlocks.TRAIN_SLIDE_COPPER, AllBlocks.TRAIN_SLIDE_TRAIN,
+									AllBlocks.TRAIN_SLIDE_COPYCAT)
 					.register();
 
 	public static final BlockEntityEntry<SlidingWindowBlockEntity> SLIDING_WINDOW = REGISTRATE
@@ -34,7 +35,7 @@ public class AllBlockEntityTypes {
 					.renderer(() -> AllBlockEntityRenderers::slidingWindowRenderer)
 					.validBlocks(AllBlocks.GLASS_SLIDING_WINDOW, AllBlocks.ANDESITE_SLIDING_WINDOW,
 									AllBlocks.BRASS_SLIDING_WINDOW, AllBlocks.COPPER_SLIDING_WINDOW,
-									AllBlocks.TRAIN_SLIDING_WINDOW)
+									AllBlocks.TRAIN_SLIDING_WINDOW, AllBlocks.COPYCAT_SLIDING_WINDOW)
 					.register();
 
 

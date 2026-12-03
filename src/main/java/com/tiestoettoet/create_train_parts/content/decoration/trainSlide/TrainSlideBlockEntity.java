@@ -1,5 +1,8 @@
 package com.tiestoettoet.create_train_parts.content.decoration.trainSlide;
 
+import com.tiestoettoet.create_train_parts.foundation.block.copycat.CopycatMaterialBehaviour;
+import com.tiestoettoet.create_train_parts.foundation.block.copycat.TrainPartCopycat;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import com.simibubi.create.content.contraptions.AssemblyException;
 import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorBlock;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
@@ -43,6 +46,12 @@ public class TrainSlideBlockEntity extends SmartBlockEntity {
 
         if (tag.contains("ForceOpen"))
             openObj = tag.getBoolean("ForceOpen");
+    }
+
+    @Override
+    public ModelData getModelData() {
+        CopycatMaterialBehaviour material = getBehaviour(CopycatMaterialBehaviour.TYPE);
+        return material == null ? super.getModelData() : material.getModelData();
     }
 
     @Override
@@ -124,6 +133,8 @@ public class TrainSlideBlockEntity extends SmartBlockEntity {
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+        if (getBlockState().getBlock() instanceof TrainPartCopycat)
+            behaviours.add(new CopycatMaterialBehaviour(this));
     }
 
     public static boolean isOpen(BlockState state) {

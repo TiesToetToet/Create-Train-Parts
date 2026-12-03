@@ -10,6 +10,7 @@ import com.tiestoettoet.create_train_parts.AllBlocks;
 
 import com.tiestoettoet.create_train_parts.content.decoration.slidingWindow.SlidingWindowBlockEntity;
 import com.tiestoettoet.create_train_parts.foundation.block.WrenchableHorizontalDirectionalBlock;
+import com.tiestoettoet.create_train_parts.foundation.block.copycat.CopycatMaterialBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
@@ -180,6 +181,8 @@ public class TrainStepBlock extends WrenchableHorizontalDirectionalBlock impleme
             return TrainStepType.COPPER;
         } else if (item.getItem() == AllBlocks.TRAIN_STEP_TRAIN.asItem()) {
             return TrainStepType.TRAIN;
+        } else if (item.getItem() == AllBlocks.TRAIN_STEP_COPYCAT.asItem()) {
+            return TrainStepType.COPYCAT;
         }
         // else if (item.is(AllBlocks.TRAIN_STEP_TRAIN.asItem())) {
         // return TrainStepType.TRAIN;
@@ -488,10 +491,12 @@ public class TrainStepBlock extends WrenchableHorizontalDirectionalBlock impleme
             boolean blockRight = false;
             // check if the neighbour block is the same trainstepblock type
             if (nextLeftState.getBlock() instanceof TrainStepBlock && nextLeftState.getValue(FACING) == facing
-                    && state.getValue(TYPE) == nextLeftState.getValue(TYPE))
+                    && state.getValue(TYPE) == nextLeftState.getValue(TYPE)
+                    && CopycatMaterialBehaviour.sameMaterial(level, pos, nextLeftPos))
                 blockLeft = true;
             if (nextRightState.getBlock() instanceof TrainStepBlock && nextRightState.getValue(FACING) == facing
-                    && state.getValue(TYPE) == nextRightState.getValue(TYPE))
+                    && state.getValue(TYPE) == nextRightState.getValue(TYPE)
+                    && CopycatMaterialBehaviour.sameMaterial(level, pos, nextRightPos))
                 blockRight = true;
             if (blockLeft && blockRight) {
                 finalState = state.setValue(CONNECTED, ConnectedState.BOTH);
@@ -512,10 +517,12 @@ public class TrainStepBlock extends WrenchableHorizontalDirectionalBlock impleme
             boolean blockLeft = false;
             boolean blockRight = false;
             if (nextLeftState.getBlock() instanceof TrainStepBlock && nextLeftState.getValue(FACING) == facing
-                    && state.getValue(TYPE) == nextLeftState.getValue(TYPE))
+                    && state.getValue(TYPE) == nextLeftState.getValue(TYPE)
+                    && CopycatMaterialBehaviour.sameMaterial(level, pos, nextLeftPos))
                 blockLeft = true;
             if (nextRightState.getBlock() instanceof TrainStepBlock && nextRightState.getValue(FACING) == facing
-                    && state.getValue(TYPE) == nextRightState.getValue(TYPE))
+                    && state.getValue(TYPE) == nextRightState.getValue(TYPE)
+                    && CopycatMaterialBehaviour.sameMaterial(level, pos, nextRightPos))
                 blockRight = true;
             if (blockLeft && blockRight) {
                 finalState = state.setValue(CONNECTED, ConnectedState.BOTH);

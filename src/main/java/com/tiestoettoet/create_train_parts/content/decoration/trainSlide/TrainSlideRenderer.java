@@ -1,5 +1,9 @@
 package com.tiestoettoet.create_train_parts.content.decoration.trainSlide;
 
+import com.tiestoettoet.create_train_parts.foundation.block.copycat.CopycatMaterialBehaviour;
+import com.tiestoettoet.create_train_parts.foundation.block.copycat.TrainPartCopycat;
+import com.tiestoettoet.create_train_parts.foundation.render.CopycatTextures;
+import javax.annotation.Nullable;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.AllSpriteShifts;
 import com.simibubi.create.content.contraptions.ContraptionWorld;
@@ -57,7 +61,8 @@ public class TrainSlideRenderer extends SafeBlockEntityRenderer<TrainSlideBlockE
                 ms,
                 buffer,
                 light,
-                null
+                null,
+                CopycatMaterialBehaviour.getMaterial(be.getLevel(), be.getBlockPos())
         );
     }
 
@@ -69,7 +74,8 @@ public class TrainSlideRenderer extends SafeBlockEntityRenderer<TrainSlideBlockE
             PoseStack ms,
             MultiBufferSource buffer,
             int light,
-            ContraptionMatrices matrices
+            ContraptionMatrices matrices,
+            @Nullable BlockState material
     ) {
 
         if (!(state.getBlock() instanceof TrainSlideBlock))
@@ -92,7 +98,10 @@ public class TrainSlideRenderer extends SafeBlockEntityRenderer<TrainSlideBlockE
         };
 
         float exponentialValue = animValue * animValue;
-        VertexConsumer vb = buffer.getBuffer(RenderType.cutoutMipped());
+        // Copycat slides take their textures from the copied block instead of a casing sheet
+        boolean copycat = state.getBlock() instanceof TrainPartCopycat;
+        CopycatTextures.Faces copycatFaces = copycat ? CopycatTextures.faces(material, world, pos, state) : null;
+        VertexConsumer vb = buffer.getBuffer(copycatFaces != null ? copycatFaces.renderType() : RenderType.cutoutMipped());
 
         ResourceLocation blockTexture = BuiltInRegistries.BLOCK.getKey(state.getBlock());
         String blockTexturePath = blockTexture.getPath();
@@ -135,13 +144,13 @@ public class TrainSlideRenderer extends SafeBlockEntityRenderer<TrainSlideBlockE
                 face = face.getClockWise();
 
             int variant = CTPartialModels.variantCode(facing, connectedState, face);
-            SuperByteBuffer partial_top = CTPartialModels.get(AllPartialModels.TRAIN_SLIDE_TOP.get(blockTexture), state, variant);
-            SuperByteBuffer partial_centre = CTPartialModels.get(AllPartialModels.TRAIN_SLIDE_CENTRE.get(blockTexture), state, variant);
-            SuperByteBuffer partial_block = CTPartialModels.get(AllPartialModels.TRAIN_SLIDE.get(blockTexture), state, variant);
-            SuperByteBuffer partial_bottom = CTPartialModels.get(AllPartialModels.TRAIN_SLIDE_BOTTOM.get(blockTexture), state, variant);
+            SuperByteBuffer partial_top = CopycatTextures.variant(AllPartialModels.TRAIN_SLIDE_TOP.get(blockTexture), state, variant, copycatFaces, facing);
+            SuperByteBuffer partial_centre = CopycatTextures.variant(AllPartialModels.TRAIN_SLIDE_CENTRE.get(blockTexture), state, variant, copycatFaces, facing);
+            SuperByteBuffer partial_block = CopycatTextures.variant(AllPartialModels.TRAIN_SLIDE.get(blockTexture), state, variant, copycatFaces, facing);
+            SuperByteBuffer partial_bottom = CopycatTextures.variant(AllPartialModels.TRAIN_SLIDE_BOTTOM.get(blockTexture), state, variant, copycatFaces, facing);
 
-            CTSpriteShiftEntry spriteShift;
-            switch (blockTexturePath) {
+            CTSpriteShiftEntry spriteShift = null;
+            if (!copycat) switch (blockTexturePath) {
                 case "train_slide_andesite" -> spriteShift = AllSpriteShifts.ANDESITE_CASING;
                 case "train_slide_brass" -> spriteShift = AllSpriteShifts.BRASS_CASING;
                 case "train_slide_copper" -> spriteShift = AllSpriteShifts.COPPER_CASING;
@@ -157,7 +166,7 @@ public class TrainSlideRenderer extends SafeBlockEntityRenderer<TrainSlideBlockE
                 }
             }
 
-            if (spriteShift == null) {
+            if (spriteShift == null && !copycat) {
                 return;
             }
 
@@ -167,6 +176,11 @@ public class TrainSlideRenderer extends SafeBlockEntityRenderer<TrainSlideBlockE
             float u = (column) / 8f;
             float v = (row) / 8f;
 
+            if (spriteShift != null)
+                for (SuperByteBuffer part : new SuperByteBuffer[] { partial_block, partial_top, partial_centre, partial_bottom })
+                    if (part != null)
+                        part.shiftUVtoSheet(spriteShift, u, v, 8);
+
 			if (partial_block != null) {
 				BlockPos blockPos = pos;
 				int blockLight = getSafeLight(world, blockPos, light);
@@ -175,14 +189,12 @@ public class TrainSlideRenderer extends SafeBlockEntityRenderer<TrainSlideBlockE
 					partial_block
 						.transform(ms)
 						.rotateCentered(Mth.DEG_TO_RAD * rotationAngle, Direction.Axis.Y)
-						.shiftUVtoSheet(spriteShift, u, v, 8)
 						.light(blockLight)
 						.useLevelLight(world, matrices.getWorld())
 						.renderInto(matrices.getViewProjection(), vb);
 				} else {
 					partial_block
 						.rotateCentered(Mth.DEG_TO_RAD * rotationAngle, Direction.Axis.Y)
-						.shiftUVtoSheet(spriteShift, u, v, 8)
 						.light(blockLight)
 						.renderInto(ms, vb);
 				}
@@ -198,14 +210,12 @@ public class TrainSlideRenderer extends SafeBlockEntityRenderer<TrainSlideBlockE
 						.transform(ms)
 						.translate(moveOffsetC.x, moveOffsetC.y, moveOffsetC.z)
 						.rotateCentered(Mth.DEG_TO_RAD * rotationAngle, Direction.Axis.Y)
-						.shiftUVtoSheet(spriteShift, u, v, 8)
 						.light(centreLight)
 						.useLevelLight(world, matrices.getWorld())
 						.renderInto(matrices.getViewProjection(), vb);
 				} else {
 					partial_centre.translate(moveOffsetC.x, moveOffsetC.y, moveOffsetC.z)
 						.rotateCentered(Mth.DEG_TO_RAD * rotationAngle, Direction.Axis.Y)
-						.shiftUVtoSheet(spriteShift, u, v, 8)
 						.light(centreLight)
 						.renderInto(ms, vb);
 				}
@@ -220,14 +230,12 @@ public class TrainSlideRenderer extends SafeBlockEntityRenderer<TrainSlideBlockE
 					partial_top
 						.transform(ms)
 						.translate(moveOffsetT.x, moveOffsetT.y, moveOffsetT.z)
-						.shiftUVtoSheet(spriteShift, u, v, 8)
 						.rotateCentered(Mth.DEG_TO_RAD * rotationAngle, Direction.Axis.Y)
 						.light(topLight)
 						.useLevelLight(world, matrices.getWorld())
 						.renderInto(matrices.getViewProjection(), vb);
 				} else {
 					partial_top.translate(moveOffsetT.x, moveOffsetT.y, moveOffsetT.z)
-						.shiftUVtoSheet(spriteShift, u, v, 8)
 						.rotateCentered(Mth.DEG_TO_RAD * rotationAngle, Direction.Axis.Y)
 						.light(topLight)
 						.renderInto(ms, vb);
@@ -244,14 +252,12 @@ public class TrainSlideRenderer extends SafeBlockEntityRenderer<TrainSlideBlockE
 						.transform(ms)
 						.translate(moveOffsetB.x, moveOffsetB.y, moveOffsetB.z)
 						.rotateCentered(Mth.DEG_TO_RAD * rotationAngle, Direction.Axis.Y)
-						.shiftUVtoSheet(spriteShift, u, v, 8)
 						.light(bottomLight)
 						.useLevelLight(world, matrices.getWorld())
 						.renderInto(matrices.getViewProjection(), vb);
 				} else {
 					partial_bottom.translate(moveOffsetB.x, moveOffsetB.y, moveOffsetB.z)
 						.rotateCentered(Mth.DEG_TO_RAD * rotationAngle, Direction.Axis.Y)
-						.shiftUVtoSheet(spriteShift, u, v, 8)
 						.light(bottomLight)
 						.renderInto(ms, vb);
 				}
