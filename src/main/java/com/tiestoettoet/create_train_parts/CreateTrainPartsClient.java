@@ -45,6 +45,9 @@ public class CreateTrainPartsClient {
         modEventBus.addListener(CreateTrainPartsClient::clientInit);
 
         AllInstanceTypes.init();
+        // Partial models must exist before the first model bake, which can run
+        // alongside client setup, or they stay unbaked until a resource reload.
+        AllPartialModels.init();
 
 //        AllCreateTrainPartsPonderScenes.register();
 
@@ -55,7 +58,6 @@ public class CreateTrainPartsClient {
         SuperByteBufferCache.getInstance().registerCompartment(CachedBuffers.PARTIAL);
         SuperByteBufferCache.getInstance().registerCompartment(CTPartialModels.CT_PARTIAL);
 
-        AllPartialModels.init();
         PonderIndex.addPlugin(new CreateTrainPartsPonderPlugin());
     }
 }
