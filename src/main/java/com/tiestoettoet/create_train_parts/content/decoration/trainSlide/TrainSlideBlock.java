@@ -1,5 +1,6 @@
 package com.tiestoettoet.create_train_parts.content.decoration.trainSlide;
 
+import com.tiestoettoet.create_train_parts.content.decoration.TrainPartRow;
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
@@ -64,6 +65,27 @@ public class TrainSlideBlock extends WrenchableHorizontalDirectionalBlock
 
     public static final EnumProperty<TrainSlideType> TYPE = EnumProperty.create("type", TrainSlideType.class);
 
+    private static final TrainPartRow.Properties ROW = new TrainPartRow.Properties(OPEN, POWERED, VISIBLE);
+
+    /**
+     * Parts join up into a row with neighbours of the same kind facing the same
+     * way, which for copycats also copy the same block.
+     */
+    static boolean joinsRow(Level level, BlockPos pos, BlockState state, BlockPos otherPos) {
+        BlockState other = level.getBlockState(otherPos);
+        return other.getBlock() instanceof TrainSlideBlock && other.getValue(FACING) == state.getValue(FACING)
+                && other.getValue(TYPE) == state.getValue(TYPE)
+                && CopycatMaterialBehaviour.sameMaterial(level, pos, otherPos);
+    }
+
+    /**
+     * Opens the whole row when it is powered or partly open, see
+     * {@link TrainPartRow#sync}.
+     */
+    static void syncRow(Level level, BlockPos pos) {
+        TrainPartRow.sync(level, pos, TrainSlideBlock::joinsRow, ROW);
+    }
+
     public TrainSlideBlock(Properties properties) {
         super(properties);
     }
@@ -92,6 +114,8 @@ public class TrainSlideBlock extends WrenchableHorizontalDirectionalBlock
                 trainSlideBlockEntity.setNeighborState(state);
             }
         }
+        if (!level.isClientSide && !oldState.is(this))
+            syncRow(level, pos);
     }
 
     @Override
@@ -122,12 +146,12 @@ public class TrainSlideBlock extends WrenchableHorizontalDirectionalBlock
         BlockState leftState = level.getBlockState(pos.relative(facing.getCounterClockWise()));
         BlockState rightState = level.getBlockState(pos.relative(facing.getClockWise()));
 
-        if (leftState.getBlock() instanceof TrainSlideBlock && leftState.hasProperty(OPEN)
-                && leftState.getValue(OPEN)) {
+        if (leftState.getBlock() instanceof TrainSlideBlock && leftState.getValue(FACING) == facing
+                && leftState.getValue(TYPE) == type && leftState.getValue(OPEN)) {
             open = true;
         }
-        if (rightState.getBlock() instanceof TrainSlideBlock && rightState.hasProperty(OPEN)
-                && rightState.getValue(OPEN)) {
+        if (rightState.getBlock() instanceof TrainSlideBlock && rightState.getValue(FACING) == facing
+                && rightState.getValue(TYPE) == type && rightState.getValue(OPEN)) {
             open = true;
         }
 
@@ -148,7 +172,7 @@ public class TrainSlideBlock extends WrenchableHorizontalDirectionalBlock
             // System.out.println(state);
             return stateForPlacement.setValue(OPEN, open)
                     .setValue(VISIBLE, !open)
-                    .setValue(POWERED, open)
+                    .setValue(POWERED, level.hasNeighborSignal(pos))
                     .setValue(FACING, facing)
                     .setValue(CONNECTED, state.getValue(CONNECTED))
                     .setValue(TYPE, type);
@@ -205,69 +229,8 @@ public class TrainSlideBlock extends WrenchableHorizontalDirectionalBlock
 
     public void toggle(BlockState state, Level level, BlockPos pos, @Nullable Player player, String ignore,
             Boolean open, int flags) {
-        state = state.cycle(OPEN);
-        // level.setBlock(pos, blockstate, 2);
-        if (ignore == null) {
-            ignore = "";
-        }
-        if (open == null)
-            open = state.cycle(OPEN).getValue(OPEN);
-        // if (!open)
-        // state = state.setValue(VISIBLE, true);
-        Direction facing = state.getValue(FACING);
-        BlockState otherSlideLeftState = null;
-        BlockState otherSlideRightState = null;
-        BlockPos otherSlideLeft = null;
-        BlockPos otherSlideRight = null;
-        // System.out.println("Toggle called with state: " + state + ", pos: " + pos +
-        // ", player: " + player
-        // + ", ignore: " + ignore + ", open: " + open + ", flags: " + flags);
-        if (state.getValue(CONNECTED) == ConnectedState.BOTH) {
-            otherSlideLeftState = (BlockState) getNeighbors(level, pos).get("left").get("state");
-            otherSlideRightState = (BlockState) getNeighbors(level, pos).get("right").get("state");
-            if (otherSlideLeftState.getBlock() instanceof TrainSlideBlock
-                    && otherSlideLeftState.getValue(FACING) == facing
-                    && !ignore.equals("left")) {
-                otherSlideLeftState = otherSlideLeftState.setValue(OPEN, open).setValue(POWERED,
-                        state.getValue(POWERED));
-                otherSlideLeft = (BlockPos) getNeighbors(level, pos).get("left").get("pos");
-                toggle(otherSlideLeftState, level, otherSlideLeft, player, "right", open, flags);
-            }
-            if (otherSlideRightState.getBlock() instanceof TrainSlideBlock
-                    && otherSlideRightState.getValue(FACING) == facing && !ignore.equals("right")) {
-                otherSlideRightState = otherSlideRightState.setValue(OPEN, open).setValue(POWERED,
-                        state.getValue(POWERED));
-                otherSlideRight = (BlockPos) getNeighbors(level, pos).get("right").get("pos");
-                toggle(otherSlideRightState, level, otherSlideRight, player, "left", open, flags);
-            }
-        } else if (state.getValue(CONNECTED) == ConnectedState.LEFT) {
-            otherSlideLeftState = (BlockState) getNeighbors(level, pos).get("left").get("state");
-            if (otherSlideLeftState.getBlock() instanceof TrainSlideBlock
-                    && otherSlideLeftState.getValue(FACING) == facing
-                    && !ignore.equals("left")) {
-                otherSlideLeftState = otherSlideLeftState.setValue(OPEN, open).setValue(POWERED,
-                        state.getValue(POWERED));
-                otherSlideLeft = (BlockPos) getNeighbors(level, pos).get("left").get("pos");
-                toggle(otherSlideLeftState, level, otherSlideLeft, player, "right", open, flags);
-            }
-        } else if (state.getValue(CONNECTED) == ConnectedState.RIGHT) {
-            otherSlideRightState = (BlockState) getNeighbors(level, pos).get("right").get("state");
-            if (otherSlideRightState.getBlock() instanceof TrainSlideBlock
-                    && otherSlideRightState.getValue(FACING) == facing && !ignore.equals("right")) {
-                otherSlideRightState = otherSlideRightState.setValue(OPEN, open).setValue(POWERED,
-                        state.getValue(POWERED));
-                otherSlideRight = (BlockPos) getNeighbors(level, pos).get("right").get("pos");
-                toggle(otherSlideRightState, level, otherSlideRight, player, "left", open, flags);
-            }
-        }
-
-        if (state.getValue(OPEN))
-            state = state.setValue(VISIBLE, false);
-        // else
-        // state = state.setValue(VISIBLE, true);
-        level.setBlock(pos, state, flags);
-        level.gameEvent(player, state.getValue(OPEN) ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
-
+        boolean target = open != null ? open : !state.getValue(OPEN);
+        TrainPartRow.setOpen(level, TrainPartRow.collect(level, pos, TrainSlideBlock::joinsRow), target, ROW, player, flags);
     }
 
     public void setOpen(@Nullable Entity entity, Level level, BlockState state, BlockPos pos, boolean open) {
@@ -296,7 +259,6 @@ public class TrainSlideBlock extends WrenchableHorizontalDirectionalBlock
         // return; // Ignore self or direct neighbor changes
         // }
         //
-        boolean isPowered = isSlidePowered(level, pos, state);
         boolean powered = state.getValue(POWERED);
         boolean open = state.getValue(OPEN);
 
@@ -305,48 +267,20 @@ public class TrainSlideBlock extends WrenchableHorizontalDirectionalBlock
         // System.out.println("Is Powered: " + isPowered + ", Powered: " + powered + ",
         // Open: " + open + ", Type: " + type);
 
-        BlockState leftState = level.getBlockState(pos.relative(state.getValue(FACING).getCounterClockWise()));
-        BlockState rightState = level.getBlockState(pos.relative(state.getValue(FACING).getClockWise()));
+        // Neighbours can change without this part seeing the step in between, for
+        // example when placing a part opens it, so always check them again
+        BlockState connected = getState(state, pos, level, state.getValue(FACING), "neighborChanged")
+                .setValue(POWERED, powered)
+                .setValue(OPEN, open)
+                .setValue(TYPE, type);
+        if (connected != state) {
+            state = connected;
+            level.setBlock(pos, state, 2);
+        }
         BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (blockEntity instanceof TrainSlideBlockEntity trainSlideBlockEntity) {
-            Map<String, BlockState> neighborStates = trainSlideBlockEntity.getNeighborStates();
-            @Nullable
-            BlockState oldLeftState = neighborStates.get("left");
-            @Nullable
-            BlockState oldRightState = neighborStates.get("right");
-            if ((oldLeftState != null && leftState.getBlock() != oldLeftState.getBlock())
-                    || (oldRightState != null && rightState.getBlock() != oldRightState.getBlock())) {
-                // System.out.println("Neighbor changed detected: Left State: " +
-                // leftState.getBlock() + ", Right State: " + rightState.getBlock() + ", Old
-                // Left State: " + oldLeftState.getBlock() + ", Old Right State: " +
-                // oldRightState.getBlock());
-                state = getState(state, pos, level, state.getValue(FACING), "neighborChanged");
-                state = state.setValue(POWERED, powered)
-                        .setValue(OPEN, open)
-                        // .setValue(VISIBLE, !open)
-                        .setValue(TYPE, type);
 
-                level.setBlock(pos, state, 2);
-                // toggle(state, level, pos, null, null, !open, 2);
 
-            } else {
-                level.setBlock(pos, state, 2); // Update the block state without changing OPEN or POWERED
-            }
-        } else {
-            level.setBlock(pos, state, 2); // Update the block state without changing OPEN or POWERED
-        }
-
-        if (isPowered != powered) {
-            // state = state.cycle(OPEN);
-            state = state.setValue(POWERED, isPowered);
-            state = state.setValue(OPEN, !isPowered);
-            // state = state.setValue(VISIBLE, !isPowered);
-            toggle(state, level, pos, null, null, !isPowered, 2);
-            // level.gameEvent(null, isPowered ? GameEvent.BLOCK_OPEN :
-            // GameEvent.BLOCK_CLOSE, pos);
-        } else {
-            level.setBlock(pos, state, 2); // Update the block state without changing OPEN or POWERED
-        }
+        TrainPartRow.updatePower(level, pos, TrainSlideBlock::joinsRow, ROW);
 
         // level.setBlock(pos, state, 2);
         //
@@ -528,17 +462,6 @@ public class TrainSlideBlock extends WrenchableHorizontalDirectionalBlock
         // else
         // finalState = finalState.setValue(VISIBLE, true);
         return finalState;
-    }
-
-    public static boolean isSlidePowered(Level level, BlockPos pos, BlockState state) {
-        Direction facing = state.getValue(FACING);
-        BlockPos leftPos = pos.relative(facing.getCounterClockWise());
-        BlockPos rightPos = pos.relative(facing.getClockWise());
-
-        // Check if the current block or its neighbors are powered
-        return level.hasNeighborSignal(pos) ||
-                level.hasNeighborSignal(leftPos) ||
-                level.hasNeighborSignal(rightPos);
     }
 
     public static boolean isSlideOpen(BlockState state) {
