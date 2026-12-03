@@ -18,6 +18,12 @@
     "connected=both,facing=east,open=false,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/east"
     },
+    "connected=both,facing=east,open=false,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
+    "connected=both,facing=east,open=false,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
     "connected=both,facing=east,open=false,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/east"
     },
@@ -40,6 +46,12 @@
       "model": "create_train_parts:block/train_slide_copper/east"
     },
     "connected=both,facing=east,open=false,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
+    "connected=both,facing=east,open=false,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
+    "connected=both,facing=east,open=false,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/east"
     },
     "connected=both,facing=east,open=false,powered=true,type=train,visible=false": {
@@ -66,6 +78,12 @@
     "connected=both,facing=east,open=true,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/east"
     },
+    "connected=both,facing=east,open=true,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
+    "connected=both,facing=east,open=true,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
     "connected=both,facing=east,open=true,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/east"
     },
@@ -88,6 +106,12 @@
       "model": "create_train_parts:block/train_slide_copper/east"
     },
     "connected=both,facing=east,open=true,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
+    "connected=both,facing=east,open=true,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
+    "connected=both,facing=east,open=true,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/east"
     },
     "connected=both,facing=east,open=true,powered=true,type=train,visible=false": {
@@ -114,6 +138,12 @@
     "connected=both,facing=north,open=false,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/north"
     },
+    "connected=both,facing=north,open=false,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
+    "connected=both,facing=north,open=false,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
     "connected=both,facing=north,open=false,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/north"
     },
@@ -136,6 +166,12 @@
       "model": "create_train_parts:block/train_slide_copper/north"
     },
     "connected=both,facing=north,open=false,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
+    "connected=both,facing=north,open=false,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
+    "connected=both,facing=north,open=false,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/north"
     },
     "connected=both,facing=north,open=false,powered=true,type=train,visible=false": {
@@ -162,6 +198,12 @@
     "connected=both,facing=north,open=true,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/north"
     },
+    "connected=both,facing=north,open=true,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
+    "connected=both,facing=north,open=true,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
     "connected=both,facing=north,open=true,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/north"
     },
@@ -184,6 +226,12 @@
       "model": "create_train_parts:block/train_slide_copper/north"
     },
     "connected=both,facing=north,open=true,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
+    "connected=both,facing=north,open=true,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
+    "connected=both,facing=north,open=true,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/north"
     },
     "connected=both,facing=north,open=true,powered=true,type=train,visible=false": {
@@ -210,6 +258,12 @@
     "connected=both,facing=south,open=false,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/south"
     },
+    "connected=both,facing=south,open=false,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
+    "connected=both,facing=south,open=false,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
     "connected=both,facing=south,open=false,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/south"
     },
@@ -232,6 +286,12 @@
       "model": "create_train_parts:block/train_slide_copper/south"
     },
     "connected=both,facing=south,open=false,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
+    "connected=both,facing=south,open=false,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
+    "connected=both,facing=south,open=false,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/south"
     },
     "connected=both,facing=south,open=false,powered=true,type=train,visible=false": {
@@ -258,6 +318,12 @@
     "connected=both,facing=south,open=true,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/south"
     },
+    "connected=both,facing=south,open=true,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
+    "connected=both,facing=south,open=true,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
     "connected=both,facing=south,open=true,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/south"
     },
@@ -280,6 +346,12 @@
       "model": "create_train_parts:block/train_slide_copper/south"
     },
     "connected=both,facing=south,open=true,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
+    "connected=both,facing=south,open=true,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
+    "connected=both,facing=south,open=true,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/south"
     },
     "connected=both,facing=south,open=true,powered=true,type=train,visible=false": {
@@ -306,6 +378,12 @@
     "connected=both,facing=west,open=false,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/west"
     },
+    "connected=both,facing=west,open=false,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
+    "connected=both,facing=west,open=false,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
     "connected=both,facing=west,open=false,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/west"
     },
@@ -328,6 +406,12 @@
       "model": "create_train_parts:block/train_slide_copper/west"
     },
     "connected=both,facing=west,open=false,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
+    "connected=both,facing=west,open=false,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
+    "connected=both,facing=west,open=false,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/west"
     },
     "connected=both,facing=west,open=false,powered=true,type=train,visible=false": {
@@ -354,6 +438,12 @@
     "connected=both,facing=west,open=true,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/west"
     },
+    "connected=both,facing=west,open=true,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
+    "connected=both,facing=west,open=true,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
     "connected=both,facing=west,open=true,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/west"
     },
@@ -376,6 +466,12 @@
       "model": "create_train_parts:block/train_slide_copper/west"
     },
     "connected=both,facing=west,open=true,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
+    "connected=both,facing=west,open=true,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
+    "connected=both,facing=west,open=true,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/west"
     },
     "connected=both,facing=west,open=true,powered=true,type=train,visible=false": {
@@ -402,6 +498,12 @@
     "connected=left,facing=east,open=false,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/east"
     },
+    "connected=left,facing=east,open=false,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
+    "connected=left,facing=east,open=false,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
     "connected=left,facing=east,open=false,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/east"
     },
@@ -424,6 +526,12 @@
       "model": "create_train_parts:block/train_slide_copper/east"
     },
     "connected=left,facing=east,open=false,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
+    "connected=left,facing=east,open=false,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
+    "connected=left,facing=east,open=false,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/east"
     },
     "connected=left,facing=east,open=false,powered=true,type=train,visible=false": {
@@ -450,6 +558,12 @@
     "connected=left,facing=east,open=true,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/east"
     },
+    "connected=left,facing=east,open=true,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
+    "connected=left,facing=east,open=true,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
     "connected=left,facing=east,open=true,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/east"
     },
@@ -472,6 +586,12 @@
       "model": "create_train_parts:block/train_slide_copper/east"
     },
     "connected=left,facing=east,open=true,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
+    "connected=left,facing=east,open=true,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
+    "connected=left,facing=east,open=true,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/east"
     },
     "connected=left,facing=east,open=true,powered=true,type=train,visible=false": {
@@ -498,6 +618,12 @@
     "connected=left,facing=north,open=false,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/north"
     },
+    "connected=left,facing=north,open=false,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
+    "connected=left,facing=north,open=false,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
     "connected=left,facing=north,open=false,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/north"
     },
@@ -520,6 +646,12 @@
       "model": "create_train_parts:block/train_slide_copper/north"
     },
     "connected=left,facing=north,open=false,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
+    "connected=left,facing=north,open=false,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
+    "connected=left,facing=north,open=false,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/north"
     },
     "connected=left,facing=north,open=false,powered=true,type=train,visible=false": {
@@ -546,6 +678,12 @@
     "connected=left,facing=north,open=true,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/north"
     },
+    "connected=left,facing=north,open=true,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
+    "connected=left,facing=north,open=true,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
     "connected=left,facing=north,open=true,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/north"
     },
@@ -568,6 +706,12 @@
       "model": "create_train_parts:block/train_slide_copper/north"
     },
     "connected=left,facing=north,open=true,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
+    "connected=left,facing=north,open=true,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
+    "connected=left,facing=north,open=true,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/north"
     },
     "connected=left,facing=north,open=true,powered=true,type=train,visible=false": {
@@ -594,6 +738,12 @@
     "connected=left,facing=south,open=false,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/south"
     },
+    "connected=left,facing=south,open=false,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
+    "connected=left,facing=south,open=false,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
     "connected=left,facing=south,open=false,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/south"
     },
@@ -616,6 +766,12 @@
       "model": "create_train_parts:block/train_slide_copper/south"
     },
     "connected=left,facing=south,open=false,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
+    "connected=left,facing=south,open=false,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
+    "connected=left,facing=south,open=false,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/south"
     },
     "connected=left,facing=south,open=false,powered=true,type=train,visible=false": {
@@ -642,6 +798,12 @@
     "connected=left,facing=south,open=true,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/south"
     },
+    "connected=left,facing=south,open=true,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
+    "connected=left,facing=south,open=true,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
     "connected=left,facing=south,open=true,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/south"
     },
@@ -664,6 +826,12 @@
       "model": "create_train_parts:block/train_slide_copper/south"
     },
     "connected=left,facing=south,open=true,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
+    "connected=left,facing=south,open=true,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
+    "connected=left,facing=south,open=true,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/south"
     },
     "connected=left,facing=south,open=true,powered=true,type=train,visible=false": {
@@ -690,6 +858,12 @@
     "connected=left,facing=west,open=false,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/west"
     },
+    "connected=left,facing=west,open=false,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
+    "connected=left,facing=west,open=false,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
     "connected=left,facing=west,open=false,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/west"
     },
@@ -712,6 +886,12 @@
       "model": "create_train_parts:block/train_slide_copper/west"
     },
     "connected=left,facing=west,open=false,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
+    "connected=left,facing=west,open=false,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
+    "connected=left,facing=west,open=false,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/west"
     },
     "connected=left,facing=west,open=false,powered=true,type=train,visible=false": {
@@ -738,6 +918,12 @@
     "connected=left,facing=west,open=true,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/west"
     },
+    "connected=left,facing=west,open=true,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
+    "connected=left,facing=west,open=true,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
     "connected=left,facing=west,open=true,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/west"
     },
@@ -760,6 +946,12 @@
       "model": "create_train_parts:block/train_slide_copper/west"
     },
     "connected=left,facing=west,open=true,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
+    "connected=left,facing=west,open=true,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
+    "connected=left,facing=west,open=true,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/west"
     },
     "connected=left,facing=west,open=true,powered=true,type=train,visible=false": {
@@ -786,6 +978,12 @@
     "connected=none,facing=east,open=false,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/east"
     },
+    "connected=none,facing=east,open=false,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
+    "connected=none,facing=east,open=false,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
     "connected=none,facing=east,open=false,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/east"
     },
@@ -808,6 +1006,12 @@
       "model": "create_train_parts:block/train_slide_copper/east"
     },
     "connected=none,facing=east,open=false,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
+    "connected=none,facing=east,open=false,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
+    "connected=none,facing=east,open=false,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/east"
     },
     "connected=none,facing=east,open=false,powered=true,type=train,visible=false": {
@@ -834,6 +1038,12 @@
     "connected=none,facing=east,open=true,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/east"
     },
+    "connected=none,facing=east,open=true,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
+    "connected=none,facing=east,open=true,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
     "connected=none,facing=east,open=true,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/east"
     },
@@ -856,6 +1066,12 @@
       "model": "create_train_parts:block/train_slide_copper/east"
     },
     "connected=none,facing=east,open=true,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
+    "connected=none,facing=east,open=true,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
+    "connected=none,facing=east,open=true,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/east"
     },
     "connected=none,facing=east,open=true,powered=true,type=train,visible=false": {
@@ -882,6 +1098,12 @@
     "connected=none,facing=north,open=false,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/north"
     },
+    "connected=none,facing=north,open=false,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
+    "connected=none,facing=north,open=false,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
     "connected=none,facing=north,open=false,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/north"
     },
@@ -904,6 +1126,12 @@
       "model": "create_train_parts:block/train_slide_copper/north"
     },
     "connected=none,facing=north,open=false,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
+    "connected=none,facing=north,open=false,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
+    "connected=none,facing=north,open=false,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/north"
     },
     "connected=none,facing=north,open=false,powered=true,type=train,visible=false": {
@@ -930,6 +1158,12 @@
     "connected=none,facing=north,open=true,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/north"
     },
+    "connected=none,facing=north,open=true,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
+    "connected=none,facing=north,open=true,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
     "connected=none,facing=north,open=true,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/north"
     },
@@ -952,6 +1186,12 @@
       "model": "create_train_parts:block/train_slide_copper/north"
     },
     "connected=none,facing=north,open=true,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
+    "connected=none,facing=north,open=true,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
+    "connected=none,facing=north,open=true,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/north"
     },
     "connected=none,facing=north,open=true,powered=true,type=train,visible=false": {
@@ -978,6 +1218,12 @@
     "connected=none,facing=south,open=false,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/south"
     },
+    "connected=none,facing=south,open=false,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
+    "connected=none,facing=south,open=false,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
     "connected=none,facing=south,open=false,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/south"
     },
@@ -1000,6 +1246,12 @@
       "model": "create_train_parts:block/train_slide_copper/south"
     },
     "connected=none,facing=south,open=false,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
+    "connected=none,facing=south,open=false,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
+    "connected=none,facing=south,open=false,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/south"
     },
     "connected=none,facing=south,open=false,powered=true,type=train,visible=false": {
@@ -1026,6 +1278,12 @@
     "connected=none,facing=south,open=true,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/south"
     },
+    "connected=none,facing=south,open=true,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
+    "connected=none,facing=south,open=true,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
     "connected=none,facing=south,open=true,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/south"
     },
@@ -1048,6 +1306,12 @@
       "model": "create_train_parts:block/train_slide_copper/south"
     },
     "connected=none,facing=south,open=true,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
+    "connected=none,facing=south,open=true,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
+    "connected=none,facing=south,open=true,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/south"
     },
     "connected=none,facing=south,open=true,powered=true,type=train,visible=false": {
@@ -1074,6 +1338,12 @@
     "connected=none,facing=west,open=false,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/west"
     },
+    "connected=none,facing=west,open=false,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
+    "connected=none,facing=west,open=false,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
     "connected=none,facing=west,open=false,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/west"
     },
@@ -1096,6 +1366,12 @@
       "model": "create_train_parts:block/train_slide_copper/west"
     },
     "connected=none,facing=west,open=false,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
+    "connected=none,facing=west,open=false,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
+    "connected=none,facing=west,open=false,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/west"
     },
     "connected=none,facing=west,open=false,powered=true,type=train,visible=false": {
@@ -1122,6 +1398,12 @@
     "connected=none,facing=west,open=true,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/west"
     },
+    "connected=none,facing=west,open=true,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
+    "connected=none,facing=west,open=true,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
     "connected=none,facing=west,open=true,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/west"
     },
@@ -1144,6 +1426,12 @@
       "model": "create_train_parts:block/train_slide_copper/west"
     },
     "connected=none,facing=west,open=true,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
+    "connected=none,facing=west,open=true,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
+    "connected=none,facing=west,open=true,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/west"
     },
     "connected=none,facing=west,open=true,powered=true,type=train,visible=false": {
@@ -1170,6 +1458,12 @@
     "connected=right,facing=east,open=false,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/east"
     },
+    "connected=right,facing=east,open=false,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
+    "connected=right,facing=east,open=false,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
     "connected=right,facing=east,open=false,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/east"
     },
@@ -1192,6 +1486,12 @@
       "model": "create_train_parts:block/train_slide_copper/east"
     },
     "connected=right,facing=east,open=false,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
+    "connected=right,facing=east,open=false,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
+    "connected=right,facing=east,open=false,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/east"
     },
     "connected=right,facing=east,open=false,powered=true,type=train,visible=false": {
@@ -1218,6 +1518,12 @@
     "connected=right,facing=east,open=true,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/east"
     },
+    "connected=right,facing=east,open=true,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
+    "connected=right,facing=east,open=true,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
     "connected=right,facing=east,open=true,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/east"
     },
@@ -1240,6 +1546,12 @@
       "model": "create_train_parts:block/train_slide_copper/east"
     },
     "connected=right,facing=east,open=true,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
+    "connected=right,facing=east,open=true,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/east"
+    },
+    "connected=right,facing=east,open=true,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/east"
     },
     "connected=right,facing=east,open=true,powered=true,type=train,visible=false": {
@@ -1266,6 +1578,12 @@
     "connected=right,facing=north,open=false,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/north"
     },
+    "connected=right,facing=north,open=false,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
+    "connected=right,facing=north,open=false,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
     "connected=right,facing=north,open=false,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/north"
     },
@@ -1288,6 +1606,12 @@
       "model": "create_train_parts:block/train_slide_copper/north"
     },
     "connected=right,facing=north,open=false,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
+    "connected=right,facing=north,open=false,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
+    "connected=right,facing=north,open=false,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/north"
     },
     "connected=right,facing=north,open=false,powered=true,type=train,visible=false": {
@@ -1314,6 +1638,12 @@
     "connected=right,facing=north,open=true,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/north"
     },
+    "connected=right,facing=north,open=true,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
+    "connected=right,facing=north,open=true,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
     "connected=right,facing=north,open=true,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/north"
     },
@@ -1336,6 +1666,12 @@
       "model": "create_train_parts:block/train_slide_copper/north"
     },
     "connected=right,facing=north,open=true,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
+    "connected=right,facing=north,open=true,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/north"
+    },
+    "connected=right,facing=north,open=true,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/north"
     },
     "connected=right,facing=north,open=true,powered=true,type=train,visible=false": {
@@ -1362,6 +1698,12 @@
     "connected=right,facing=south,open=false,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/south"
     },
+    "connected=right,facing=south,open=false,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
+    "connected=right,facing=south,open=false,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
     "connected=right,facing=south,open=false,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/south"
     },
@@ -1384,6 +1726,12 @@
       "model": "create_train_parts:block/train_slide_copper/south"
     },
     "connected=right,facing=south,open=false,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
+    "connected=right,facing=south,open=false,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
+    "connected=right,facing=south,open=false,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/south"
     },
     "connected=right,facing=south,open=false,powered=true,type=train,visible=false": {
@@ -1410,6 +1758,12 @@
     "connected=right,facing=south,open=true,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/south"
     },
+    "connected=right,facing=south,open=true,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
+    "connected=right,facing=south,open=true,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
     "connected=right,facing=south,open=true,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/south"
     },
@@ -1432,6 +1786,12 @@
       "model": "create_train_parts:block/train_slide_copper/south"
     },
     "connected=right,facing=south,open=true,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
+    "connected=right,facing=south,open=true,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/south"
+    },
+    "connected=right,facing=south,open=true,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/south"
     },
     "connected=right,facing=south,open=true,powered=true,type=train,visible=false": {
@@ -1458,6 +1818,12 @@
     "connected=right,facing=west,open=false,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/west"
     },
+    "connected=right,facing=west,open=false,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
+    "connected=right,facing=west,open=false,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
     "connected=right,facing=west,open=false,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/west"
     },
@@ -1480,6 +1846,12 @@
       "model": "create_train_parts:block/train_slide_copper/west"
     },
     "connected=right,facing=west,open=false,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
+    "connected=right,facing=west,open=false,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
+    "connected=right,facing=west,open=false,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/west"
     },
     "connected=right,facing=west,open=false,powered=true,type=train,visible=false": {
@@ -1506,6 +1878,12 @@
     "connected=right,facing=west,open=true,powered=false,type=copper,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/west"
     },
+    "connected=right,facing=west,open=true,powered=false,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
+    "connected=right,facing=west,open=true,powered=false,type=copycat,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
     "connected=right,facing=west,open=true,powered=false,type=train,visible=false": {
       "model": "create_train_parts:block/train_slide_copper/west"
     },
@@ -1528,6 +1906,12 @@
       "model": "create_train_parts:block/train_slide_copper/west"
     },
     "connected=right,facing=west,open=true,powered=true,type=copper,visible=true": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
+    "connected=right,facing=west,open=true,powered=true,type=copycat,visible=false": {
+      "model": "create_train_parts:block/train_slide_copper/west"
+    },
+    "connected=right,facing=west,open=true,powered=true,type=copycat,visible=true": {
       "model": "create_train_parts:block/train_slide_copper/west"
     },
     "connected=right,facing=west,open=true,powered=true,type=train,visible=false": {

@@ -1,5 +1,6 @@
 package com.tiestoettoet.create_train_parts.content.decoration.trainStep;
 
+import com.tiestoettoet.create_train_parts.foundation.block.copycat.CopycatMaterialBehaviour;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.content.contraptions.ContraptionWorld;
 import com.simibubi.create.content.contraptions.behaviour.MovementContext;
@@ -34,7 +35,8 @@ public class TrainStepMovementBehaviourRenderer {
                 ms,
                 light,
                 buffer,
-                matrices
+                matrices,
+                CopycatMaterialBehaviour.readMaterial(context.blockEntityData)
         );
     }
 }

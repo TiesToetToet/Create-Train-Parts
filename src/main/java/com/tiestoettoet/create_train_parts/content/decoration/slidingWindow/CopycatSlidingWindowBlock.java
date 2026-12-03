@@ -1,0 +1,86 @@
+package com.tiestoettoet.create_train_parts.content.decoration.slidingWindow;
+
+import javax.annotation.Nullable;
+
+import com.tiestoettoet.create_train_parts.foundation.block.copycat.TrainPartCopycat;
+import com.tiestoettoet.create_train_parts.foundation.block.copycat.TrainPartCopycats;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+
+/**
+ * A sliding window that takes on the look of any full block applied to it.
+ */
+public class CopycatSlidingWindowBlock extends SlidingWindowBlock implements TrainPartCopycat {
+
+	public CopycatSlidingWindowBlock(Properties properties) {
+		super(properties);
+	}
+
+	@Override
+	protected InteractionResult use(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+		InteractionHand hand, BlockHitResult hitResult) {
+		InteractionResult result = TrainPartCopycats.useItemOn(stack, state, level, pos, player, hand, hitResult);
+		return result != null ? result : super.use(stack, state, level, pos, player, hand, hitResult);
+	}
+
+	@Override
+	public InteractionResult onSneakWrenched(BlockState state, UseOnContext context) {
+		InteractionResult result = TrainPartCopycats.removeMaterial(state, context);
+		return result != null ? result : super.onSneakWrenched(state, context);
+	}
+
+	@Override
+	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+		TrainPartCopycats.onRemove(state, level, pos, newState, isMoving);
+		super.onRemove(state, level, pos, newState, isMoving);
+	}
+
+	@Override
+	public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+		TrainPartCopycats.playerWillDestroy(level, pos, player);
+		super.playerWillDestroy(level, pos, state, player);
+	}
+
+	@Override
+	public BlockState getAppearance(BlockState state, BlockAndTintGetter level, BlockPos pos, Direction side,
+		@Nullable BlockState queryState, @Nullable BlockPos queryPos) {
+		return TrainPartCopycats.getAppearance(state, level, pos);
+	}
+
+	@Override
+	public SoundType getSoundType(BlockState state, LevelReader level, BlockPos pos, @Nullable Entity entity) {
+		return TrainPartCopycats.getSoundType(super.getSoundType(state, level, pos, entity), level, pos);
+	}
+
+	@Override
+	public boolean canApplyMaterial(BlockState state) {
+		return !state.getValue(OPEN);
+	}
+
+	@Override
+	public boolean canConnectTexturesToward(BlockAndTintGetter level, BlockPos fromPos, BlockPos toPos,
+		BlockState state) {
+		BlockState toState = level.getBlockState(toPos);
+		return toState.is(this) && toState.getValue(FACING) == state.getValue(FACING)
+			&& toState.getValue(MODE) == state.getValue(MODE);
+	}
+
+	@Override
+	public void refreshConnections(Level level, BlockPos pos, BlockState state) {
+		// Windows work out which neighbours they open with when toggled, and the
+		// renderer hides shared frame edges per frame, so nothing is stored.
+	}
+}

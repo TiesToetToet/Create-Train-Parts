@@ -18,19 +18,21 @@ public class AllBlockEntityTypes {
             REGISTRATE.blockEntity("train_step", TrainStepBlockEntity::new)
                     .renderer(() -> AllBlockEntityRenderers::trainStepRenderer)
                     .validBlocks(AllBlocks.TRAIN_STEP_ANDESITE, AllBlocks.TRAIN_STEP_BRASS, AllBlocks.TRAIN_STEP_COPPER,
-                                 AllBlocks.TRAIN_STEP_TRAIN)
+                                 AllBlocks.TRAIN_STEP_TRAIN, AllBlocks.TRAIN_STEP_COPYCAT)
                     .register();
 
     public static final BlockEntityEntry<TrainSlideBlockEntity> TRAIN_SLIDE =
         REGISTRATE.blockEntity("train_slide", TrainSlideBlockEntity::new)
             .renderer(() -> AllBlockEntityRenderers::trainSlideRenderer)
-            .validBlocks(AllBlocks.TRAIN_SLIDE_ANDESITE, AllBlocks.TRAIN_SLIDE_BRASS, AllBlocks.TRAIN_SLIDE_COPPER, AllBlocks.TRAIN_SLIDE_TRAIN)
+            .validBlocks(AllBlocks.TRAIN_SLIDE_ANDESITE, AllBlocks.TRAIN_SLIDE_BRASS, AllBlocks.TRAIN_SLIDE_COPPER, AllBlocks.TRAIN_SLIDE_TRAIN,
+                AllBlocks.TRAIN_SLIDE_COPYCAT)
             .register();
 
     public static final BlockEntityEntry<SlidingWindowBlockEntity> SLIDING_WINDOW =
             REGISTRATE.blockEntity("sliding_window", SlidingWindowBlockEntity::new)
                     .renderer(() -> AllBlockEntityRenderers::slidingWindowRenderer)
-                    .validBlocks(AllBlocks.GLASS_SLIDING_WINDOW, AllBlocks.ANDESITE_SLIDING_WINDOW, AllBlocks.BRASS_SLIDING_WINDOW, AllBlocks.COPPER_SLIDING_WINDOW, AllBlocks.TRAIN_SLIDING_WINDOW)
+                    .validBlocks(AllBlocks.GLASS_SLIDING_WINDOW, AllBlocks.ANDESITE_SLIDING_WINDOW, AllBlocks.BRASS_SLIDING_WINDOW, AllBlocks.COPPER_SLIDING_WINDOW, AllBlocks.TRAIN_SLIDING_WINDOW,
+                            AllBlocks.COPYCAT_SLIDING_WINDOW)
                     .register();
 
     public static final BlockEntityEntry<CrossingBlockEntity> CROSSING =

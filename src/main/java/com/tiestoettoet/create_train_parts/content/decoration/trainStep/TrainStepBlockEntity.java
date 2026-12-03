@@ -1,5 +1,8 @@
 package com.tiestoettoet.create_train_parts.content.decoration.trainStep;
 
+import com.tiestoettoet.create_train_parts.foundation.block.copycat.CopycatMaterialBehaviour;
+import com.tiestoettoet.create_train_parts.foundation.block.copycat.TrainPartCopycat;
+import net.minecraftforge.client.model.data.ModelData;
 import com.simibubi.create.AllKeys;
 import com.simibubi.create.api.contraption.BlockMovementChecks;
 import com.simibubi.create.content.contraptions.AssemblyException;
@@ -57,6 +60,8 @@ public class TrainStepBlockEntity extends SmartBlockEntity {
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+        if (getBlockState().getBlock() instanceof TrainPartCopycat)
+            behaviours.add(new CopycatMaterialBehaviour(this));
         behaviours.add(slideMode = new TrainStepOptionBehaviour<>(SlideMode.class,
                 CreateTrainPartsLang.translateDirect("train_step.mode"),
                 this,
@@ -73,6 +78,12 @@ public class TrainStepBlockEntity extends SmartBlockEntity {
     }
 
 
+
+    @Override
+    public ModelData getModelData() {
+        CopycatMaterialBehaviour material = getBehaviour(CopycatMaterialBehaviour.TYPE);
+        return material == null ? super.getModelData() : material.getModelData();
+    }
 
     public SlideMode getMode() {
         return slideMode.get();

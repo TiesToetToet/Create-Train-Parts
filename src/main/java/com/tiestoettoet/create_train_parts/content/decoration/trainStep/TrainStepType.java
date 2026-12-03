@@ -6,7 +6,8 @@ public enum TrainStepType implements StringRepresentable {
     ANDESITE,
     BRASS,
     COPPER,
-    TRAIN;
+    TRAIN,
+    COPYCAT;
 
     // private final String name;
 

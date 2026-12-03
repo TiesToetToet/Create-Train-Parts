@@ -46,13 +46,22 @@ public final class CTPartialModels {
 	@Nullable
 	public static SuperByteBuffer get(PartialModel partial, BlockState state, int variant) {
 		BakedModel model = partial.get();
-		List<BakedQuad> quads = QUADS_BY_VARIANT.computeIfAbsent(model, CTPartialModels::splitByVariant)
-			.get(variant);
+		List<BakedQuad> quads = getQuads(partial, variant);
 		if (quads == null)
 			return null;
 		return SuperByteBufferCache.getInstance()
 			.get(CT_PARTIAL, new Key(partial, variant),
 				() -> SuperBufferFactory.getInstance().createForBlock(new QuadListModel(model, quads), state));
+	}
+
+	/**
+	 * The quads of one variant, with the variant code already stripped from
+	 * their tint index.
+	 */
+	@Nullable
+	public static List<BakedQuad> getQuads(PartialModel partial, int variant) {
+		return QUADS_BY_VARIANT.computeIfAbsent(partial.get(), CTPartialModels::splitByVariant)
+			.get(variant);
 	}
 
 	private static Int2ObjectMap<List<BakedQuad>> splitByVariant(BakedModel model) {
@@ -76,10 +85,14 @@ public final class CTPartialModels {
 	public record Key(PartialModel partial, int variant) {
 	}
 
-	private static class QuadListModel extends BakedModelWrapper<BakedModel> {
+	/**
+	 * Presents a fixed list of quads as a model, so it can be turned into a
+	 * buffer.
+	 */
+	public static class QuadListModel extends BakedModelWrapper<BakedModel> {
 		private final List<BakedQuad> quads;
 
-		QuadListModel(BakedModel original, List<BakedQuad> quads) {
+		public QuadListModel(BakedModel original, List<BakedQuad> quads) {
 			super(original);
 			this.quads = quads;
 		}

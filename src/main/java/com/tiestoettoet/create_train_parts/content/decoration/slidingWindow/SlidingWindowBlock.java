@@ -3,6 +3,7 @@ package com.tiestoettoet.create_train_parts.content.decoration.slidingWindow;
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
+import com.tiestoettoet.create_train_parts.foundation.block.copycat.CopycatMaterialBehaviour;
 import com.simibubi.create.foundation.block.IBE;
 import com.simibubi.create.foundation.block.IHaveBigOutline;
 import com.tiestoettoet.create_train_parts.AllBlockEntityTypes;
@@ -423,6 +424,9 @@ public class SlidingWindowBlock extends WrenchableHorizontalDirectionalBlock
             if (!SlidingWindowBlock.sameKind(state, currentState))
                 continue;
 
+            if (!CopycatMaterialBehaviour.sameMaterial(level, pos, currentPos))
+                continue;
+
             if (currentState.getValue(SlidingWindowBlock.FACING).getAxis() != axis)
                 continue;
 
@@ -447,7 +451,8 @@ public class SlidingWindowBlock extends WrenchableHorizontalDirectionalBlock
                         !AllBlocks.ANDESITE_SLIDING_WINDOW.has(neighborState) &&
                         !AllBlocks.BRASS_SLIDING_WINDOW.has(neighborState) &&
                         !AllBlocks.COPPER_SLIDING_WINDOW.has(neighborState) &&
-                        !AllBlocks.TRAIN_SLIDING_WINDOW.has(neighborState))
+                        !AllBlocks.TRAIN_SLIDING_WINDOW.has(neighborState) &&
+                        !AllBlocks.COPYCAT_SLIDING_WINDOW.has(neighborState))
                     continue;
 
                 frontier.add(neighborPos);

@@ -73,15 +73,18 @@ public class AllPartialModels {
         putTrainStep("train_step_brass");
         putTrainStep("train_step_copper");
         putTrainStep("train_step_train");
+        putTrainStep("train_step_copycat");
         putTrainSlide("train_slide_andesite");
         putTrainSlide("train_slide_brass");
         putTrainSlide("train_slide_copper");
         putTrainSlide("train_slide_train");
+        putTrainSlide("train_slide_copycat");
         putSlidingWindow("glass");
         putSlidingWindow("andesite");
         putSlidingWindow("brass");
         putSlidingWindow("copper");
         putSlidingWindow("train");
+        putSlidingWindow("copycat");
     }
 
     // Keyed by block id; each partial bundles all variants, see CTPartialModels

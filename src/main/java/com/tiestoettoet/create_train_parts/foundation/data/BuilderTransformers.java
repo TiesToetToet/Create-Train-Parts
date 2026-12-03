@@ -1,5 +1,11 @@
 package com.tiestoettoet.create_train_parts.foundation.data;
 
+import com.simibubi.create.foundation.data.CreateRegistrate;
+import com.simibubi.create.foundation.data.recipe.CommonMetal;
+import com.tiestoettoet.create_train_parts.foundation.render.CopycatTrainPartColor;
+import com.tiestoettoet.create_train_parts.foundation.render.CopycatTrainPartModel;
+import com.tterrag.registrate.util.DataIngredient;
+import net.minecraft.data.recipes.RecipeCategory;
 import com.simibubi.create.AllTags;
 import com.simibubi.create.foundation.block.connected.CTSpriteShiftEntry;
 //import com.simibubi.create.foundation.block.connected.HorizontalCTBehaviour;
@@ -115,6 +121,54 @@ public class BuilderTransformers {
                                 prov.modLoc("block/sliding_windows/" + type)
                         )
                 )
+                .build();
+    }
+
+    /**
+     * Shared by the copycat train parts. Like Create's copycats they draw in
+     * whichever layer the copied block needs and tint like it.
+     */
+    private static <B extends Block, P> NonNullUnaryOperator<BlockBuilder<B, P>> copycat() {
+        return b -> b.initialProperties(SharedProperties::softMetal)
+                .properties(p -> p.noOcclusion()
+                        .mapColor(MapColor.NONE))
+                .transform(axeOrPickaxe())
+                .onRegister(CreateRegistrate.blockModel(() -> CopycatTrainPartModel::new))
+                .color(() -> CopycatTrainPartColor::new)
+                .recipe((c, p) -> p.stonecutting(DataIngredient.tag(CommonMetal.ZINC.ingots),
+                        RecipeCategory.BUILDING_BLOCKS, c::get, 1));
+    }
+
+    public static <B extends TrainStepBlock, P> NonNullUnaryOperator<BlockBuilder<B, P>> copycatTrainStep() {
+        return b -> b.transform(copycat())
+                .blockstate(new TrainStepGenerator("copycat")::generate)
+                .onRegister(interactionBehaviour(new StepMovingInteraction()))
+                .onRegister(movementBehaviour(new TrainStepMovementBehaviour()))
+                .item()
+                .tag(AllTags.AllItemTags.CONTRAPTION_CONTROLLED.tag)
+                .model((ctx, prov) -> new ModelFile.UncheckedModelFile(prov.modLoc("block/train_step_copycat/steps")))
+                .build();
+    }
+
+    public static <B extends TrainSlideBlock, P> NonNullUnaryOperator<BlockBuilder<B, P>> copycatTrainSlide() {
+        return b -> b.transform(copycat())
+                .blockstate(new TrainSlideGenerator("copycat")::generate)
+                .onRegister(interactionBehaviour(new SlideMovingInteraction()))
+                .onRegister(movementBehaviour(new TrainSlideMovementBehaviour()))
+                .item()
+                .tag(AllTags.AllItemTags.CONTRAPTION_CONTROLLED.tag)
+                .model((ctx, prov) -> new ModelFile.UncheckedModelFile(prov.modLoc("block/train_slide_copycat/slide")))
+                .build();
+    }
+
+    public static <B extends SlidingWindowBlock, P> NonNullUnaryOperator<BlockBuilder<B, P>> copycatSlidingWindow() {
+        return b -> b.transform(copycat())
+                .blockstate(new SlidingWindowGenerator("copycat")::generate)
+                .onRegister(interactionBehaviour(new WindowMovingInteraction()))
+                .onRegister(movementBehaviour(new SlidingWindowMovementBehaviour()))
+                .item()
+                .tag(AllTags.AllItemTags.CONTRAPTION_CONTROLLED.tag)
+                .model((ctx, prov) -> new ModelFile.UncheckedModelFile(prov.modLoc("block/sliding_windows/copycat")))
                 .build();
     }
 

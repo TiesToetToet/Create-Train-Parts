@@ -1,5 +1,9 @@
 package com.tiestoettoet.create_train_parts.content.decoration.slidingWindow;
 
+import com.tiestoettoet.create_train_parts.foundation.block.copycat.CopycatMaterialBehaviour;
+import com.tiestoettoet.create_train_parts.foundation.block.copycat.TrainPartCopycat;
+import com.tiestoettoet.create_train_parts.foundation.render.CopycatTextures;
+import javax.annotation.Nullable;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.AllSpriteShifts;
@@ -48,13 +52,15 @@ public class SlidingWindowRenderer extends SafeBlockEntityRenderer<SlidingWindow
             PoseStack ms,
             MultiBufferSource buffer,
             int light,
-            int overlay) {
+            int overlay
+    ) {
         if (!be.shouldRenderSpecial(be.getBlockState()))
             return;
 
         Level world = be.getLevel();
         if (world instanceof VirtualRenderWorld)
             return;
+
 
         float animValue = be.animation.getValue(partialTicks);
         BlockState blockState = be.getBlockState();
@@ -68,11 +74,14 @@ public class SlidingWindowRenderer extends SafeBlockEntityRenderer<SlidingWindow
                 buffer,
                 ms,
                 light,
-                null);
+                null,
+                CopycatMaterialBehaviour.getMaterial(world, blockPos)
+        );
     }
 
+
     public static void renderInContraption(MovementContext context, VirtualRenderWorld renderWorld,
-            ContraptionMatrices matrices, MultiBufferSource buffer) {
+                                           ContraptionMatrices matrices, MultiBufferSource buffer) {
 
         if (!(context.temporaryData instanceof SlidingWindowMovementBehaviour.SlidingWindowAnimationData swad))
             return;
@@ -89,7 +98,9 @@ public class SlidingWindowRenderer extends SafeBlockEntityRenderer<SlidingWindow
                 buffer,
                 ms,
                 light,
-                matrices);
+                matrices,
+                CopycatMaterialBehaviour.readMaterial(context.blockEntityData)
+        );
     }
 
     enum Side {
@@ -115,7 +126,9 @@ public class SlidingWindowRenderer extends SafeBlockEntityRenderer<SlidingWindow
         ANDESITE("andesite_sliding_window", () -> AllSpriteShifts.ANDESITE_CASING, "andesite"),
         BRASS("brass_sliding_window", () -> AllSpriteShifts.BRASS_CASING, "brass"),
         COPPER("copper_sliding_window", () -> AllSpriteShifts.COPPER_CASING, "copper"),
-        TRAIN("train_sliding_window", () -> AllSpriteShifts.RAILWAY_CASING, "train");
+        TRAIN("train_sliding_window", () -> AllSpriteShifts.RAILWAY_CASING, "train"),
+        // Copycat windows take their connections from the copied block instead
+        COPYCAT("copycat_sliding_window", () -> null, "copycat");
 
         private final String textureKey;
         private final Supplier<CTSpriteShiftEntry> spriteShiftEntrySupplier;
@@ -149,14 +162,12 @@ public class SlidingWindowRenderer extends SafeBlockEntityRenderer<SlidingWindow
             return GLASS;
         }
     }
-
-    public record SlidingMotion(Vec3 moveOffset, Vec3 upOffset) {
-    }
-
+    public record SlidingMotion(Vec3 moveOffset, Vec3 upOffset) {}
     private static SlidingMotion computeSlidingMotion(
             SlidingWindowBlockEntity.SelectionMode mode,
             Direction facing,
-            float exponentialValue) {
+            float exponentialValue
+    ) {
         float animFirstQuarter = Mth.clamp(exponentialValue / 0.25f, 0f, 1f);
         float animSecondQuarter = Mth.clamp((exponentialValue - 0.25f) / 0.25f, 0f, 1f);
         float animThirdQuarter = Mth.clamp((exponentialValue - 0.5f) / 0.25f, 0f, 1f);
@@ -191,8 +202,7 @@ public class SlidingWindowRenderer extends SafeBlockEntityRenderer<SlidingWindow
             }
             case LEFT -> {
                 moveOffset = Vec3.atLowerCornerOf(facing.getOpposite().getNormal()).scale(movementMain)
-                        .add(Vec3.atLowerCornerOf(movementDirection.getCounterClockWise().getNormal())
-                                .scale(movementUp));
+                        .add(Vec3.atLowerCornerOf(movementDirection.getCounterClockWise().getNormal()).scale(movementUp));
                 upOffset = Vec3.ZERO;
             }
             case RIGHT -> {
@@ -216,6 +226,7 @@ public class SlidingWindowRenderer extends SafeBlockEntityRenderer<SlidingWindow
         return new Vec2(column / 8f, row / 8f);
     }
 
+
     public static void renderSlidingWindow(
             BlockState state,
             BlockPos pos,
@@ -225,15 +236,15 @@ public class SlidingWindowRenderer extends SafeBlockEntityRenderer<SlidingWindow
             MultiBufferSource buffer,
             PoseStack ms,
             int light,
-            ContraptionMatrices matrices) {
+            ContraptionMatrices matrices,
+            @Nullable BlockState material
+    ) {
         if (!(state.getBlock() instanceof SlidingWindowBlock))
             return;
 
         Map<Side, BlockState> blockStates = new HashMap<>();
-        blockStates.put(Side.RIGHT,
-                world.getBlockState(pos.relative(state.getValue(SlidingWindowBlock.FACING).getClockWise())));
-        blockStates.put(Side.LEFT,
-                world.getBlockState(pos.relative(state.getValue(SlidingWindowBlock.FACING).getCounterClockWise())));
+        blockStates.put(Side.RIGHT, world.getBlockState(pos.relative(state.getValue(SlidingWindowBlock.FACING).getClockWise())));
+        blockStates.put(Side.LEFT, world.getBlockState(pos.relative(state.getValue(SlidingWindowBlock.FACING).getCounterClockWise())));
         blockStates.put(Side.UP, world.getBlockState(pos.relative(Direction.UP)));
         blockStates.put(Side.DOWN, world.getBlockState(pos.relative(Direction.DOWN)));
 
@@ -243,10 +254,13 @@ public class SlidingWindowRenderer extends SafeBlockEntityRenderer<SlidingWindow
         for (Side side : Side.values()) {
             sidesActive.put(
                     side,
-                    !(blockStates.get(side).getBlock() instanceof SlidingWindowBlock
-                            && blockStates.get(side).getValue(SlidingWindowBlock.FACING) == state
-                                    .getValue(SlidingWindowBlock.FACING)
-                            && mode == blockStates.get(side).getValue(SlidingWindowBlock.MODE)));
+                    !(
+                            blockStates.get(side).getBlock() instanceof SlidingWindowBlock
+                                    && blockStates.get(side).getValue(SlidingWindowBlock.FACING) == state.getValue(SlidingWindowBlock.FACING)
+                                    && mode == blockStates.get(side).getValue(SlidingWindowBlock.MODE)
+                                    && CopycatMaterialBehaviour.sameMaterial(world, pos, sidePos(side, pos, state.getValue(SlidingWindowBlock.FACING)))
+                    )
+            );
         }
 
         Direction facing = state.getValue(SlidingWindowBlock.FACING);
@@ -261,38 +275,39 @@ public class SlidingWindowRenderer extends SafeBlockEntityRenderer<SlidingWindow
         ResourceLocation blockTexture = BuiltInRegistries.BLOCK.getKey(state.getBlock());
 
         SlidingWindowTextureType textureType = SlidingWindowTextureType.fromBlockTexturePath(blockTexture.getPath());
-//        System.out.println("Rendering sliding window with texture type: " + textureType);
-        
-        // Use tripwire for glass to avoid blocking water rendering; use cutoutMipped for others
-        RenderType renderType = textureType == SlidingWindowTextureType.GLASS 
-            ? RenderType.tripwire() 
-            : RenderType.cutoutMipped();
-//        System.out.println("Using render type: " + renderType);
+
+        boolean copycat = state.getBlock() instanceof TrainPartCopycat;
+        CopycatTextures.Faces copycatFaces = copycat ? CopycatTextures.faces(material, renderWorld, pos, state) : null;
+
+        RenderType renderType = copycatFaces != null ? copycatFaces.renderType()
+                : textureType == SlidingWindowTextureType.GLASS
+                ? RenderType.tripwire()
+                : RenderType.cutoutMipped();
+
         VertexConsumer vb = buffer.getBuffer(renderType);
 
-        ConnectedTextureBehaviour ctBehaviour = new SlidingWindowCTBehaviour(textureType.getSpriteShift());
-        CTType dataType = ctBehaviour.getDataType(renderWorld, pos, state, facing);
+
+        ConnectedTextureBehaviour ctBehaviour = copycat ? null : new SlidingWindowCTBehaviour(textureType.getSpriteShift());
+        CTType dataType = copycat ? null : ctBehaviour.getDataType(renderWorld, pos, state, facing);
+
 
         SlidingMotion motion = computeSlidingMotion(mode, facing, exponentialValue);
         Vec3 moveOffset = motion.moveOffset();
         Vec3 upOffset = motion.upOffset();
 
-        ResourceLocation resLocationMain = CreateTrainParts
-                .asResource("sliding_windows/" + textureType.getType() + "_main");
+        ResourceLocation resLocationMain = CreateTrainParts.asResource("sliding_windows/" + textureType.getType() + "_main");
         PartialModel modelMain = AllPartialModels.SLIDING_WINDOW.get(resLocationMain);
         if (modelMain == null)
             return;
-        SuperByteBuffer partialMain = CachedBuffers.partial(modelMain, state);
+        SuperByteBuffer partialMain = CopycatTextures.partial(modelMain, state, copycatFaces, facing);
 
-        ResourceLocation resLocationBack = CreateTrainParts
-                .asResource("sliding_windows/" + textureType.getType() + "_back");
+        ResourceLocation resLocationBack = CreateTrainParts.asResource("sliding_windows/" + textureType.getType() + "_back");
         PartialModel modelBack = AllPartialModels.SLIDING_WINDOW_BACK.get(resLocationBack);
-        SuperByteBuffer particalBack = CachedBuffers.partial(modelBack, state);
+        SuperByteBuffer particalBack = CopycatTextures.partial(modelBack, state, copycatFaces, facing);
 
         Map<Side, ResourceLocation> resLocations = new HashMap<>();
         for (Side side : Side.values()) {
-            resLocations.put(side,
-                    CreateTrainParts.asResource("sliding_windows/" + textureType.getType() + "_" + side.toString()));
+            resLocations.put(side, CreateTrainParts.asResource("sliding_windows/" + textureType.getType() + "_" + side.toString()));
         }
         Map<Side, PartialModel> sideModels = new HashMap<>();
         sideModels.put(Side.UP, AllPartialModels.SLIDING_WINDOW_UP.get(resLocations.get(Side.UP)));
@@ -304,8 +319,9 @@ public class SlidingWindowRenderer extends SafeBlockEntityRenderer<SlidingWindow
 
         for (Side side : Side.values()) {
             if (sidesActive.get(side) != null && sidesActive.get(side) == true)
-                partialSides.add(CachedBuffers.partial(sideModels.get(side), state));
+                partialSides.add(CopycatTextures.partial(sideModels.get(side), state, copycatFaces, facing));
         }
+
 
         for (SuperByteBuffer partialSide : partialSides) {
             if (world instanceof ContraptionWorld) {
@@ -325,13 +341,21 @@ public class SlidingWindowRenderer extends SafeBlockEntityRenderer<SlidingWindow
             }
         }
 
+        if (copycat) {
+            renderPart(partialMain, world, matrices, ms, vb, moveOffset, upOffset, rotationAngle, light);
+            renderPart(particalBack, world, matrices, ms, vb, moveOffset, upOffset, rotationAngle, light);
+            return;
+        }
+
         assert dataType != null;
         ConnectedTextureBehaviour.CTContext ctContext = ctBehaviour.buildContext(
                 renderWorld,
                 pos,
                 state,
                 facing.getOpposite(),
-                dataType.getContextRequirement());
+                dataType.getContextRequirement()
+        );
+
 
         Vec2 uv = getCTUV(dataType, ctContext);
         if (world instanceof ContraptionWorld) {
@@ -352,9 +376,11 @@ public class SlidingWindowRenderer extends SafeBlockEntityRenderer<SlidingWindow
                     .renderInto(ms, vb);
         }
 
+
         ctContext = ctBehaviour.buildContext(renderWorld, pos, state, facing, dataType.getContextRequirement());
 
-        uv = getCTUV(dataType, ctContext);
+
+        uv = getCTUV(dataType,ctContext);
         if (world instanceof ContraptionWorld) {
             particalBack
                     .transform(ms)
@@ -373,6 +399,33 @@ public class SlidingWindowRenderer extends SafeBlockEntityRenderer<SlidingWindow
                     .renderInto(ms, vb);
         }
 
+
     }
 
+    private static BlockPos sidePos(Side side, BlockPos pos, Direction facing) {
+        return switch (side) {
+            case RIGHT -> pos.relative(facing.getClockWise());
+            case LEFT -> pos.relative(facing.getCounterClockWise());
+            case UP -> pos.above();
+            case DOWN -> pos.below();
+        };
+    }
+
+    private static void renderPart(SuperByteBuffer part, Level world, @Nullable ContraptionMatrices matrices,
+                                   PoseStack ms, VertexConsumer vb, Vec3 moveOffset, Vec3 upOffset,
+                                   float rotationAngle, int light) {
+        if (world instanceof ContraptionWorld) {
+            part.transform(ms)
+                    .translate(moveOffset.x, upOffset.y, moveOffset.z)
+                    .rotateCentered(Mth.DEG_TO_RAD * rotationAngle, Direction.Axis.Y)
+                    .light(light)
+                    .useLevelLight(world, matrices.getWorld())
+                    .renderInto(matrices.getViewProjection(), vb);
+        } else {
+            part.translate(moveOffset.x, upOffset.y, moveOffset.z)
+                    .rotateCentered(Mth.DEG_TO_RAD * rotationAngle, Direction.Axis.Y)
+                    .light(light)
+                    .renderInto(ms, vb);
+        }
+    }
 }

@@ -8,6 +8,7 @@ import com.tiestoettoet.create_train_parts.AllBlockEntityTypes;
 import com.tiestoettoet.create_train_parts.AllBlocks;
 
 import com.tiestoettoet.create_train_parts.foundation.block.WrenchableHorizontalDirectionalBlock;
+import com.tiestoettoet.create_train_parts.foundation.block.copycat.CopycatMaterialBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
@@ -168,6 +169,8 @@ public class TrainSlideBlock extends WrenchableHorizontalDirectionalBlock
             return TrainSlideType.COPPER;
         } else if (item.getItem() == AllBlocks.TRAIN_SLIDE_TRAIN.asItem()) {
             return TrainSlideType.TRAIN;
+        } else if (item.getItem() == AllBlocks.TRAIN_SLIDE_COPYCAT.asItem()) {
+            return TrainSlideType.COPYCAT;
         }
         // else if (item.is(AllBlocks.TRAIN_STEP_TRAIN.asItem())) {
         // return TrainSlideType.TRAIN;
@@ -476,10 +479,12 @@ public class TrainSlideBlock extends WrenchableHorizontalDirectionalBlock
             boolean blockRight = false;
             // check if the neighbour block is the same trainslideblock type
             if (nextLeftState.getBlock() instanceof TrainSlideBlock && nextLeftState.getValue(FACING) == facing
-                    && state.getValue(TYPE) == nextLeftState.getValue(TYPE))
+                    && state.getValue(TYPE) == nextLeftState.getValue(TYPE)
+                    && CopycatMaterialBehaviour.sameMaterial(level, pos, nextLeftPos))
                 blockLeft = true;
             if (nextRightState.getBlock() instanceof TrainSlideBlock && nextRightState.getValue(FACING) == facing
-                    && state.getValue(TYPE) == nextRightState.getValue(TYPE))
+                    && state.getValue(TYPE) == nextRightState.getValue(TYPE)
+                    && CopycatMaterialBehaviour.sameMaterial(level, pos, nextRightPos))
                 blockRight = true;
             if (blockLeft && blockRight) {
                 finalState = state.setValue(CONNECTED, ConnectedState.BOTH);
@@ -500,10 +505,12 @@ public class TrainSlideBlock extends WrenchableHorizontalDirectionalBlock
             boolean blockLeft = false;
             boolean blockRight = false;
             if (nextLeftState.getBlock() instanceof TrainSlideBlock && nextLeftState.getValue(FACING) == facing
-                    && state.getValue(TYPE) == nextLeftState.getValue(TYPE))
+                    && state.getValue(TYPE) == nextLeftState.getValue(TYPE)
+                    && CopycatMaterialBehaviour.sameMaterial(level, pos, nextLeftPos))
                 blockLeft = true;
             if (nextRightState.getBlock() instanceof TrainSlideBlock && nextRightState.getValue(FACING) == facing
-                    && state.getValue(TYPE) == nextRightState.getValue(TYPE))
+                    && state.getValue(TYPE) == nextRightState.getValue(TYPE)
+                    && CopycatMaterialBehaviour.sameMaterial(level, pos, nextRightPos))
                 blockRight = true;
             if (blockLeft && blockRight) {
                 finalState = state.setValue(CONNECTED, ConnectedState.BOTH);
