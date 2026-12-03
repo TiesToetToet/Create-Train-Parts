@@ -8,10 +8,11 @@
     "BuilderTransformersMixin",
     "CarriageBogeyAccessor",
     "ContraptionMixin",
-    "ContraptionColliderMixin",
+    "ContraptionColliderMixin"
+  ],
+  "client": [
     "ScrollValueRendererMixin"
   ],
-  "client": [],
   "server": [],
   "injectors": {
     "defaultRequire": 1
