@@ -49,8 +49,10 @@ public final class TrainPartCopycats {
 		if (!(state.getBlock() instanceof TrainPartCopycat copycat))
 			return null;
 		CopycatMaterialBehaviour behaviour = CopycatMaterialBehaviour.get(level, pos);
-		if (behaviour == null || behaviour.hasCustomMaterial() || !copycat.canApplyMaterial(state))
+		if (behaviour == null || !copycat.canApplyMaterial(state))
 			return null;
+		if (behaviour.hasCustomMaterial())
+			return rotateMaterial(behaviour, stack, level, pos);
 
 		BlockState material = getAcceptedBlockState(level, pos, stack, hitResult.getDirection());
 		if (material == null)
@@ -67,6 +69,26 @@ public final class TrainPartCopycats {
 			if (stack.isEmpty())
 				player.setItemInHand(hand, ItemStack.EMPTY);
 		}
+		return InteractionResult.SUCCESS;
+	}
+
+	/**
+	 * Clicking with the copied block itself turns it, like Create's copycats.
+	 * Any other block, even a similar one, is a regular click.
+	 */
+	@Nullable
+	private static InteractionResult rotateMaterial(CopycatMaterialBehaviour behaviour, ItemStack stack, Level level,
+		BlockPos pos) {
+		if (!(stack.getItem() instanceof BlockItem blockItem) || !behaviour.getMaterial().is(blockItem.getBlock()))
+			return null;
+		BlockState rotated = behaviour.cycledMaterial();
+		if (rotated == null)
+			return null;
+		if (level.isClientSide())
+			return InteractionResult.SUCCESS;
+
+		behaviour.setMaterial(rotated, behaviour.getConsumedItem());
+		level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, .75f, .95f);
 		return InteractionResult.SUCCESS;
 	}
 

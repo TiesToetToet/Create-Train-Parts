@@ -14,7 +14,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraftforge.client.model.data.ModelData;
 
 /**
@@ -61,6 +63,28 @@ public class CopycatMaterialBehaviour extends BlockEntityBehaviour {
 			return;
 		}
 		redraw();
+	}
+
+	/**
+	 * The copied block turned to its next orientation, the same way Create's
+	 * copycats cycle theirs. Null when it has nothing to turn.
+	 */
+	@Nullable
+	public BlockState cycledMaterial() {
+		if (material.hasProperty(TrapDoorBlock.HALF) && material.getOptionalValue(TrapDoorBlock.OPEN).orElse(false))
+			return material.cycle(TrapDoorBlock.HALF);
+		if (material.hasProperty(BlockStateProperties.FACING))
+			return material.cycle(BlockStateProperties.FACING);
+		if (material.hasProperty(BlockStateProperties.HORIZONTAL_FACING))
+			return material.setValue(BlockStateProperties.HORIZONTAL_FACING,
+				material.getValue(BlockStateProperties.HORIZONTAL_FACING).getClockWise());
+		if (material.hasProperty(BlockStateProperties.AXIS))
+			return material.cycle(BlockStateProperties.AXIS);
+		if (material.hasProperty(BlockStateProperties.HORIZONTAL_AXIS))
+			return material.cycle(BlockStateProperties.HORIZONTAL_AXIS);
+		if (material.hasProperty(BlockStateProperties.LIT))
+			return material.cycle(BlockStateProperties.LIT);
+		return null;
 	}
 
 	public void clearMaterial() {
