@@ -1,5 +1,7 @@
 package com.tiestoettoet.create_train_parts.foundation.data;
 
+import com.simibubi.create.content.trains.bogey.StandardBogeyBlock;
+import com.simibubi.create.foundation.data.BlockStateGen;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.foundation.data.recipe.CommonMetal;
 import com.tiestoettoet.create_train_parts.foundation.render.CopycatTrainPartColor;
@@ -170,6 +172,19 @@ public class BuilderTransformers {
                 .tag(AllTags.AllItemTags.CONTRAPTION_CONTROLLED.tag)
                 .model((ctx, prov) -> new ModelFile.UncheckedModelFile(prov.modLoc("block/sliding_windows/copycat")))
                 .build();
+    }
+
+    /**
+     * Same as Create's bogeys, with a top plate of its own to swap the model of.
+     */
+    public static <B extends StandardBogeyBlock, P> NonNullUnaryOperator<BlockBuilder<B, P>> jacobsBogey() {
+        return b -> b.initialProperties(SharedProperties::softMetal)
+                .properties(p -> p.sound(SoundType.NETHERITE_BLOCK))
+                .properties(p -> p.noOcclusion())
+                .transform(pickaxeOnly())
+                .blockstate((c, p) -> BlockStateGen.horizontalAxisBlock(c, p, s -> p.models()
+                        .getExistingFile(p.modLoc("block/jacobs_bogey/top"))))
+                .loot((p, l) -> p.dropOther(l, com.simibubi.create.AllBlocks.RAILWAY_CASING.get()));
     }
 
     public static <B extends CrossingBlock, P>NonNullUnaryOperator<BlockBuilder<B, P>> crossing() {

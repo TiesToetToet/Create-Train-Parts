@@ -1,0 +1,6 @@
+{
+  "parent": "create:block/track/bogey/textures",
+  "loader": "neoforge:obj",
+  "flip_v": true,
+  "model": "create_train_parts:models/block/jacobs_bogey/joint.obj"
+}

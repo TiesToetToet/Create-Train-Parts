@@ -1,5 +1,9 @@
 package com.tiestoettoet.create_train_parts;
 
+import com.simibubi.create.content.trains.bogey.BogeyStyle;
+import com.tiestoettoet.create_train_parts.content.trains.bogey.JacobsBogeyRenderer;
+import com.tiestoettoet.create_train_parts.content.trains.bogey.JacobsBogeyVisual;
+import com.tiestoettoet.create_train_parts.foundation.mixin.BogeyStyleRendererAccessor;
 import com.simibubi.create.CreateClient;
 import com.simibubi.create.compat.Mods;
 import com.simibubi.create.compat.ftb.FTBIntegration;
@@ -40,6 +44,8 @@ public class CreateTrainPartsClient {
         // Partial models must exist before the first model bake, which can run
         // alongside client setup, or they stay unbaked until a resource reload.
         AllPartialModels.init();
+        ((BogeyStyleRendererAccessor) com.simibubi.create.AllBogeyStyles.STANDARD).createTrainParts$getSizeRenderers()
+                .put(AllBogeySizes.JACOBS, new BogeyStyle.SizeRenderer(new JacobsBogeyRenderer(), JacobsBogeyVisual::new));
 
 //        AllCreateTrainPartsPonderScenes.register();
 

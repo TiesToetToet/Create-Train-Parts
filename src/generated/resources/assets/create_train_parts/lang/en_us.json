@@ -11,6 +11,7 @@
   "block.create_train_parts.copycat_sliding_window": "Copycat Sliding Window",
   "block.create_train_parts.crossing": "Crossing",
   "block.create_train_parts.glass_sliding_window": "Glass Sliding Window",
+  "block.create_train_parts.jacobs_bogey": "Jacobs Bogey",
   "block.create_train_parts.pole": "Pole",
   "block.create_train_parts.pole.tooltip.summary": "A pole that can be used to extend the base of a _Crossing Gate_",
   "block.create_train_parts.train_slide_andesite": "Train Slide Andesite",

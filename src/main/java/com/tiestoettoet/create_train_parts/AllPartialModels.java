@@ -66,6 +66,11 @@ public class AllPartialModels {
     public static final PartialModel BELLOW_END_LEFT = block("bellow/bellow_end_left");
     public static final PartialModel BELLOW_END_RIGHT = block("bellow/bellow_end_right");
 	public static final PartialModel BELLOW_ARROW = block("bellow/arrow");
+	// Point at Create's small bogey for now; replace the model files to give it its own look
+	public static final PartialModel JACOBS_BOGEY_FRAME = block("jacobs_bogey/frame");
+	public static final PartialModel JACOBS_BOGEY_JOINT = block("jacobs_bogey/joint");
+	public static final PartialModel JACOBS_BOGEY_JOINT_WIDE = block("jacobs_bogey/joint_wide");
+	public static final PartialModel JACOBS_BOGEY_WHEELS = block("jacobs_bogey/wheels");
 
     static {
         putTrainStep("train_step_andesite");

@@ -18,6 +18,7 @@ import com.tiestoettoet.create_train_parts.content.decoration.trainStep.TrainSte
 import com.tiestoettoet.create_train_parts.content.trains.crossing.PoleBlock;
 import com.tiestoettoet.create_train_parts.foundation.data.BuilderTransformers;
 import com.tiestoettoet.create_train_parts.content.trains.bellow.BellowBlock;
+import com.tiestoettoet.create_train_parts.content.trains.bogey.JacobsBogeyBlock;
 import com.tiestoettoet.create_train_parts.content.trains.bellow.BellowMovementBehaviour;
 import com.tiestoettoet.create_train_parts.content.trains.crossing.ArmExtenderBlock;
 import com.tiestoettoet.create_train_parts.content.trains.crossing.CrossingBlock;
@@ -166,6 +167,13 @@ public class AllBlocks {
 			.sound(SoundType.NETHERITE_BLOCK))
 		.transform(BuilderTransformers.pole())
 		.register();
+
+	public static final BlockEntry<JacobsBogeyBlock> JACOBS_BOGEY = REGISTRATE
+					.block("jacobs_bogey", p -> new JacobsBogeyBlock(p, AllBogeySizes.JACOBS))
+					.properties(p -> p.mapColor(MapColor.PODZOL))
+					.transform(BuilderTransformers.jacobsBogey())
+					.lang("Jacobs Bogey")
+					.register();
 
 	public static final BlockEntry<BellowBlock> BELLOW_1X2 = bellow(1, 2);
 	public static final BlockEntry<BellowBlock> BELLOW_2X2 = bellow(2, 2);

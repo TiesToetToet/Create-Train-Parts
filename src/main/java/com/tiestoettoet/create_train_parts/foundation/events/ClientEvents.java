@@ -1,5 +1,6 @@
 package com.tiestoettoet.create_train_parts.foundation.events;
 
+import com.tiestoettoet.create_train_parts.content.trains.bogey.JacobsBogeyConnections;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.content.contraptions.actors.seat.ContraptionPlayerPassengerRotation;
@@ -51,6 +52,7 @@ public class ClientEvents {
 
 		SoundScapes.tick();
 		SlidingWindowRangeDisplay.tick();
+		JacobsBogeyConnections.tick();
     }
 
     @SubscribeEvent

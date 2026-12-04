@@ -6,9 +6,12 @@
     "BuilderTransformersMixin",
     "CarriageBogeyAccessor",
     "ContraptionMixin",
-    "ContraptionColliderMixin"
+    "ContraptionColliderMixin",
+    "BogeyStyleAccessor"
   ],
   "client": [
+    "BogeyStyleRendererAccessor",
+    "CarriageCouplingRendererMixin",
     "ScrollValueRendererMixin"
   ],
   "server": [],
