@@ -39,6 +39,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 import com.simibubi.create.foundation.block.IBE;
 
@@ -54,6 +55,15 @@ public class TrainStepBlock extends WrenchableHorizontalDirectionalBlock impleme
     // BooleanProperty.create("visible");
 
 	private static final VoxelShape CLOSED = Block.box(0, 0, 0, 16, 16, 16);
+	/**
+	 * Open shapes only depend on these, and collision asks for them every tick
+	 * for every entity near a step, also on moving trains, so each is built once.
+	 * Create gathers contraption colliders off thread too, hence the concurrent map.
+	 */
+	private record OpenShapeKey(Direction facing, ConnectedState connected, TrainStepBlockEntity.SlideMode mode) {
+	}
+
+	private static final Map<OpenShapeKey, VoxelShape> OPEN_SHAPES = new ConcurrentHashMap<>();
 
     private final BlockSetType type = BlockSetType.OAK;
 
@@ -99,11 +109,9 @@ public class TrainStepBlock extends WrenchableHorizontalDirectionalBlock impleme
 		Direction facing = state.getValue(FACING);
 		ConnectedState connected = state.getValue(CONNECTED);
 
-		VoxelShape stepBody = openStepBody(facing, connected);
-		VoxelShape sideWalls = sideWalls(facing, connected);
-		VoxelShape slideFoot = slideFoot(facing, connected, mode);
-
-		return union(stepBody, sideWalls, slideFoot);
+		return OPEN_SHAPES.computeIfAbsent(new OpenShapeKey(facing, connected, mode),
+			key -> union(openStepBody(facing, connected), sideWalls(facing, connected),
+				slideFoot(facing, connected, mode)).optimize());
 	}
 
     @Override
