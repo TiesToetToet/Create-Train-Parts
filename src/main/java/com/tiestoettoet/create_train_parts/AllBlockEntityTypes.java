@@ -1,5 +1,8 @@
 package com.tiestoettoet.create_train_parts;
 
+import com.simibubi.create.content.trains.bogey.BogeyBlockEntityRenderer;
+import com.simibubi.create.content.trains.bogey.BogeyBlockEntityVisual;
+import com.simibubi.create.content.trains.bogey.StandardBogeyBlockEntity;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.base.ShaftRenderer;
 import com.simibubi.create.content.kinetics.base.SingleAxisRotatingVisual;
@@ -55,6 +58,12 @@ public class AllBlockEntityTypes {
             .renderer(() -> ShaftRenderer::new)
             .register();
 
+	public static final BlockEntityEntry<StandardBogeyBlockEntity> JACOBS_BOGEY = REGISTRATE
+					.blockEntity("jacobs_bogey", StandardBogeyBlockEntity::new)
+					.visual(() -> BogeyBlockEntityVisual::new, false)
+					.renderer(() -> BogeyBlockEntityRenderer::new)
+					.validBlocks(AllBlocks.JACOBS_BOGEY)
+					.register();
 
 	public static final BlockEntityEntry<BellowBlockEntity> BELLOW = REGISTRATE
 					.blockEntity("bellow", BellowBlockEntity::new)

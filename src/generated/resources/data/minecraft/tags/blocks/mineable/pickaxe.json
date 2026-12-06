@@ -16,6 +16,7 @@
     "create_train_parts:copper_sliding_window",
     "create_train_parts:train_sliding_window",
     "create_train_parts:copycat_sliding_window",
+    "create_train_parts:jacobs_bogey",
     "create_train_parts:bellow_1x2",
     "create_train_parts:bellow_2x2",
     "create_train_parts:bellow_2x3",

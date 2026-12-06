@@ -69,6 +69,7 @@ public class CreateTrainParts {
         AllBlocks.register();
 
         AllBlockEntityTypes.register();
+        AllBogeySizes.register();
 
         // modEventBus.addListener(CreateTrainParts::commonSetup);
         modEventBus.addListener(CreateTrainParts::onRegister);
