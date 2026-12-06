@@ -42,6 +42,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.stream.Stream;
 import com.simibubi.create.foundation.block.IBE;
@@ -58,6 +59,15 @@ public class TrainSlideBlock extends HorizontalDirectionalBlock implements IBE<T
     // BooleanProperty.create("visible");
 
 	private static final VoxelShape CLOSED = Block.box(0, 0, 0, 16, 16, 16);
+	/**
+	 * Open shapes only depend on these, and collision asks for them every tick
+	 * for every entity near a slide, also on moving trains, so each is built once.
+	 * Create gathers contraption colliders off thread too, hence the concurrent map.
+	 */
+	private record OpenShapeKey(Direction facing, ConnectedState connected) {
+	}
+
+	private static final Map<OpenShapeKey, VoxelShape> OPEN_SHAPES = new ConcurrentHashMap<>();
 
     private final BlockSetType type = BlockSetType.OAK;
 
@@ -101,10 +111,8 @@ public class TrainSlideBlock extends HorizontalDirectionalBlock implements IBE<T
 		Direction facing = state.getValue(FACING);
 		ConnectedState connected = state.getValue(CONNECTED);
 
-		return union(
-			housing(facing, connected),
-			slideSteps(facing, connected)
-		);
+		return OPEN_SHAPES.computeIfAbsent(new OpenShapeKey(facing, connected),
+			key -> union(housing(facing, connected), slideSteps(facing, connected)).optimize());
 	}
 
     @Override
