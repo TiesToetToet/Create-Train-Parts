@@ -1,6 +1,8 @@
 package com.tiestoettoet.create_train_parts.content.trains.bogey;
 
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.simibubi.create.CreateClient;
 import com.simibubi.create.content.trains.entity.Carriage;
@@ -24,12 +26,27 @@ public final class JacobsBogeyConnections {
 		for (Train train : CreateClient.RAILWAYS.trains.values()) {
 			List<Carriage> carriages = train.carriages;
 
-			// Couplings change, so every pairing is worked out again
-			for (Carriage carriage : carriages)
+			// Couplings change, so every pairing is worked out again, starting
+			// from where each frame was so it can move smoothly from there
+			Map<CarriageBogey, JacobsBogey.Half> previous = new IdentityHashMap<>();
+			for (int i = 0; i < carriages.size(); i++) {
+				Carriage carriage = carriages.get(i);
+				boolean coupledAhead = i > 0;
+				boolean coupledBehind = i < carriages.size() - 1;
 				carriage.bogeys.forEach(bogey -> {
-					if (JacobsBogey.isJacobs(bogey))
-						JacobsBogey.clear(bogey.bogeyData);
+					if (!JacobsBogey.isJacobs(bogey))
+						return;
+					JacobsBogey.Half half = JacobsBogey.read(bogey.bogeyData);
+					if (half != null)
+						previous.put(bogey, half);
+					JacobsBogey.clear(bogey.bogeyData);
+					// A carriage's front bogey holds the coupling ahead and its
+					// back bogey the one behind; a lone bogey holds both
+					JacobsBogey.writeCouplings(bogey.bogeyData, new JacobsBogey.Couplings(
+						coupledAhead && bogey == carriage.leadingBogey(),
+						coupledBehind && bogey == carriage.trailingBogey()));
 				});
+			}
 
 			for (int i = 0; i < carriages.size() - 1; i++) {
 				CarriageBogey front = carriages.get(i).trailingBogey();
@@ -44,29 +61,48 @@ public final class JacobsBogeyConnections {
 				int gap = train.carriageSpacing.get(i) - 1;
 				if (gap > JacobsBogey.MAX_GAP)
 					continue;
-				join(front, back, gap == JacobsBogey.MAX_GAP);
+				join(front, back, gap == JacobsBogey.MAX_GAP, previous);
 			}
 		}
 	}
 
-	private static void join(CarriageBogey front, CarriageBogey back, boolean wide) {
+	private static void join(CarriageBogey front, CarriageBogey back, boolean wide,
+		Map<CarriageBogey, JacobsBogey.Half> previous) {
 		Vec3 frontPos = front.getAnchorPosition();
 		Vec3 backPos = back.getAnchorPosition();
 		if (frontPos == null || backPos == null)
 			return;
 
 		Vec3 coupling = frontPos.add(backPos).scale(.5);
-		JacobsBogey.write(front.bogeyData, new JacobsBogey.Half(along(front, coupling.subtract(frontPos)), true, wide));
-		JacobsBogey.write(back.bogeyData, new JacobsBogey.Half(along(back, coupling.subtract(backPos)), false, wide));
+		write(front, placement(front, coupling.subtract(frontPos), backPos.subtract(frontPos)), true, wide, previous);
+		write(back, placement(back, coupling.subtract(backPos), frontPos.subtract(backPos)), false, wide, previous);
+	}
+
+	private static void write(CarriageBogey bogey, JacobsBogey.Placement placement, boolean drawFrame, boolean wide,
+		Map<CarriageBogey, JacobsBogey.Half> previous) {
+		// A pair that only just joined, or changed shape, starts where it is
+		JacobsBogey.Half last = previous.get(bogey);
+		JacobsBogey.Placement from = last != null && last.drawFrame() == drawFrame && last.wide() == wide
+			? last.placement()
+			: placement;
+		JacobsBogey.write(bogey.bogeyData, new JacobsBogey.Half(placement, from, drawFrame, wide));
 	}
 
 	/**
-	 * The part of {@code offset} along the bogey's length, which is the axis
-	 * its renderer moves it along.
+	 * Expresses where the coupling is, and which way the paired bogey lies, in
+	 * the bogey's own frame, the one its renderer draws in.
 	 */
-	private static float along(CarriageBogey bogey, Vec3 offset) {
-		float yaw = ((CarriageBogeyAccessor) bogey).createTrainParts$getYaw().getValue();
-		Vec3 length = new Vec3(0, 0, 1).yRot(yaw * Mth.DEG_TO_RAD);
-		return (float) offset.dot(length);
+	private static JacobsBogey.Placement placement(CarriageBogey bogey, Vec3 toCoupling, Vec3 toPair) {
+		float yaw = ((CarriageBogeyAccessor) bogey).createTrainParts$getYaw().getValue() * Mth.DEG_TO_RAD;
+		Vec3 length = new Vec3(0, 0, 1).yRot(yaw);
+		Vec3 across = new Vec3(1, 0, 0).yRot(yaw);
+		float turn = (float) Math.toDegrees(Math.atan2(toPair.dot(across), toPair.dot(length)));
+		// The frame is modelled along the bogey's length, and the pair may lie
+		// on either end, so it only turns by how far the line leaves that axis
+		if (turn > 90)
+			turn -= 180;
+		else if (turn < -90)
+			turn += 180;
+		return new JacobsBogey.Placement((float) toCoupling.dot(length), (float) toCoupling.dot(across), turn);
 	}
 }

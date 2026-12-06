@@ -14,9 +14,8 @@ import dev.engine_room.flywheel.api.instance.Instance;
 import dev.engine_room.flywheel.api.visualization.VisualizationContext;
 import dev.engine_room.flywheel.lib.instance.InstanceTypes;
 import dev.engine_room.flywheel.lib.instance.TransformedInstance;
-import dev.engine_room.flywheel.lib.model.Models;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
-import net.minecraft.core.Direction;
+import net.createmod.catnip.animation.AnimationTickHolder;
 import net.minecraft.nbt.CompoundTag;
 
 /**
@@ -25,28 +24,25 @@ import net.minecraft.nbt.CompoundTag;
  */
 public class JacobsBogeyVisual implements BogeyVisual {
 
-	private final TransformedInstance shaft1;
-	private final TransformedInstance shaft2;
-	/** Every frame the bogey may draw; only the one in use is shown. */
-	private final TransformedInstance frame;
-	private final TransformedInstance joint;
-	private final TransformedInstance jointWide;
-	/** Behind and in front of the bogey's centre, along its length. */
-	private final TransformedInstance wheelBehind;
-	private final TransformedInstance wheelAhead;
+	/** The parts of a bogey on its own; joined bogeys hide them. */
+	private final TransformedInstance single;
+	private final TransformedInstance couplerAhead;
+	private final TransformedInstance couplerBehind;
+	private final TransformedInstance wheel;
+	/** Both frames a joined pair may add; only the one in use is shown. */
+	private final TransformedInstance joinedFrame;
+	private final TransformedInstance joinedFrameWide;
+	/** The third wheelset under the coupling of a wide pair. */
+	private final TransformedInstance centreWheel;
 
 	public JacobsBogeyVisual(VisualizationContext ctx, float partialTick, boolean inContraption) {
-		var shafts = ctx.instancerProvider()
-			.instancer(InstanceTypes.TRANSFORMED, Models.partial(com.simibubi.create.AllPartialModels.SHAFT));
-		var wheels = ctx.instancerProvider()
-			.instancer(InstanceTypes.TRANSFORMED, SpecialModels.smoothLit(AllPartialModels.JACOBS_BOGEY_WHEELS));
-		shaft1 = shafts.createInstance();
-		shaft2 = shafts.createInstance();
-		frame = create(ctx, AllPartialModels.JACOBS_BOGEY_FRAME);
-		joint = create(ctx, AllPartialModels.JACOBS_BOGEY_JOINT);
-		jointWide = create(ctx, AllPartialModels.JACOBS_BOGEY_JOINT_WIDE);
-		wheelBehind = wheels.createInstance();
-		wheelAhead = wheels.createInstance();
+		single = create(ctx, AllPartialModels.JACOBS_BOGEY_SINGLE);
+		couplerAhead = create(ctx, AllPartialModels.JACOBS_BOGEY_COUPLER_AHEAD);
+		couplerBehind = create(ctx, AllPartialModels.JACOBS_BOGEY_COUPLER_BEHIND);
+		wheel = create(ctx, AllPartialModels.JACOBS_BOGEY_WHEELS);
+		joinedFrame = create(ctx, AllPartialModels.JACOBS_BOGEY_FRAME);
+		joinedFrameWide = create(ctx, AllPartialModels.JACOBS_BOGEY_FRAME_WIDE);
+		centreWheel = create(ctx, AllPartialModels.JACOBS_BOGEY_WHEELS);
 	}
 
 	private static TransformedInstance create(VisualizationContext ctx, PartialModel model) {
@@ -58,64 +54,48 @@ public class JacobsBogeyVisual implements BogeyVisual {
 	@Override
 	public void update(CompoundTag bogeyData, float wheelAngle, PoseStack poseStack) {
 		JacobsBogey.Half half = JacobsBogey.read(bogeyData);
-		poseStack.pushPose();
-		if (half != null)
-			poseStack.translate(0, 0, half.offset());
 
-		// On its own it is a regular small bogey
-		if (half == null) {
-			shaft(shaft1, poseStack, 0, wheelAngle);
-			shaft(shaft2, poseStack, -1, wheelAngle);
-		} else {
-			shaft1.setZeroTransform().setChanged();
-			shaft2.setZeroTransform().setChanged();
-		}
-
-		PartialModel shown = half == null || half.drawFrame() ? JacobsBogeyRenderer.frame(half) : null;
-		frame(frame, poseStack, shown == AllPartialModels.JACOBS_BOGEY_FRAME);
-		frame(joint, poseStack, shown == AllPartialModels.JACOBS_BOGEY_JOINT);
-		frame(jointWide, poseStack, shown == AllPartialModels.JACOBS_BOGEY_JOINT_WIDE);
-
-		wheel(wheelBehind, poseStack, -1, half, wheelAngle);
-		wheel(wheelAhead, poseStack, 1, half, wheelAngle);
-		poseStack.popPose();
-	}
-
-	private static void shaft(TransformedInstance shaft, PoseStack poseStack, float z, float wheelAngle) {
-		shaft.setTransform(poseStack)
-			.translate(-.5f, .25f, z)
-			.center()
-			.rotateTo(Direction.UP, Direction.SOUTH)
-			.rotateYDegrees(wheelAngle)
-			.uncenter()
-			.setChanged();
-	}
-
-	private static void frame(TransformedInstance frame, PoseStack poseStack, boolean shown) {
-		if (!shown) {
-			frame.setZeroTransform().setChanged();
-			return;
-		}
-		frame.setTransform(poseStack)
-			.scale(1 - 1 / 512f)
-			.setChanged();
-	}
-
-	private static void wheel(TransformedInstance wheel, PoseStack poseStack, int side,
-		@Nullable JacobsBogey.Half half, float wheelAngle) {
-		if (half != null && side != half.ownSide()) {
-			wheel.setZeroTransform().setChanged();
-			return;
-		}
-		float distance = half == null ? 1 : half.wheelDistance();
+		List<PartialModel> singleParts = JacobsBogeyRenderer.singleParts(half, bogeyData);
+		part(single, poseStack, singleParts.contains(AllPartialModels.JACOBS_BOGEY_SINGLE));
+		part(couplerAhead, poseStack, singleParts.contains(AllPartialModels.JACOBS_BOGEY_COUPLER_AHEAD));
+		part(couplerBehind, poseStack, singleParts.contains(AllPartialModels.JACOBS_BOGEY_COUPLER_BEHIND));
 		wheel.setTransform(poseStack)
-			.translate(0, 12 / 16f, side * distance)
+			.translate(0, 12 / 16f, 0)
 			.rotateXDegrees(wheelAngle)
+			.setChanged();
+
+		PartialModel middle = JacobsBogeyRenderer.middle(half);
+		JacobsBogey.Placement placement = half == null ? null : half.at(AnimationTickHolder.getPartialTicks());
+		middle(joinedFrame, poseStack, placement, middle == AllPartialModels.JACOBS_BOGEY_FRAME);
+		middle(joinedFrameWide, poseStack, placement, middle == AllPartialModels.JACOBS_BOGEY_FRAME_WIDE);
+		middle(centreWheel, poseStack, placement, middle == AllPartialModels.JACOBS_BOGEY_FRAME_WIDE);
+		if (middle == AllPartialModels.JACOBS_BOGEY_FRAME_WIDE)
+			centreWheel.translate(0, 12 / 16f, 0)
+				.rotateXDegrees(wheelAngle)
+				.setChanged();
+	}
+
+	private static void part(TransformedInstance instance, PoseStack poseStack, boolean shown) {
+		if (shown)
+			instance.setTransform(poseStack).setChanged();
+		else
+			instance.setZeroTransform().setChanged();
+	}
+
+	private static void middle(TransformedInstance instance, PoseStack poseStack, @Nullable JacobsBogey.Placement placement,
+		boolean shown) {
+		if (!shown) {
+			instance.setZeroTransform().setChanged();
+			return;
+		}
+		instance.setTransform(poseStack)
+			.translate(placement.lateral(), 0, placement.offset())
+			.rotateYDegrees(placement.turn())
 			.setChanged();
 	}
 
 	private List<TransformedInstance> instances() {
-		return List.of(shaft1, shaft2, frame, joint, jointWide, wheelBehind, wheelAhead);
+		return List.of(single, couplerAhead, couplerBehind, wheel, joinedFrame, joinedFrameWide, centreWheel);
 	}
 
 	@Override

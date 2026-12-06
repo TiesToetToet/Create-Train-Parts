@@ -1,3 +1,10 @@
 {
-  "parent": "create:block/track/bogey/bogey_frame"
+  "parent": "block/block",
+  "loader": "neoforge:obj",
+  "flip_v": true,
+  "model": "create_train_parts:models/block/jacobs_bogey/frame.obj",
+  "textures": {
+    "0": "create_train_parts:block/jacobs_bogey/standard"
+  },
+  "emissive_ambient": false
 }

@@ -10,5 +10,9 @@
   "step.mode.no_slide": "Don't Extend Slide",
   "create_train_parts.crossing.mode": "Crossing Mode",
   "crossing.mode.no_barrier": "Normal",
-  "crossing.mode.barrier": "Barrier"
+  "crossing.mode.barrier": "Barrier",
+  "create_train_parts.bogey.selected": "Selected bogey: %1$s",
+  "create_train_parts.bogey.size.small": "Standard",
+  "create_train_parts.bogey.size.large": "Large",
+  "create_train_parts.bogey.size.jacobs": "Jacobs"
 }

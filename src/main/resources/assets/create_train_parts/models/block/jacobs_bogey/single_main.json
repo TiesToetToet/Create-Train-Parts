@@ -1,0 +1,11 @@
+{
+  "parent": "block/block",
+  "loader": "neoforge:obj",
+  "flip_v": true,
+  "model": "create_train_parts:models/block/jacobs_bogey/single_main.obj",
+  "textures": {
+    "single": "create_train_parts:block/jacobs_bogey/single",
+    "particle": "create_train_parts:block/jacobs_bogey/single"
+  },
+  "emissive_ambient": false
+}
