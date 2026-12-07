@@ -1,5 +1,6 @@
 package com.tiestoettoet.create_train_parts;
 
+import com.tiestoettoet.create_train_parts.content.trains.speedSign.SpeedSignFeature;
 import com.simibubi.create.foundation.item.ItemDescription;
 import com.simibubi.create.foundation.item.KineticStats;
 import com.simibubi.create.foundation.item.TooltipModifier;
@@ -67,6 +68,8 @@ public class CreateTrainParts {
 
         AllBlockEntityTypes.register();
         AllBogeySizes.register();
+        if (SpeedSignFeature.ENABLED)
+            SpeedSignFeature.register();
 
         // modEventBus.addListener(CreateTrainParts::commonSetup);
         modEventBus.addListener(CreateTrainParts::onRegister);
