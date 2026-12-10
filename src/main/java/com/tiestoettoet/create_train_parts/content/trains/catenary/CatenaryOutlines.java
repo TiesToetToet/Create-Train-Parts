@@ -20,13 +20,15 @@ import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 
 /**
  * Outlines for the catenary blocks that follow their models, tilted parts
- * included.
+ * included. The pantograph's outline includes its folded arms.
  */
 @EventBusSubscriber(Dist.CLIENT)
 public class CatenaryOutlines {
 
 	private static final ResourceLocation CONNECTOR = CreateTrainParts.asResource("block/catenary/connector");
+	private static final ResourceLocation WOODEN_PANTOGRAPH_BASE = CreateTrainParts.asResource("block/catenary/wooden_pantograph_base");
 	private static final ResourceLocation GENERATOR = CreateTrainParts.asResource("block/catenary/generator");
+	private static final ResourceLocation PANTOGRAPH_BASE = CreateTrainParts.asResource("block/catenary/pantograph_base");
 
 	@SubscribeEvent
 	public static void onHighlight(RenderHighlightEvent.Block event) {
@@ -35,7 +37,8 @@ public class CatenaryOutlines {
 		BlockState state = mc.level.getBlockState(pos);
 		boolean connector = state.getBlock() instanceof CatenaryConnectorBlock;
 		boolean generator = state.getBlock() instanceof CatenaryGeneratorBlock;
-		if (!connector && !generator)
+		boolean pantograph = state.getBlock() instanceof PantographBlock;
+		if (!connector && !generator && !pantograph)
 			return;
 
 		VertexConsumer vb = event.getMultiBufferSource().getBuffer(RenderType.lines());
@@ -49,9 +52,21 @@ public class CatenaryOutlines {
 			if (state.getValue(CatenaryConnectorBlock.AXIS) == Axis.Z)
 				turn(ms, -90);
 			ModelOutline.render(CONNECTOR, ms, vb);
-		} else {
+		} else if (generator) {
 			turn(ms, AngleHelper.horizontalAngle(state.getValue(CatenaryGeneratorBlock.HORIZONTAL_FACING)) + 180);
 			ModelOutline.render(GENERATOR, ms, vb);
+		} else {
+			float yRot = Pantograph.yRot(state);
+			ms.pushPose();
+			turn(ms, yRot);
+			ModelOutline.render(Pantograph.isWooden(state) ? WOODEN_PANTOGRAPH_BASE : PANTOGRAPH_BASE, ms, vb);
+			ms.popPose();
+			Pantograph.render(yRot, Pantograph.FOLDED, Pantograph.isWooden(state), (partial, transform) -> {
+				ms.pushPose();
+				transform.accept(TransformStack.of(ms));
+				ModelOutline.render(partial.modelLocation(), ms, vb);
+				ms.popPose();
+			});
 		}
 
 		ms.popPose();

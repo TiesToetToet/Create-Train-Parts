@@ -1,0 +1,71 @@
+{
+	"format_version": "26.3",
+	"credit": "Made with Blockbench",
+	"textures": {
+		"0": "create_train_parts:block/catenary/wooden_pantograph",
+		"particle": "create_train_parts:block/catenary/wooden_pantograph"
+	},
+	"elements": [
+		{
+			"from": [
+				6.5,
+				1,
+				-3
+			],
+			"to": [
+				9.5,
+				3,
+				12
+			],
+			"rotation": {
+				"angle": 0,
+				"axis": "y",
+				"origin": [
+					8,
+					2,
+					11.5
+				]
+			},
+			"faces": {
+				"east": {
+					"uv": [
+						1,
+						8.5,
+						0,
+						16
+					],
+					"rotation": 90,
+					"texture": "#0"
+				},
+				"west": {
+					"uv": [
+						0,
+						8.5,
+						1,
+						16
+					],
+					"rotation": 270,
+					"texture": "#0"
+				},
+				"up": {
+					"uv": [
+						1,
+						8.5,
+						2.5,
+						16
+					],
+					"texture": "#0"
+				},
+				"down": {
+					"uv": [
+						2.5,
+						8.5,
+						1,
+						16
+					],
+					"texture": "#0"
+				}
+			}
+		}
+	]
+}

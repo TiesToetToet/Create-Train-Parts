@@ -1,0 +1,95 @@
+package com.tiestoettoet.create_train_parts.content.trains.catenary;
+
+import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
+import com.simibubi.create.content.contraptions.behaviour.MovementContext;
+import com.simibubi.create.content.contraptions.render.ContraptionMatrices;
+import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
+import com.simibubi.create.foundation.virtualWorld.VirtualRenderWorld;
+
+import net.createmod.catnip.animation.AnimationTickHolder;
+import net.createmod.catnip.animation.LerpedFloat;
+import net.createmod.catnip.render.CachedBuffers;
+import net.createmod.catnip.render.SuperByteBuffer;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+
+/** Raises the pantograph to a live wire above it and tells the train it is touching one. */
+public class PantographMovementBehaviour implements MovementBehaviour {
+
+	@Override
+	public boolean disableBlockEntityRendering() {
+		return true;
+	}
+
+	@Override
+	public boolean mustTickWhileDisabled() {
+		return true;
+	}
+
+	@Override
+	public void tick(MovementContext context) {
+		if (context.position == null || context.world == null)
+			return;
+		Vec3 base = context.position.subtract(0, .5, 0);
+
+		if (context.world.isClientSide) {
+			double rise = ClientCatenary.liveWireRise(context.world, base, Pantograph.REACH, Pantograph.MAX_RISE);
+			LerpedFloat angle = animation(context);
+			angle.chase(Double.isNaN(rise) ? Pantograph.FOLDED : Pantograph.angleFor(rise), .2, LerpedFloat.Chaser.EXP);
+			angle.tickChaser();
+			if (!Double.isNaN(rise) && Math.abs(angle.getValue() - angle.getChaseTarget()) < 2)
+				spark(context, base.add(0, rise, 0));
+			return;
+		}
+
+		double rise = CatenaryNetwork.get((ServerLevel) context.world)
+			.liveWireRise(base, Pantograph.REACH, Pantograph.MAX_RISE);
+		if (Double.isNaN(rise))
+			return;
+		if (context.contraption.entity instanceof CarriageContraptionEntity entity && entity.getCarriage() != null)
+			((ElectricTrain) entity.getCarriage().train).createTrainParts$touchWire(context.world.getGameTime());
+	}
+
+	/** Blue sparks where the head runs along the wire: almost none standing still, more the faster it goes. */
+	private static void spark(MovementContext context, Vec3 contact) {
+		RandomSource random = context.world.random;
+		double speed = context.motion == null ? 0 : context.motion.length();
+		if (random.nextFloat() > .01f + speed * 1.5f)
+			return;
+		int count = 1 + random.nextInt(1 + (int) (speed * 4));
+		for (int i = 0; i < count; i++)
+			PantographSparks.spawn(contact.add((random.nextDouble() - .5) * .4, 0, (random.nextDouble() - .5) * .4),
+				new Vec3((random.nextDouble() - .5) * .2, random.nextDouble() * .1, (random.nextDouble() - .5) * .2));
+	}
+
+	private static LerpedFloat animation(MovementContext context) {
+		if (context.temporaryData instanceof LerpedFloat angle)
+			return angle;
+		LerpedFloat angle = LerpedFloat.linear().startWithValue(Pantograph.FOLDED);
+		context.temporaryData = angle;
+		return angle;
+	}
+
+	@Override
+	@OnlyIn(Dist.CLIENT)
+	public void renderInContraption(MovementContext context, VirtualRenderWorld renderWorld,
+		ContraptionMatrices matrices, MultiBufferSource buffer) {
+		float angle = animation(context).getValue(AnimationTickHolder.getPartialTicks());
+		int light = LevelRenderer.getLightColor(renderWorld, context.localPos);
+		Pantograph.render(Pantograph.yRot(context.state), angle, Pantograph.isWooden(context.state), (partial, transform) -> {
+			SuperByteBuffer sbb = CachedBuffers.partial(partial, context.state)
+				.transform(matrices.getModel());
+			transform.accept(sbb);
+			sbb.light(light)
+				.useLevelLight(context.world, matrices.getWorld())
+				.renderInto(matrices.getViewProjection(), buffer.getBuffer(RenderType.cutout()));
+		});
+	}
+
+}

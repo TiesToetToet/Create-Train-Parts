@@ -79,6 +79,15 @@ public class AllPartialModels {
 	public static final PartialModel JACOBS_BOGEY_FRAME_WIDE = block("jacobs_bogey/frame_wide");
 	public static final PartialModel JACOBS_BOGEY_WHEELS = block("jacobs_bogey/wheels");
 	public static final PartialModel CATENARY_GENERATOR_COGWHEELS = block("catenary/cogwheels");
+	// The moving parts of a pantograph, see Pantograph for where they pivot
+	public static final PartialModel PANTOGRAPH_LOWER_ARM = block("catenary/pantograph_lower_arm");
+	public static final PartialModel PANTOGRAPH_MIDDLE = block("catenary/pantograph_middle");
+	public static final PartialModel PANTOGRAPH_UPPER_ARM = block("catenary/pantograph_upper_arm");
+	public static final PartialModel PANTOGRAPH_HEAD = block("catenary/pantograph_head");
+	public static final PartialModel WOODEN_PANTOGRAPH_LOWER_ARM = block("catenary/wooden_pantograph_lower_arm");
+	public static final PartialModel WOODEN_PANTOGRAPH_MIDDLE = block("catenary/wooden_pantograph_middle");
+	public static final PartialModel WOODEN_PANTOGRAPH_UPPER_ARM = block("catenary/wooden_pantograph_upper_arm");
+	public static final PartialModel WOODEN_PANTOGRAPH_HEAD = block("catenary/wooden_pantograph_head");
 
     static {
         putTrainStep("train_step_andesite");
