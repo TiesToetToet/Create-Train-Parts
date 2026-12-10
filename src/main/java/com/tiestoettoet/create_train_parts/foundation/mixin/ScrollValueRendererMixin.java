@@ -15,6 +15,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 /**
  * Shows the value box on every block of a bulk option group while ctrl is
+ *
  * held, the way Create already does for bulk scroll values. Wraps the single
  * box call instead of replacing tick(), so other mods can still inject there.
  */
