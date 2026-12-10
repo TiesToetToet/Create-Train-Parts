@@ -8,7 +8,8 @@
     "ContraptionMixin",
     "ContraptionColliderMixin",
     "BogeyStyleAccessor",
-    "StationBlockEntityMixin"
+    "StationBlockEntityMixin",
+    "ElectricTrainMixin"
   ],
   "client": [
     "BogeyStyleRendererAccessor",

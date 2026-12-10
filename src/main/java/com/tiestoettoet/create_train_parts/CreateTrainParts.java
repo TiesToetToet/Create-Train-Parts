@@ -1,6 +1,9 @@
 package com.tiestoettoet.create_train_parts;
 
 import com.tiestoettoet.create_train_parts.content.trains.speedSign.SpeedSignFeature;
+import com.tiestoettoet.create_train_parts.content.trains.catenary.CatenaryFeature;
+import com.tiestoettoet.create_train_parts.infrastructure.config.CTPServerConfig;
+import net.neoforged.fml.config.ModConfig;
 import com.simibubi.create.foundation.item.ItemDescription;
 import com.simibubi.create.foundation.item.KineticStats;
 import com.simibubi.create.foundation.item.TooltipModifier;
@@ -68,6 +71,8 @@ public class CreateTrainParts {
 
         AllBlockEntityTypes.register();
         AllBogeySizes.register();
+        CatenaryFeature.register();
+        modContainer.registerConfig(ModConfig.Type.SERVER, CTPServerConfig.SPEC);
         if (SpeedSignFeature.ENABLED)
             SpeedSignFeature.register();
 

@@ -119,6 +119,12 @@ public class AllCreativeModeTabs {
 //                items.addAll(collectItems(exclusionPredicate.or(IS_ITEM_3D_PREDICATE.negate())));
 //            }
             items.addAll(collectBlocks(exclusionPredicate));
+            // items that are not blocks, like catenary wire
+            for (RegistryEntry<Item, Item> entry : CreateTrainParts.registrate().getAll(Registries.ITEM)) {
+                Item item = entry.get();
+                if (!(item instanceof BlockItem) && !exclusionPredicate.test(item))
+                    items.add(item);
+            }
 //            if (addItems) {
 //                items.addAll(collectItems(exclusionPredicate.or(IS_ITEM_3D_PREDICATE)));
 //            }

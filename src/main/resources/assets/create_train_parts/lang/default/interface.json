@@ -14,5 +14,13 @@
   "create_train_parts.bogey.selected": "Selected bogey: %1$s",
   "create_train_parts.bogey.size.small": "Standard",
   "create_train_parts.bogey.size.large": "Large",
-  "create_train_parts.bogey.size.jacobs": "Jacobs"
+  "create_train_parts.bogey.size.jacobs": "Jacobs",
+  "create_train_parts.catenary.first": "Wire attached. Click another connector or a generator to run it there",
+  "create_train_parts.catenary.linked": "Wire hung",
+  "create_train_parts.catenary.cleared": "Wire let go",
+  "create_train_parts.catenary.same": "Click a different connector or generator",
+  "create_train_parts.catenary.missing": "The first end is gone, start again",
+  "create_train_parts.catenary.two_generators": "Generators connect to connectors, not to each other",
+  "create_train_parts.catenary.too_long": "Too long: a wire can span at most %1$s blocks",
+  "create_train_parts.catenary.already_linked": "These are already wired together"
 }

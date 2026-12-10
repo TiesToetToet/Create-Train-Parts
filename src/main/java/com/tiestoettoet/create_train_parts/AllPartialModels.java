@@ -78,6 +78,7 @@ public class AllPartialModels {
 	public static final PartialModel JACOBS_BOGEY_FRAME = block("jacobs_bogey/frame");
 	public static final PartialModel JACOBS_BOGEY_FRAME_WIDE = block("jacobs_bogey/frame_wide");
 	public static final PartialModel JACOBS_BOGEY_WHEELS = block("jacobs_bogey/wheels");
+	public static final PartialModel CATENARY_GENERATOR_COGWHEELS = block("catenary/cogwheels");
 
     static {
         putTrainStep("train_step_andesite");
