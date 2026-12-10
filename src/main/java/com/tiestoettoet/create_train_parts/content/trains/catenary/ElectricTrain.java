@@ -8,4 +8,7 @@ public interface ElectricTrain {
 
 	boolean createTrainParts$isElectric();
 
+	/** Whether a pantograph touched a live wire lately. Works on the client too, where it is told by the pantograph's own check. */
+	boolean createTrainParts$touchingWire(long gameTime);
+
 }

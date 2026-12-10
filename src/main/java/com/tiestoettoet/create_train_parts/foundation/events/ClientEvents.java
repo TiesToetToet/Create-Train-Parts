@@ -1,6 +1,7 @@
 package com.tiestoettoet.create_train_parts.foundation.events;
 
 import com.tiestoettoet.create_train_parts.content.trains.catenary.WoodenGirderWrenchBehavior;
+import com.tiestoettoet.create_train_parts.content.trains.speedometer.TrainSpeedometer;
 
 import com.tiestoettoet.create_train_parts.content.trains.bogey.JacobsBogeyConnections;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -56,6 +57,7 @@ public class ClientEvents {
 		SlidingWindowRangeDisplay.tick();
 		JacobsBogeyConnections.tick();
 		WoodenGirderWrenchBehavior.tick();
+		TrainSpeedometer.tick();
     }
 
     @SubscribeEvent

@@ -43,15 +43,22 @@ public class PantographMovementBehaviour implements MovementBehaviour {
 			LerpedFloat angle = animation(context);
 			angle.chase(Double.isNaN(rise) ? Pantograph.FOLDED : Pantograph.angleFor(rise), .2, LerpedFloat.Chaser.EXP);
 			angle.tickChaser();
-			if (!Double.isNaN(rise) && Math.abs(angle.getValue() - angle.getChaseTarget()) < 2)
+			if (Double.isNaN(rise))
+				return;
+			if (Math.abs(angle.getValue() - angle.getChaseTarget()) < 2)
 				spark(context, base.add(0, rise, 0));
+			// the client's copy of the train learns it too, for the speedometer
+			touchWire(context);
 			return;
 		}
 
 		double rise = CatenaryNetwork.get((ServerLevel) context.world)
 			.liveWireRise(base, Pantograph.REACH, Pantograph.MAX_RISE);
-		if (Double.isNaN(rise))
-			return;
+		if (!Double.isNaN(rise))
+			touchWire(context);
+	}
+
+	private static void touchWire(MovementContext context) {
 		if (context.contraption.entity instanceof CarriageContraptionEntity entity && entity.getCarriage() != null)
 			((ElectricTrain) entity.getCarriage().train).createTrainParts$touchWire(context.world.getGameTime());
 	}

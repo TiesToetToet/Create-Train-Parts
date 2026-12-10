@@ -54,13 +54,18 @@ public abstract class ElectricTrainMixin implements ElectricTrain {
 		return createTrainParts$electric;
 	}
 
+	@Override
+	public boolean createTrainParts$touchingWire(long gameTime) {
+		return gameTime - createTrainParts$lastTouch <= createTrainParts$GRACE;
+	}
+
 	@Inject(method = "tick", at = @At("HEAD"))
 	private void createTrainParts$checkWire(Level level, CallbackInfo ci) {
 		if (level.isClientSide)
 			return;
 		for (Carriage carriage : carriages) {
 			if (carriage.anyAvailableEntity() != null) {
-				createTrainParts$electric = level.getGameTime() - createTrainParts$lastTouch <= createTrainParts$GRACE;
+				createTrainParts$electric = createTrainParts$touchingWire(level.getGameTime());
 				return;
 			}
 		}
