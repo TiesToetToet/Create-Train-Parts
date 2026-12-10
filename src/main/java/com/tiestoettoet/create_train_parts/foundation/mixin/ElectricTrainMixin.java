@@ -26,8 +26,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * A train whose pantograph touches a live wire runs faster, like a train with
- * fuel in it does. Out of loaded chunks no pantograph can check the wire, so
- * the train stays as it was until it comes back.
+ * fuel in it does. Electricity takes over from coal: none is burnt and the
+ * electric speeds apply, not the coal ones. Out of loaded chunks no pantograph
+ * can check the wire, so the train stays as it was until it comes back.
  */
 @Mixin(value = Train.class, remap = false)
 public abstract class ElectricTrainMixin implements ElectricTrain {
@@ -71,25 +72,33 @@ public abstract class ElectricTrainMixin implements ElectricTrain {
 		}
 	}
 
+	/** On a live wire no coal is burnt: it stays in the tank for later. */
+	@Inject(method = "burnFuel", at = @At("HEAD"), cancellable = true)
+	private void createTrainParts$saveFuel(CallbackInfo ci) {
+		if (createTrainParts$electric)
+			ci.cancel();
+	}
+
+	/** Electric speeds replace the coal ones rather than adding to them. */
 	@ModifyReturnValue(method = "maxSpeed", at = @At("RETURN"))
 	private float createTrainParts$electricTopSpeed(float original) {
 		if (!createTrainParts$electric)
 			return original;
-		return Math.max(original, CTPServerConfig.ELECTRIC_TRAIN_TOP_SPEED.get().floatValue() / 20);
+		return CTPServerConfig.ELECTRIC_TRAIN_TOP_SPEED.get().floatValue() / 20;
 	}
 
 	@ModifyReturnValue(method = "maxTurnSpeed", at = @At("RETURN"))
 	private float createTrainParts$electricTurnSpeed(float original) {
 		if (!createTrainParts$electric)
 			return original;
-		return Math.max(original, CTPServerConfig.ELECTRIC_TRAIN_TURNING_TOP_SPEED.get().floatValue() / 20);
+		return CTPServerConfig.ELECTRIC_TRAIN_TURNING_TOP_SPEED.get().floatValue() / 20;
 	}
 
 	@ModifyReturnValue(method = "acceleration", at = @At("RETURN"))
 	private float createTrainParts$electricAcceleration(float original) {
 		if (!createTrainParts$electric)
 			return original;
-		return Math.max(original, CTPServerConfig.ELECTRIC_TRAIN_ACCELERATION.get().floatValue() / 400);
+		return CTPServerConfig.ELECTRIC_TRAIN_ACCELERATION.get().floatValue() / 400;
 	}
 
 	@ModifyReturnValue(method = "write", at = @At("RETURN"))
