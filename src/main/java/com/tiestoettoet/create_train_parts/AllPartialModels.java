@@ -1,5 +1,9 @@
 package com.tiestoettoet.create_train_parts;
 
+import net.createmod.catnip.data.Iterate;
+
+import net.minecraft.core.Direction;
+
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -78,6 +82,11 @@ public class AllPartialModels {
 	public static final PartialModel JACOBS_BOGEY_FRAME = block("jacobs_bogey/frame");
 	public static final PartialModel JACOBS_BOGEY_FRAME_WIDE = block("jacobs_bogey/frame_wide");
 	public static final PartialModel JACOBS_BOGEY_WHEELS = block("jacobs_bogey/wheels");
+	public static final Map<Direction, PartialModel> WOODEN_GIRDER_BRACKETS = new EnumMap<>(Direction.class);
+	static {
+		for (Direction d : Iterate.horizontalDirections)
+			WOODEN_GIRDER_BRACKETS.put(d, block("catenary/arms/bracket_" + d.getSerializedName()));
+	}
 	public static final PartialModel CATENARY_GENERATOR_COGWHEELS = block("catenary/cogwheels");
 	// The moving parts of a pantograph, see Pantograph for where they pivot
 	public static final PartialModel PANTOGRAPH_LOWER_ARM = block("catenary/pantograph_lower_arm");

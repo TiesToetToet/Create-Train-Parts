@@ -26,6 +26,7 @@ import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 public class CatenaryOutlines {
 
 	private static final ResourceLocation CONNECTOR = CreateTrainParts.asResource("block/catenary/connector");
+	private static final ResourceLocation WOODEN_CONNECTOR = CreateTrainParts.asResource("block/catenary/wooden_connector");
 	private static final ResourceLocation WOODEN_PANTOGRAPH_BASE = CreateTrainParts.asResource("block/catenary/wooden_pantograph_base");
 	private static final ResourceLocation GENERATOR = CreateTrainParts.asResource("block/catenary/generator");
 	private static final ResourceLocation PANTOGRAPH_BASE = CreateTrainParts.asResource("block/catenary/pantograph_base");
@@ -51,7 +52,7 @@ public class CatenaryOutlines {
 			// the blockstate turns the model a quarter for girders along Z
 			if (state.getValue(CatenaryConnectorBlock.AXIS) == Axis.Z)
 				turn(ms, -90);
-			ModelOutline.render(CONNECTOR, ms, vb);
+			ModelOutline.render(CatenaryFeature.WOODEN_CATENARY_CONNECTOR.has(state) ? WOODEN_CONNECTOR : CONNECTOR, ms, vb);
 		} else if (generator) {
 			turn(ms, AngleHelper.horizontalAngle(state.getValue(CatenaryGeneratorBlock.HORIZONTAL_FACING)) + 180);
 			ModelOutline.render(GENERATOR, ms, vb);

@@ -1,0 +1,78 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "create_train_parts:block/catenary/arms/block_pole"
+      },
+      "when": {
+        "x": "false",
+        "z": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/catenary/arms/block_x"
+      },
+      "when": {
+        "x": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/catenary/arms/block_z"
+      },
+      "when": {
+        "z": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/catenary/arms/block_top"
+      },
+      "when": {
+        "top": "true",
+        "x": "true",
+        "z": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/catenary/arms/block_bottom"
+      },
+      "when": {
+        "bottom": "true",
+        "x": "true",
+        "z": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/catenary/arms/block_top"
+      },
+      "when": {
+        "top": "true",
+        "x": "false",
+        "z": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/catenary/arms/block_bottom"
+      },
+      "when": {
+        "bottom": "true",
+        "x": "false",
+        "z": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/catenary/arms/block_cross"
+      },
+      "when": {
+        "x": "true",
+        "z": "true"
+      }
+    }
+  ]
+}
