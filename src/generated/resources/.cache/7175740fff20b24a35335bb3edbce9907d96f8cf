@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-10T12:49:41.1644805	Registrate Provider for create_train_parts [Registries, Data Maps, Recipes, Advancements, Loot Tables, Tags (blocks), Tags (enchantments), Tags (items), Tags (fluids), Tags (entity_types), generic_server_provider, Blockstates, Item models, Lang (en_us/en_ud), generic_client_provider]
+// 1.21.1	2026-12-10T12:39:33.8610765	Registrate Provider for create_train_parts [Registries, Data Maps, Recipes, Advancements, Loot Tables, Tags (blocks), Tags (enchantments), Tags (items), Tags (fluids), Tags (entity_types), generic_server_provider, Blockstates, Item models, Lang (en_us/en_ud), generic_client_provider]
 7d16ece5e56745a5c2d970d22be43cd48f15cb04 assets/create_train_parts/blockstates/andesite_sliding_window.json
 6b52b5dd6388e15abe8fdcfd0b0ca3bc27f914b0 assets/create_train_parts/blockstates/arm_extender.json
 7ea1c49f9211ccfafb71161c84eba490145c3ddc assets/create_train_parts/blockstates/bellow_1x2.json
@@ -30,8 +30,8 @@ ff550acdd3d8fa1f3f529a6d2d0b6bd327a416c9 assets/create_train_parts/blockstates/t
 cfcfab9d7bf078326b4449b242ceec406282b06a assets/create_train_parts/blockstates/wooden_catenary_connector.json
 0064201cbeeb7ccb69d24303edf4207cfb0a70ff assets/create_train_parts/blockstates/wooden_girder.json
 eff6916a589740345dcb07ac9ab127f9d0aa15c1 assets/create_train_parts/blockstates/wooden_pantograph.json
-e127b2b9a01e4953c12d24cc775e39493f6fdbdd assets/create_train_parts/lang/en_ud.json
-5088cd09ceb8706df2be6d47c5aa5a82b0d22735 assets/create_train_parts/lang/en_us.json
+cf92e78787c584b1736d2d4e6d22e7e3c7931ce0 assets/create_train_parts/lang/en_ud.json
+527328a6e3fb8f5c806adc85824b6b8ca4c0e140 assets/create_train_parts/lang/en_us.json
 39b80d89f9313d80c75c6c7129f77f2af7296364 assets/create_train_parts/models/item/arm_extender.json
 feea75987b34af419ab6eb55e4340f3f610dbaf1 assets/create_train_parts/models/item/bellow_1x2.json
 486741c49c05c894dee3f15e3fc5d64c43d3d883 assets/create_train_parts/models/item/bellow_2x2.json

@@ -1,5 +1,6 @@
 package com.tiestoettoet.create_train_parts.content.trains.speedometer;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.simibubi.create.content.contraptions.actors.trainControls.ControlsHandler;
@@ -7,6 +8,9 @@ import com.simibubi.create.content.equipment.goggles.GogglesItem;
 import com.simibubi.create.content.trains.entity.Carriage;
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.content.trains.entity.Train;
+import com.simibubi.create.content.trains.TrainHUD;
+import com.tiestoettoet.create_train_parts.content.trains.catenary.ElectricContraption;
+import net.minecraft.network.chat.Component;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 import com.simibubi.create.infrastructure.config.CTrains;
 import com.tiestoettoet.create_train_parts.CreateTrainParts;
@@ -62,7 +66,9 @@ public class TrainSpeedometer {
 	private static Power power = Power.NONE;
 	private static float topSpeed;
 
-	private enum Power { NONE, FUEL, ELECTRIC }
+	private enum Power { NONE, FUEL, ELECTRIC, NO_WIRE }
+
+	private static final Component NO_WIRE = Component.translatable("create_train_parts.train.no_wire");
 
 	@SubscribeEvent
 	public static void registerLayer(RegisterGuiLayersEvent event) {
@@ -79,7 +85,16 @@ public class TrainSpeedometer {
 		CTrains config = AllConfigs.server().trains;
 		boolean electric = ((ElectricTrain) train).createTrainParts$touchingWire(mc.level.getGameTime());
 		boolean fuel = train.fuelTicks > 0;
-		power = electric ? Power.ELECTRIC : fuel ? Power.FUEL : Power.NONE;
+		boolean electricOnly = ControlsHandler.getContraption() instanceof CarriageContraptionEntity cce
+			&& ElectricContraption.isElectricOnly(cce.getContraption());
+		power = electric ? Power.ELECTRIC : electricOnly ? Power.NO_WIRE : fuel ? Power.FUEL : Power.NONE;
+
+		// an electric train away from a live wire says so, above Create's train bar, goggles or not
+		if (power == Power.NO_WIRE && (TrainHUD.currentPrompt == null || TrainHUD.currentPrompt == NO_WIRE)) {
+			TrainHUD.currentPrompt = NO_WIRE;
+			TrainHUD.currentPromptShadow = false;
+			TrainHUD.promptKeepAlive = 5;
+		}
 
 		// the red starts where an unpowered train tops out, so fuel or a wire drives into it
 		topSpeed = config.trainTopSpeed.getF() * manual() * KMH;
@@ -168,6 +183,12 @@ public class TrainSpeedometer {
 			ms.popPose();
 		} else if (power == Power.ELECTRIC)
 			graphics.blit(ELECTRIC, (int) cx - 4, (int) cy + 17, 0, 0, 8, 10, 8, 10);
+		else if (power == Power.NO_WIRE && (mc.level.getGameTime() / 10) % 2 == 0) {
+			// a dark red, blinking bolt: electric, but no wire to run on
+			RenderSystem.setShaderColor(.75f, .2f, .15f, 1);
+			graphics.blit(ELECTRIC, (int) cx - 4, (int) cy + 17, 0, 0, 8, 10, 8, 10);
+			RenderSystem.setShaderColor(1, 1, 1, 1);
+		}
 
 		// needle and hub
 		ms.pushPose();

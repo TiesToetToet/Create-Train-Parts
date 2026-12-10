@@ -37,5 +37,8 @@
   "create_train_parts.configuration.electricTrainTurningTopSpeed": "Electric Train Turning Top Speed",
   "create_train_parts.configuration.electricTrainTurningTopSpeed.tooltip": "In blocks per second. Coal-powered Create trains do 20.",
   "create_train_parts.configuration.electricTrainAcceleration": "Electric Train Acceleration",
-  "create_train_parts.configuration.electricTrainAcceleration.tooltip": "In blocks per second squared. Coal-powered Create trains do 3."
+  "create_train_parts.configuration.electricTrainAcceleration.tooltip": "In blocks per second squared. Coal-powered Create trains do 3.",
+  "create_train_parts.station.assemble_electric_train": "Assemble Electric Train",
+  "create_train_parts.station.assemble_electric_train.description": "Runs on overhead wire alone: no coal, no steam, and it can't drive without a live wire",
+  "create_train_parts.train.no_wire": "No live wire: an electric train can't drive here"
 }

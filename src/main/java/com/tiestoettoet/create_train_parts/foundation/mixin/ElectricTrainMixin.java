@@ -27,8 +27,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /**
  * A train whose pantograph touches a live wire runs faster, like a train with
  * fuel in it does. Electricity takes over from coal: none is burnt and the
- * electric speeds apply, not the coal ones. Out of loaded chunks no pantograph
- * can check the wire, so the train stays as it was until it comes back.
+ * electric speeds apply, not the coal ones. A train assembled as an electric
+ * train can't drive at all without a live wire. Out of loaded chunks
+ * no pantograph can check, so the train stays as it was until it comes back.
  */
 @Mixin(value = Train.class, remap = false)
 public abstract class ElectricTrainMixin implements ElectricTrain {
@@ -44,6 +45,8 @@ public abstract class ElectricTrainMixin implements ElectricTrain {
 	private long createTrainParts$lastTouch = Long.MIN_VALUE / 2;
 	@Unique
 	private boolean createTrainParts$electric;
+	@Unique
+	private boolean createTrainParts$electricOnly;
 
 	@Override
 	public void createTrainParts$touchWire(long gameTime) {
@@ -60,6 +63,16 @@ public abstract class ElectricTrainMixin implements ElectricTrain {
 		return gameTime - createTrainParts$lastTouch <= createTrainParts$GRACE;
 	}
 
+	@Override
+	public void createTrainParts$setElectricOnly(boolean electricOnly) {
+		createTrainParts$electricOnly = electricOnly;
+	}
+
+	@Override
+	public boolean createTrainParts$isElectricOnly() {
+		return createTrainParts$electricOnly;
+	}
+
 	@Inject(method = "tick", at = @At("HEAD"))
 	private void createTrainParts$checkWire(Level level, CallbackInfo ci) {
 		if (level.isClientSide)
@@ -72,26 +85,26 @@ public abstract class ElectricTrainMixin implements ElectricTrain {
 		}
 	}
 
-	/** On a live wire no coal is burnt: it stays in the tank for later. */
+	/** On a live wire, or on an electric train, no coal is burnt: it stays in the tank for later. */
 	@Inject(method = "burnFuel", at = @At("HEAD"), cancellable = true)
 	private void createTrainParts$saveFuel(CallbackInfo ci) {
-		if (createTrainParts$electric)
+		if (createTrainParts$electric || createTrainParts$electricOnly)
 			ci.cancel();
 	}
 
 	/** Electric speeds replace the coal ones rather than adding to them. */
 	@ModifyReturnValue(method = "maxSpeed", at = @At("RETURN"))
 	private float createTrainParts$electricTopSpeed(float original) {
-		if (!createTrainParts$electric)
-			return original;
-		return CTPServerConfig.ELECTRIC_TRAIN_TOP_SPEED.get().floatValue() / 20;
+		if (createTrainParts$electric)
+			return CTPServerConfig.ELECTRIC_TRAIN_TOP_SPEED.get().floatValue() / 20;
+		return createTrainParts$electricOnly ? 0 : original;
 	}
 
 	@ModifyReturnValue(method = "maxTurnSpeed", at = @At("RETURN"))
 	private float createTrainParts$electricTurnSpeed(float original) {
-		if (!createTrainParts$electric)
-			return original;
-		return CTPServerConfig.ELECTRIC_TRAIN_TURNING_TOP_SPEED.get().floatValue() / 20;
+		if (createTrainParts$electric)
+			return CTPServerConfig.ELECTRIC_TRAIN_TURNING_TOP_SPEED.get().floatValue() / 20;
+		return createTrainParts$electricOnly ? 0 : original;
 	}
 
 	@ModifyReturnValue(method = "acceleration", at = @At("RETURN"))
@@ -104,14 +117,16 @@ public abstract class ElectricTrainMixin implements ElectricTrain {
 	@ModifyReturnValue(method = "write", at = @At("RETURN"))
 	private CompoundTag createTrainParts$writeElectric(CompoundTag tag) {
 		tag.putBoolean("CreateTrainPartsElectric", createTrainParts$electric);
+		tag.putBoolean("CreateTrainPartsElectricOnly", createTrainParts$electricOnly);
 		return tag;
 	}
 
 	@Inject(method = "read", at = @At("RETURN"))
 	private static void createTrainParts$readElectric(CompoundTag tag, HolderLookup.Provider registries,
 		Map<UUID, TrackGraph> trackNetworks, DimensionPalette dimensions, CallbackInfoReturnable<Train> cir) {
-		((ElectricTrainMixin) (Object) cir.getReturnValue()).createTrainParts$electric =
-			tag.getBoolean("CreateTrainPartsElectric");
+		ElectricTrainMixin train = (ElectricTrainMixin) (Object) cir.getReturnValue();
+		train.createTrainParts$electric = tag.getBoolean("CreateTrainPartsElectric");
+		train.createTrainParts$electricOnly = tag.getBoolean("CreateTrainPartsElectricOnly");
 	}
 
 }
