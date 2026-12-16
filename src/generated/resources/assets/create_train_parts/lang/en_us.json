@@ -24,7 +24,7 @@
   "block.create_train_parts.train_accumulator.tooltip": "TRAIN ACCUMULATOR",
   "block.create_train_parts.train_accumulator.tooltip.behaviour1": "A _bar_ beside the speedometer shows the charge: _blue_ while charging, _red_ when nearly empty.",
   "block.create_train_parts.train_accumulator.tooltip.condition1": "With goggles, while driving",
-  "block.create_train_parts.train_accumulator.tooltip.summary": "Stores _energy_. On a _train_, its accumulators _charge_ under a live wire and _drive the train_ where there is none, slower than the wire does. _Braking_ puts some energy back. Placed, it takes and gives energy (FE) on every side.",
+  "block.create_train_parts.train_accumulator.tooltip.summary": "Stores _energy_. On a _train_, its accumulators _charge_ under a live wire and _drive the train_ where there is none, slower than the wire does. _Braking_ puts some energy back. Placed, it takes and gives energy (FE) on every side, and a _catenary connector_ on it makes it a _buffer_ for the wire: it charges while the wire is powered, and powers the wire when nothing else does.",
   "block.create_train_parts.train_slide_andesite": "Train Slide Andesite",
   "block.create_train_parts.train_slide_brass": "Train Slide Brass",
   "block.create_train_parts.train_slide_copper": "Train Slide Copper",
