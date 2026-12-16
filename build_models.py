@@ -1,8 +1,24 @@
 """
 Generates the train step / train slide block models.
 
+Sources, per folder (step_models, step_models_train, slide_models, slide_models_train):
+  - the static models (north/east/south/west/steps/slide), used by blockstates and items as they are
+  - parts/<part>.json: one Blockbench model per animated part, facing north and connected on neither side
+  - variants.json: per part, the faces to keep lined up with the world as the part turns ("uvlock"),
+    and "overrides": faces of particular variants that are drawn differently from what the rules give
+
+Every part has a variant per facing (north/east/south/west) and connected state (none/left/right/both),
+made from its base model by these rules:
+  - connected on the left, elements ending at x = 15 reach to 16, and the side wall at x = 15..16 goes;
+    on the right the same at x = 0..1. UVs stretch with the element, so the texture stays in place.
+  - turned to a facing, the "uvlock" faces take the texture from where they end up in the world.
+  - then the overrides apply. Keys are "<facing>_<state>", with "*" for any facing or any state
+    ("east_right", "*_left", "south_*"); the most specific one wins. Each maps element indices (in the
+    base model) to faces, which replace the generated face whole. A texture is "#key" of the base
+    model's textures, or a texture path.
+
 Per block this writes:
-  - the static models (north/east/south/west/steps/slide) used by blockstates and items
+  - the static models, retextured for the material
   - one merged model per animated part in `partial/<part>.json`
 
 Each merged model contains every facing/connected-state/CT-face variant of that part.
@@ -13,6 +29,7 @@ Every face carries a `tintindex` encoding which variant it belongs to:
 FACING and CT_FACE use Direction.get3DDataValue(), CONNECTED_STATE the ConnectedState ordinal.
 CTPartialModels (Java) splits the baked quads back up by this code at runtime.
 """
+import copy
 import json
 import shutil
 from pathlib import Path
@@ -36,10 +53,156 @@ MATERIALS = {
 DIRECTIONS = {"down": 0, "up": 1, "north": 2, "south": 3, "west": 4, "east": 5}
 # Must match TrainStepBlock/TrainSlideBlock.ConnectedState ordinals
 CONNECTED_STATES = {"none": 0, "right": 1, "left": 2, "both": 3}
+FACINGS = ["north", "east", "south", "west"]
+STATES = ["none", "left", "right", "both"]
+# Quarter turns clockwise, seen from above, from north
+TURNS = {"north": 0, "east": 1, "south": 2, "west": 3}
 
 
 def variant_code(facing, state, ct_face):
     return DIRECTIONS[facing] * 100 + CONNECTED_STATES[state] * 10 + DIRECTIONS[ct_face]
+
+
+# ---- making the variants
+
+
+def face_rect(face, start, end):
+    """The face's rectangle in its own (s, t) coordinates, as vanilla lays out default UVs."""
+    x0, y0, z0 = start
+    x1, y1, z1 = end
+    return {
+        "north": (16 - x1, 16 - y1, 16 - x0, 16 - y0),
+        "south": (x0, 16 - y1, x1, 16 - y0),
+        "west": (z0, 16 - y1, z1, 16 - y0),
+        "east": (16 - z1, 16 - y1, 16 - z0, 16 - y0),
+        "up": (x0, z0, x1, z1),
+        "down": (x0, 16 - z1, x1, 16 - z0),
+    }[face]
+
+
+def uv_corners(uv):
+    u0, v0, u1, v1 = uv
+    return [(u0, v0), (u0, v1), (u1, v1), (u1, v0)]
+
+
+def uv_at(face, a, b):
+    """The texture point drawn at (a, b) across the face, 0..1 each way, with the face's rotation."""
+    turns = face.get("rotation", 0) // 90
+    corners = uv_corners(face["uv"])
+    c0, c1, c3 = corners[turns % 4], corners[(turns + 1) % 4], corners[(turns + 3) % 4]
+    return (c0[0] + a * (c3[0] - c0[0]) + b * (c1[0] - c0[0]),
+            c0[1] + a * (c3[1] - c0[1]) + b * (c1[1] - c0[1]))
+
+
+def stretch_uv(face, old, new):
+    """The face's UV once its rectangle goes from `old` to `new`, keeping the texture where it was."""
+    s0, t0, s1, t1 = old
+    n0, m0, n1, m1 = new
+    if s1 == s0 or t1 == t0:
+        return face
+    first = uv_at(face, (n0 - s0) / (s1 - s0), (m0 - t0) / (t1 - t0))
+    last = uv_at(face, (n1 - s0) / (s1 - s0), (m1 - t0) / (t1 - t0))
+    turns = face.get("rotation", 0) // 90 % 4
+    # the first corner draws uv corner `turns`, the last one the corner opposite it
+    if turns == 0:
+        uv = [first[0], first[1], last[0], last[1]]
+    elif turns == 1:
+        uv = [first[0], last[1], last[0], first[1]]
+    elif turns == 2:
+        uv = [last[0], last[1], first[0], first[1]]
+    else:
+        uv = [last[0], first[1], first[0], last[1]]
+    face = dict(face)
+    face["uv"] = [round(value, 4) for value in uv]
+    return face
+
+
+def side_wall(element, state):
+    """Whether the element is the side wall that a connection on that side takes away."""
+    start, end = element["from"], element["to"]
+    return ((state in ("left", "both") and start[0] == 15 and end[0] == 16)
+            or (state in ("right", "both") and start[0] == 0 and end[0] == 1))
+
+
+def widen(element, state):
+    """Stretches the element to the side(s) it is connected on."""
+    start, end = list(element["from"]), list(element["to"])
+    new_start, new_end = list(start), list(end)
+    if state in ("left", "both") and end[0] == 15:
+        new_end[0] = 16
+    if state in ("right", "both") and start[0] == 1:
+        new_start[0] = 0
+    if (new_start, new_end) == (start, end):
+        return element
+    element = copy.deepcopy(element)
+    for name, face in element["faces"].items():
+        element["faces"][name] = stretch_uv(face, face_rect(name, start, end), face_rect(name, new_start, new_end))
+    element["from"], element["to"] = new_start, new_end
+    return element
+
+
+def lock_uv(element, facing, faces):
+    """Gives the listed top and bottom faces the texture from where they end up once turned to `facing`."""
+    turns = TURNS[facing]
+    if turns == 0:
+        return element
+    element = copy.deepcopy(element)
+    for name in faces:
+        if name not in element["faces"]:
+            continue
+        face = dict(element["faces"][name])
+        x0, _, z0 = element["from"]
+        x1, _, z1 = element["to"]
+        corners = [(x0, z0), (x1, z1)]
+        for _ in range(turns):
+            corners = [(16 - z, x) for x, z in corners]
+        wx0, wx1 = sorted(c[0] for c in corners)
+        wz0, wz1 = sorted(c[1] for c in corners)
+        # keep the base model's offset between the face and its UV
+        s0, t0, _, _ = face_rect(name, element["from"], element["to"])
+        u0, v0, u1, v1 = face["uv"]
+        du, dv = min(u0, u1) - s0, min(v0, v1) - t0
+        if name == "up":
+            rect = (wx0, wz0, wx1, wz1)
+        else:
+            rect = (wx0, 16 - wz1, wx1, 16 - wz0)
+        face["uv"] = [rect[0] + du, rect[1] + dv, rect[2] + du, rect[3] + dv]
+        rotation = (face.get("rotation", 0) + ((4 - turns) * 90 if name == "up" else turns * 90)) % 360
+        if rotation:
+            face["rotation"] = rotation
+        else:
+            face.pop("rotation", None)
+        element["faces"][name] = face
+    return element
+
+
+def override_for(overrides, facing, state, index):
+    """The faces overridden for one element of one variant: the most specific key wins, face by face."""
+    faces = {}
+    for key in ("*_*", f"*_{state}", f"{facing}_*", f"{facing}_{state}"):
+        faces.update(overrides.get(key, {}).get(str(index), {}))
+    return faces
+
+
+def variant_elements(base, spec, facing, state):
+    """
+    The elements of one variant, made from the base model, each with its index in the base model.
+    Faces keep their texture references; overrides may also give texture paths.
+    """
+    result = []
+    for index, element in enumerate(base.get("elements", [])):
+        if side_wall(element, state):
+            continue
+        element = lock_uv(widen(element, state), facing, spec.get("uvlock", []))
+        overridden = override_for(spec.get("overrides", {}), facing, state, index)
+        if overridden:
+            element = copy.deepcopy(element)
+            element["faces"].update(copy.deepcopy(overridden))
+        result.append((index, element))
+    return result
+
+
+# ---- connected texture buckets
 
 
 def pick(faces, *names):
@@ -111,8 +274,26 @@ def bottom2_indices(model):
     return indices
 
 
+# ---- writing
+
+
 def retexture(textures, material_texture):
     return {key: (material_texture if value == BASE_TEXTURE else value) for key, value in textures.items()}
+
+
+def texture_path(textures, reference):
+    """The texture a face reference stands for: a "#key" of the model's textures, or a path."""
+    if not reference.startswith("#"):
+        return reference
+    seen = set()
+    key = reference[1:]
+    while key in textures and key not in seen:
+        seen.add(key)
+        value = textures[key]
+        if not value.startswith("#"):
+            return value
+        key = value[1:]
+    return None
 
 
 def write_json(path, data):
@@ -140,18 +321,17 @@ class MergedModel:
             self.texture_keys[texture_path] = str(len(self.texture_keys))
         return "#" + self.texture_keys[texture_path]
 
-    def add(self, model, textures, facing, state, bucket_fn, part, is_train):
-        bottom2 = bottom2_indices(model) if part == "steps" else set()
-        for index, element in enumerate(model.get("elements", [])):
+    def add(self, elements, textures, facing, state, bucket_fn, part, is_train, bottom2, material_texture):
+        for index, element in elements:
             tagged = []
             for bucket in DIRECTIONS:
                 faces = bucket_fn(part, is_train, element, bucket, index in bottom2)
                 for face_name, face in faces.items():
                     face = dict(face)
-                    texture_path = textures.get(face.get("texture", "").lstrip("#"))
+                    path = texture_path(textures, face.get("texture", ""))
                     # Unresolved refs (e.g. Blockbench "#missing") are kept so they still resolve to missingno.
-                    if texture_path is not None:
-                        face["texture"] = self.texture_key(texture_path)
+                    if path is not None:
+                        face["texture"] = self.texture_key(material_texture if path == BASE_TEXTURE else path)
                     face["tintindex"] = variant_code(facing, state, bucket)
                     tagged.append((face_name, face))
 
@@ -171,43 +351,56 @@ class MergedModel:
         return {"render_type": "minecraft:cutout_mipped", "textures": textures, "elements": self.elements}
 
 
+def load_parts(source_folder):
+    """The base model and variant settings of every part in a source folder."""
+    with open(source_folder / "variants.json") as file:
+        specs = json.load(file)
+    parts = {}
+    for base_file in sorted((source_folder / "parts").glob("*.json")):
+        with open(base_file) as file:
+            parts[base_file.stem] = (json.load(file), specs.get(base_file.stem, {}))
+    return parts
+
+
 def build(block_name, source_folder, material_texture, bucket_fn, is_train):
     target = OUTPUT / block_name
     if target.exists():
         shutil.rmtree(target)
     (target / "partial").mkdir(parents=True)
 
-    merged = {}
     count = 0
     for source_file in sorted(source_folder.glob("*.json")):
+        if source_file.name == "variants.json":
+            continue
         with open(source_file) as file:
             model = json.load(file)
-        textures = retexture(model.get("textures", {}), material_texture)
+        model["textures"] = retexture(model.get("textures", {}), material_texture)
+        model.pop("credit", None)
+        model.pop("groups", None)
+        write_json(target / source_file.name, model)
+        count += 1
 
-        name_parts = source_file.stem.split("_")
-        if len(name_parts) == 1:
-            model["textures"] = textures
-            model.pop("credit", None)
-            model.pop("groups", None)
-            write_json(target / source_file.name, model)
-            count += 1
-            continue
-
-        part, facing, state = name_parts
-        if part not in merged:
-            merged[part] = MergedModel(material_texture)
-        merged[part].add(model, textures, facing, state, bucket_fn, part, is_train)
-
-    for part, model in merged.items():
-        write_json(target / "partial" / f"{part}.json", model.to_json())
+    for part, (base, spec) in load_parts(source_folder).items():
+        merged = MergedModel(material_texture)
+        bottom2 = bottom2_indices(base) if part == "steps" else set()
+        for facing in FACINGS:
+            for state in STATES:
+                merged.add(variant_elements(base, spec, facing, state), base.get("textures", {}), facing, state,
+                           bucket_fn, part, is_train, bottom2, material_texture)
+        write_json(target / "partial" / f"{part}.json", merged.to_json())
         count += 1
 
     print(f"Generated {block_name}: {count} files")
 
 
-for material, texture in MATERIALS.items():
-    is_train = material == "train"
-    build(f"train_step_{material}", SOURCE / ("step_models_train" if is_train else "step_models"),
-          texture, step_bucket, is_train)
-    build(f"train_slide_{material}", SOURCE / ("slide_models_train" if is_train else "slide_models"),
-          texture, slide_bucket, is_train)
+def main():
+    for material, texture in MATERIALS.items():
+        is_train = material == "train"
+        build(f"train_step_{material}", SOURCE / ("step_models_train" if is_train else "step_models"),
+              texture, step_bucket, is_train)
+        build(f"train_slide_{material}", SOURCE / ("slide_models_train" if is_train else "slide_models"),
+              texture, slide_bucket, is_train)
+
+
+if __name__ == "__main__":
+    main()
