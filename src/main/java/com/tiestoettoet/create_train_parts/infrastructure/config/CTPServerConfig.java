@@ -16,6 +16,15 @@ public class CTPServerConfig {
 	public static final ForgeConfigSpec.IntValue CATENARY_ENERGY_TRANSFER;
 	public static final ForgeConfigSpec.DoubleValue GENERATOR_ENERGY_PER_RPM;
 	public static final ForgeConfigSpec.DoubleValue ENERGY_PER_STRESS_UNIT;
+	public static final ForgeConfigSpec.IntValue ACCUMULATOR_CAPACITY;
+	public static final ForgeConfigSpec.IntValue ACCUMULATOR_TRANSFER;
+	public static final ForgeConfigSpec.IntValue ACCUMULATOR_CHARGE_RATE;
+	public static final ForgeConfigSpec.IntValue MAX_ACCUMULATORS_PER_TRAIN;
+	public static final ForgeConfigSpec.DoubleValue BATTERY_TRAIN_TOP_SPEED;
+	public static final ForgeConfigSpec.DoubleValue BATTERY_TRAIN_TURNING_TOP_SPEED;
+	public static final ForgeConfigSpec.DoubleValue BATTERY_TRAIN_ACCELERATION;
+	public static final ForgeConfigSpec.DoubleValue BATTERY_DRAIN_MULTIPLIER;
+	public static final ForgeConfigSpec.DoubleValue REGENERATIVE_BRAKING;
 
 	static {
 		ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -57,6 +66,40 @@ public class CTPServerConfig {
 			.comment("When the wire runs on energy instead of rotation, the energy per tick trains use for each stress unit",
 				"of load they would put on a generator. Energy gives full voltage while it lasts.")
 			.defineInRange("energyPerStressUnit", 1d, 0, 1000);
+		builder.pop();
+
+		builder.comment("Train accumulators: batteries a train carries, to drive where there is no wire").push("accumulator");
+		ACCUMULATOR_CAPACITY = builder
+			.comment("Energy (FE) one train accumulator stores.")
+			.defineInRange("accumulatorCapacity", 250000, 1, Integer.MAX_VALUE);
+		ACCUMULATOR_TRANSFER = builder
+			.comment("Most energy per tick a placed accumulator takes in or gives out through its sides.")
+			.defineInRange("accumulatorTransfer", 4096, 1, Integer.MAX_VALUE);
+		ACCUMULATOR_CHARGE_RATE = builder
+			.comment("Energy per tick each accumulator on a train charges with under a live wire. Charging loads the wire",
+				"like a train does, by 'energyPerStressUnit'.")
+			.defineInRange("accumulatorChargeRate", 256, 0, Integer.MAX_VALUE);
+		MAX_ACCUMULATORS_PER_TRAIN = builder
+			.comment("Most accumulator stacks that count on one train; more add nothing. A stack counts whole, however tall.")
+			.defineInRange("maxAccumulatorsPerTrain", 8, 1, 1024);
+		BATTERY_TRAIN_TOP_SPEED = builder
+			.comment("Top speed, in blocks per second, of a train running on its accumulators.")
+			.defineInRange("batteryTrainTopSpeed", 30d, 0, 1000);
+		BATTERY_TRAIN_TURNING_TOP_SPEED = builder
+			.comment("Top speed in turns, in blocks per second, of a train running on its accumulators.")
+			.defineInRange("batteryTrainTurningTopSpeed", 15d, 0, 1000);
+		BATTERY_TRAIN_ACCELERATION = builder
+			.comment("Acceleration, in blocks per second per second, of a train running on its accumulators.")
+			.defineInRange("batteryTrainAcceleration", 2.5d, 0, 1000);
+		BATTERY_DRAIN_MULTIPLIER = builder
+			.comment("How much harder driving is on accumulators than on the wire: a train on its accumulators uses this",
+				"many times the energy its load would take from an energy-fed wire.")
+			.defineInRange("batteryDrainMultiplier", 4d, 0, 1000);
+		REGENERATIVE_BRAKING = builder
+			.comment("Share of the energy it took to reach a speed that coasting down from it puts back in the accumulators.",
+				"Only rolling out counts: holding the brake (driving against the direction of travel) uses friction brakes",
+				"and gives nothing back.")
+			.defineInRange("regenerativeBraking", .4d, 0, 1);
 		builder.pop();
 
 		SPEC = builder.build();

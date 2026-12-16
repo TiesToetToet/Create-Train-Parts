@@ -1,5 +1,7 @@
 package com.tiestoettoet.create_train_parts.content.trains.catenary;
 
+import com.tiestoettoet.create_train_parts.content.trains.accumulator.TrainBattery;
+
 /** Added to Create's Train by ElectricTrainMixin. */
 public interface ElectricTrain {
 
@@ -19,5 +21,8 @@ public interface ElectricTrain {
 	void createTrainParts$setElectricOnly(boolean electricOnly);
 
 	boolean createTrainParts$isElectricOnly();
+
+	/** The train's accumulators, pooled. */
+	TrainBattery createTrainParts$battery();
 
 }

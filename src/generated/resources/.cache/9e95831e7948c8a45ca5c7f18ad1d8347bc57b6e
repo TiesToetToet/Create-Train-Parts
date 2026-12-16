@@ -1,4 +1,4 @@
-// 1.20.1	2026-12-16T01:43:24.6469088	Registrate Provider for create_train_parts [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
+// 1.20.1	2026-12-16T01:45:59.161711	Registrate Provider for create_train_parts [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), Blockstates, Item models, Lang (en_us/en_ud)]
 7d16ece5e56745a5c2d970d22be43cd48f15cb04 assets/create_train_parts/blockstates/andesite_sliding_window.json
 6b52b5dd6388e15abe8fdcfd0b0ca3bc27f914b0 assets/create_train_parts/blockstates/arm_extender.json
 7ea1c49f9211ccfafb71161c84eba490145c3ddc assets/create_train_parts/blockstates/bellow_1x2.json
@@ -16,6 +16,7 @@ e9b900bcd19374e328027a547e8fe4d5ec9fa5c9 assets/create_train_parts/blockstates/c
 3d2fec183431a57ab9fb3e658458bbf38127e76b assets/create_train_parts/blockstates/modern_catenary_connector.json
 9630065de7b19ad2b210b7e911e88e395a1d259e assets/create_train_parts/blockstates/modern_pantograph.json
 65147f5ec2038ab6df21bc06ad8260b7b8c679f6 assets/create_train_parts/blockstates/pole.json
+f4e4b3e7025e56432fc0cfc6f4b1eebac8add500 assets/create_train_parts/blockstates/train_accumulator.json
 c1ee0a43e4f19084c7d6879029890edc6b0bb401 assets/create_train_parts/blockstates/train_slide_andesite.json
 ce410286b20ddae050f7a263f153fcec35a11d12 assets/create_train_parts/blockstates/train_slide_brass.json
 7f705e7f76c0f8aec4579d5bd95a4ad3e8532339 assets/create_train_parts/blockstates/train_slide_copper.json
@@ -30,8 +31,12 @@ ff550acdd3d8fa1f3f529a6d2d0b6bd327a416c9 assets/create_train_parts/blockstates/t
 0c2da8e18213f1f35ba5138182c371521809509d assets/create_train_parts/blockstates/wooden_catenary_connector.json
 0064201cbeeb7ccb69d24303edf4207cfb0a70ff assets/create_train_parts/blockstates/wooden_girder.json
 eb704a5fee2e78a14a8f500ba0fa0d14982aad5c assets/create_train_parts/blockstates/wooden_pantograph.json
-07acad7b4c8b22dbccd61ebc69fd6fd0f160fe2e assets/create_train_parts/lang/en_ud.json
-b699ef9a6972512e8eafb9eac1ecc254e21dd534 assets/create_train_parts/lang/en_us.json
+28e7324504f351a61d86063018fada2a5353acf4 assets/create_train_parts/lang/en_ud.json
+9b76d8ff8a5fa66f31e7b5f9bedf7c6f81fb56ed assets/create_train_parts/lang/en_us.json
+97a651bb4c8ee86457db1644c39b5e514f2957c0 assets/create_train_parts/models/block/train_accumulator_bottom.json
+79de61546595e252212a56cf66370497f3d1852c assets/create_train_parts/models/block/train_accumulator_middle.json
+031fcdb206c115ea40428976f02065acccba6818 assets/create_train_parts/models/block/train_accumulator_single.json
+1f8cb92d9e1a287683b63c64f334aa144dd205af assets/create_train_parts/models/block/train_accumulator_top.json
 39b80d89f9313d80c75c6c7129f77f2af7296364 assets/create_train_parts/models/item/arm_extender.json
 feea75987b34af419ab6eb55e4340f3f610dbaf1 assets/create_train_parts/models/item/bellow_1x2.json
 486741c49c05c894dee3f15e3fc5d64c43d3d883 assets/create_train_parts/models/item/bellow_2x2.json
@@ -45,6 +50,7 @@ d41bf60b15f9fcc5cd123eaf82b7d6fa1c7b5d29 assets/create_train_parts/models/item/c
 4f934b54c3e18fd9ec0186210904dfeff4911ca5 assets/create_train_parts/models/item/modern_pantograph.json
 153f692b5b5573feb1da2139972ffd12fcc486b5 assets/create_train_parts/models/item/pole.json
 45bd070a826abca33f442b593fe9038bafdc5600 assets/create_train_parts/models/item/power_cable.json
+8499765c7d1629948bc6db0ea468edfeade7a88b assets/create_train_parts/models/item/train_accumulator.json
 3b448866ba9a73e821bbc11f60acda918d7513cd assets/create_train_parts/models/item/wooden_catenary_connector.json
 a35ad29764291c8774733ecab0f3ccca3bced1b2 assets/create_train_parts/models/item/wooden_girder.json
 c72ff82323e22e8e05f54cb8a74c197a82560ff3 assets/create_train_parts/models/item/wooden_pantograph.json
@@ -69,6 +75,7 @@ cd0342231f4f5a83a544f4db29b8e0b82e02df7b data/create_train_parts/loot_tables/blo
 a1798b9b83f9a18815cd201e6425e42103973e46 data/create_train_parts/loot_tables/blocks/modern_catenary_connector.json
 914df830f0975ccb65e9f2ff4e7dd08ee8a07cc2 data/create_train_parts/loot_tables/blocks/modern_pantograph.json
 0ceaa608a7e43d37a48770fb52359237a2b72159 data/create_train_parts/loot_tables/blocks/pole.json
+c2fc7acc6bcc7304ce03fa60f1618f2f67ec8153 data/create_train_parts/loot_tables/blocks/train_accumulator.json
 806c6eadc8eee2efdc2b2791c73a33108bbf4f31 data/create_train_parts/loot_tables/blocks/train_slide_andesite.json
 048012e5d38c866462600d1ba70a1abb524e56d5 data/create_train_parts/loot_tables/blocks/train_slide_brass.json
 3b129e3b276a455121f446c946572dd2d20676f6 data/create_train_parts/loot_tables/blocks/train_slide_copper.json
@@ -87,4 +94,4 @@ b473d2f954bb5e19b898f2b6591d2408681aa799 data/create_train_parts/loot_tables/blo
 1ab1b7f977e5de53c256b8cd6de59c8101ced206 data/create_train_parts/recipes/train_slide_copycat_from_ingots_zinc_stonecutting.json
 b2f718f8a63cc72f6cbcdebb6ee9d5a2d4165ca2 data/create_train_parts/recipes/train_step_copycat_from_ingots_zinc_stonecutting.json
 c0518a126e61174ef947cf4c3b8c3d080633e03d data/minecraft/tags/blocks/mineable/axe.json
-d8508274c2c09a6cfadc044f364bd7a1a5f155c6 data/minecraft/tags/blocks/mineable/pickaxe.json
+39bda7e8be688ecfd183ce5a93a599e6f17f7d0f data/minecraft/tags/blocks/mineable/pickaxe.json

@@ -1,6 +1,7 @@
 package com.tiestoettoet.create_train_parts.foundation.network;
 
 import com.tiestoettoet.create_train_parts.CreateTrainParts;
+import com.tiestoettoet.create_train_parts.content.trains.accumulator.TrainBatteryPacket;
 import com.tiestoettoet.create_train_parts.content.trains.catenary.AssembleElectricTrainPacket;
 
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -25,6 +26,11 @@ public class CTPPackets {
 			.encoder(AssembleElectricTrainPacket::encode)
 			.decoder(AssembleElectricTrainPacket::decode)
 			.consumerNetworkThread(AssembleElectricTrainPacket::handle)
+			.add();
+		CHANNEL.messageBuilder(TrainBatteryPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+			.encoder(TrainBatteryPacket::encode)
+			.decoder(TrainBatteryPacket::decode)
+			.consumerMainThread(TrainBatteryPacket::handle)
 			.add();
 	}
 

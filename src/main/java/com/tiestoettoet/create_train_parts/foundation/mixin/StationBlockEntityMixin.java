@@ -106,13 +106,20 @@ public abstract class StationBlockEntityMixin implements ElectricStation {
 		target = "Lcom/simibubi/create/content/trains/entity/Carriage;setContraption(Lnet/minecraft/world/level/Level;Lcom/simibubi/create/content/trains/entity/CarriageContraption;)V"))
 	private CarriageContraption createTrainParts$electricCarriage(CarriageContraption contraption) {
 		((ElectricContraption) contraption).createTrainParts$setElectricOnly(createTrainParts$electricRequested);
+		createTrainParts$assembledBattery.add(contraption);
 		return contraption;
 	}
+
+	/** The accumulators of the carriages being assembled, handed to the train once it exists. */
+	@org.spongepowered.asm.mixin.Unique
+	private com.tiestoettoet.create_train_parts.content.trains.accumulator.TrainBattery createTrainParts$assembledBattery =
+		new com.tiestoettoet.create_train_parts.content.trains.accumulator.TrainBattery();
 
 	@ModifyArg(method = "assemble", remap = false, at = @At(value = "INVOKE", remap = false,
 		target = "Lcom/simibubi/create/content/trains/GlobalRailwayManager;addTrain(Lcom/simibubi/create/content/trains/entity/Train;)V"))
 	private Train createTrainParts$electricTrain(Train train) {
 		((ElectricTrain) train).createTrainParts$setElectricOnly(createTrainParts$electricRequested);
+		((ElectricTrain) train).createTrainParts$battery().takeFrom(createTrainParts$assembledBattery);
 		return train;
 	}
 
@@ -120,6 +127,7 @@ public abstract class StationBlockEntityMixin implements ElectricStation {
 	@Inject(method = "assemble", remap = false, at = @At("RETURN"))
 	private void createTrainParts$clearElectricRequest(java.util.UUID playerUUID, CallbackInfo ci) {
 		createTrainParts$electricRequested = false;
+		createTrainParts$assembledBattery = new com.tiestoettoet.create_train_parts.content.trains.accumulator.TrainBattery();
 	}
 
 }
