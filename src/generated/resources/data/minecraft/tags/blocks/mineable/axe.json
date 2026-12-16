@@ -19,6 +19,8 @@
     "create_train_parts:crossing",
     "create_train_parts:arm_extender",
     "create_train_parts:pole",
-    "create_train_parts:wooden_pantograph"
+    "create_train_parts:wooden_catenary_connector",
+    "create_train_parts:wooden_pantograph",
+    "create_train_parts:wooden_girder"
   ]
 }
