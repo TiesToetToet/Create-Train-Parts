@@ -9,7 +9,6 @@ import net.createmod.catnip.math.AngleHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction.Axis;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -25,8 +24,6 @@ import net.minecraftforge.client.event.RenderHighlightEvent;
 @Mod.EventBusSubscriber(Dist.CLIENT)
 public class CatenaryOutlines {
 
-	private static final ResourceLocation CONNECTOR = CreateTrainParts.asResource("block/catenary/connector");
-	private static final ResourceLocation WOODEN_CONNECTOR = CreateTrainParts.asResource("block/catenary/wooden_connector");
 	private static final ResourceLocation WOODEN_PANTOGRAPH_BASE = CreateTrainParts.asResource("block/catenary/wooden_pantograph_base");
 	private static final ResourceLocation GENERATOR = CreateTrainParts.asResource("block/catenary/generator");
 	private static final ResourceLocation PANTOGRAPH_BASE = CreateTrainParts.asResource("block/catenary/pantograph_base");
@@ -49,10 +46,18 @@ public class CatenaryOutlines {
 		ms.translate(pos.getX() - cam.x, pos.getY() - cam.y, pos.getZ() - cam.z);
 
 		if (connector) {
-			// the blockstate turns the model a quarter for girders along Z
-			if (state.getValue(CatenaryConnectorBlock.AXIS) == Axis.Z)
-				turn(ms, -90);
-			ModelOutline.render(CatenaryFeature.WOODEN_CATENARY_CONNECTOR.has(state) ? WOODEN_CONNECTOR : CONNECTOR, ms, vb);
+			// turned as the blockstate turns the model
+			int[] rotation = CatenaryConnectorBlock.modelRotation(state);
+			TransformStack.of(ms)
+				.center()
+				.rotateYDegrees(-rotation[1])
+				.rotateXDegrees(-rotation[0])
+				.uncenter();
+			String material = CatenaryFeature.WOODEN_CATENARY_CONNECTOR.has(state) ? "wooden" : "metal";
+			ModelOutline.render(CreateTrainParts.asResource("block/connector/" + material
+				+ CatenaryConnectorBlock.modelSuffix(state)), ms, vb);
+			if (CatenaryConnectorBlock.braced(state))
+				ModelOutline.render(CreateTrainParts.asResource("block/connector/" + material + "_brace"), ms, vb);
 		} else if (generator) {
 			turn(ms, AngleHelper.horizontalAngle(state.getValue(CatenaryGeneratorBlock.HORIZONTAL_FACING)) + 180);
 			ModelOutline.render(GENERATOR, ms, vb);
@@ -62,7 +67,11 @@ public class CatenaryOutlines {
 			turn(ms, yRot);
 			ModelOutline.render(Pantograph.isWooden(state) ? WOODEN_PANTOGRAPH_BASE : PANTOGRAPH_BASE, ms, vb);
 			ms.popPose();
-			Pantograph.render(yRot, Pantograph.FOLDED, Pantograph.isWooden(state), (partial, transform) -> {
+			// the arms as they are drawn: folded, or raised for show
+			float angle = mc.level.getBlockEntity(pos) instanceof PantographBlockEntity be
+				? be.getAngle(event.getPartialTick())
+				: Pantograph.FOLDED;
+			Pantograph.render(yRot, angle, Pantograph.isWooden(state), (partial, transform) -> {
 				ms.pushPose();
 				transform.accept(TransformStack.of(ms));
 				ModelOutline.render(partial.modelLocation(), ms, vb);

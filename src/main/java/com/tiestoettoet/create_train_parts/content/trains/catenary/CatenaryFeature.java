@@ -11,16 +11,21 @@ import com.simibubi.create.foundation.data.AssetLookup;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.foundation.data.SharedProperties;
 import com.tiestoettoet.create_train_parts.CreateTrainParts;
+import com.tiestoettoet.create_train_parts.compat.createaddition.CreateAdditionCompat;
 import com.tterrag.registrate.util.entry.BlockEntityEntry;
+
 import com.tterrag.registrate.util.entry.BlockEntry;
+import net.minecraftforge.client.model.generators.ItemModelBuilder;
+import net.minecraft.world.level.block.state.BlockState;
+import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
 import com.tterrag.registrate.util.entry.ItemEntry;
 
 import com.simibubi.create.content.decoration.girder.GirderBlock;
 
 import net.createmod.catnip.data.Iterate;
-import net.minecraft.core.Direction.Axis;
 import net.minecraftforge.client.model.generators.ModelFile;
 import net.minecraftforge.client.model.generators.MultiPartBlockStateBuilder;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraftforge.client.model.generators.ConfiguredModel;
 import net.minecraft.world.level.material.MapColor;
@@ -39,15 +44,11 @@ public class CatenaryFeature {
 		.properties(p -> p.mapColor(MapColor.COLOR_LIGHT_GRAY)
 			.noOcclusion()
 			.sound(SoundType.NETHERITE_BLOCK))
-		.blockstate((c, p) -> p.getVariantBuilder(c.get())
-			.forAllStates(state -> ConfiguredModel.builder()
-				.modelFile(p.models().getExistingFile(p.modLoc("block/catenary/connector")))
-				.rotationY(state.getValue(CatenaryConnectorBlock.AXIS) == Axis.X ? 0 : 90)
-				.build()))
+		.blockstate((c, p) -> connectorBlockstate(c.get(), p, "metal"))
 		.transform(pickaxeOnly())
 		.lang("Modern Catenary Connector")
 		.item()
-		.model((c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/catenary/connector")))
+		.model((c, p) -> connectorItem(p.withExistingParent(c.getName(), p.modLoc("block/connector/metal"))))
 		.build()
 		.register();
 
@@ -57,15 +58,11 @@ public class CatenaryFeature {
 		.properties(p -> p.mapColor(MapColor.WOOD)
 			.noOcclusion()
 			.sound(SoundType.WOOD))
-		.blockstate((c, p) -> p.getVariantBuilder(c.get())
-			.forAllStates(state -> ConfiguredModel.builder()
-				.modelFile(p.models().getExistingFile(p.modLoc("block/catenary/wooden_connector")))
-				.rotationY(state.getValue(CatenaryConnectorBlock.AXIS) == Axis.X ? 0 : 90)
-				.build()))
+		.blockstate((c, p) -> connectorBlockstate(c.get(), p, "wooden"))
 		.transform(axeOrPickaxe())
 		.lang("Wooden Catenary Connector")
 		.item()
-		.model((c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/catenary/wooden_connector")))
+		.model((c, p) -> connectorItem(p.withExistingParent(c.getName(), p.modLoc("block/connector/wooden"))))
 		.build()
 		.register();
 
@@ -151,18 +148,24 @@ public class CatenaryFeature {
 		.register();
 
 	public static final ItemEntry<CatenaryWireItem> CATENARY_WIRE = REGISTRATE
-		.item("catenary_wire", CatenaryWireItem::new)
+		.item("catenary_wire", CatenaryWireItem::catenary)
 		.lang("Catenary Wire")
 		.register();
 
+	/** Links generators and connectors with a plain cable that carries power, but no contact wire. */
+	public static final ItemEntry<CatenaryWireItem> POWER_CABLE = REGISTRATE
+		.item("power_cable", CatenaryWireItem::cable)
+		.lang("Power Cable")
+		.register();
+
 	public static final BlockEntityEntry<CatenaryConnectorBlockEntity> CONNECTOR_ENTITY = REGISTRATE
-		.blockEntity("catenary_connector", CatenaryConnectorBlockEntity::new)
+		.blockEntity("catenary_connector", CreateAdditionCompat::connector)
 		.validBlocks(CATENARY_CONNECTOR, WOODEN_CATENARY_CONNECTOR)
 		.renderer(() -> CatenaryConnectorRenderer::new)
 		.register();
 
 	public static final BlockEntityEntry<CatenaryGeneratorBlockEntity> GENERATOR_ENTITY = REGISTRATE
-		.blockEntity("catenary_generator", CatenaryGeneratorBlockEntity::new)
+		.blockEntity("catenary_generator", CreateAdditionCompat::generator)
 		.validBlocks(CATENARY_GENERATOR)
 		.renderer(() -> CatenaryGeneratorRenderer::new)
 		.register();
@@ -172,6 +175,48 @@ public class CatenaryFeature {
 		.validBlocks(PANTOGRAPH, WOODEN_PANTOGRAPH)
 		.renderer(() -> PantographRenderer::new)
 		.register();
+
+	/**
+	 * A connector's blockstate: for each state, the post or the hook, and the
+	 * brace under a post on a girder, turned the same way.
+	 */
+	private static void connectorBlockstate(CatenaryConnectorBlock block, RegistrateBlockstateProvider p, String material) {
+		MultiPartBlockStateBuilder builder = p.getMultipartBuilder(block);
+		ModelFile brace = p.models().getExistingFile(p.modLoc("block/connector/" + material + "_brace"));
+		for (BlockState state : block.getStateDefinition().getPossibleStates()) {
+			int[] rotation = CatenaryConnectorBlock.modelRotation(state);
+			ModelFile model = p.models().getExistingFile(p.modLoc("block/connector/" + material
+				+ CatenaryConnectorBlock.modelSuffix(state)));
+			part(builder, state, model, rotation);
+			if (CatenaryConnectorBlock.braced(state))
+				part(builder, state, brace, rotation);
+		}
+	}
+
+	private static void part(MultiPartBlockStateBuilder builder, BlockState state, ModelFile model, int[] rotation) {
+		builder.part().modelFile(model).rotationX(rotation[0]).rotationY(rotation[1]).addModel()
+			.condition(CatenaryConnectorBlock.FACING, state.getValue(CatenaryConnectorBlock.FACING))
+			.condition(CatenaryConnectorBlock.GIRDER, state.getValue(CatenaryConnectorBlock.GIRDER))
+			.condition(CatenaryConnectorBlock.AXIS, state.getValue(CatenaryConnectorBlock.AXIS))
+			.condition(CatenaryConnectorBlock.HOOK, state.getValue(CatenaryConnectorBlock.HOOK))
+			.end();
+	}
+
+	/**
+	 * Display for a connector item: the standing connector is a small post at
+	 * the bottom of the block, so it is lifted to the middle and shown larger.
+	 */
+	private static ItemModelBuilder connectorItem(ItemModelBuilder model) {
+		return model.transforms()
+			.transform(ItemDisplayContext.GUI).rotation(30, 225, 0).translation(0, 9, 0).scale(2).end()
+			.transform(ItemDisplayContext.GROUND).translation(0, 3, 0).scale(.5f).end()
+			.transform(ItemDisplayContext.FIXED).translation(0, 5.5f, 0).scale(1).end()
+			.transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND).rotation(75, 45, 0).translation(0, 2.5f, 0).scale(.75f).end()
+			.transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND).rotation(75, 45, 0).translation(0, 2.5f, 0).scale(.75f).end()
+			.transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND).rotation(0, 45, 0).translation(0, 4, 0).scale(.8f).end()
+			.transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND).rotation(0, 225, 0).translation(0, 4, 0).scale(.8f).end()
+			.end();
+	}
 
 	/** Loads the class, which registers everything above. */
 	public static void register() {}

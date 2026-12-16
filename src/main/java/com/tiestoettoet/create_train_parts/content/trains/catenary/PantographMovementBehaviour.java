@@ -4,6 +4,8 @@ import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
 import com.simibubi.create.content.contraptions.behaviour.MovementContext;
 import com.simibubi.create.content.contraptions.render.ContraptionMatrices;
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
+import com.simibubi.create.content.trains.entity.Train;
+import com.tiestoettoet.create_train_parts.infrastructure.config.CTPServerConfig;
 import com.simibubi.create.foundation.virtualWorld.VirtualRenderWorld;
 
 import net.createmod.catnip.animation.AnimationTickHolder;
@@ -52,15 +54,26 @@ public class PantographMovementBehaviour implements MovementBehaviour {
 			return;
 		}
 
-		double rise = CatenaryNetwork.get((ServerLevel) context.world)
-			.liveWireRise(base, Pantograph.REACH, Pantograph.MAX_RISE);
-		if (!Double.isNaN(rise))
-			touchWire(context);
+		CatenaryNetwork network = CatenaryNetwork.get((ServerLevel) context.world);
+		CatenaryNetwork.Contact contact = network.findContact(base, Pantograph.REACH, Pantograph.MAX_RISE);
+		if (contact == null || !(context.contraption.entity instanceof CarriageContraptionEntity entity)
+			|| entity.getCarriage() == null)
+			return;
+		Train train = entity.getCarriage().train;
+		if (!((ElectricTrain) train).createTrainParts$touchWire(context.world.getGameTime(), contact.voltage()))
+			return;
+		// the train draws from the wire's generators: most while speeding up, some to keep going
+		double load = Math.abs(train.targetSpeed) > Math.abs(train.speed) + 1e-4
+			? CTPServerConfig.ELECTRIC_TRAIN_LOAD_ACCELERATING.get()
+			: Math.abs(train.speed) > 1e-3 ? CTPServerConfig.ELECTRIC_TRAIN_LOAD_CRUISING.get() : 0;
+		if (load > 0)
+			network.addLoad(contact.grid(), load, context.world.getGameTime());
 	}
 
+	/** Lets the client's copy of the train know it touches a wire, for the speedometer. */
 	private static void touchWire(MovementContext context) {
 		if (context.contraption.entity instanceof CarriageContraptionEntity entity && entity.getCarriage() != null)
-			((ElectricTrain) entity.getCarriage().train).createTrainParts$touchWire(context.world.getGameTime());
+			((ElectricTrain) entity.getCarriage().train).createTrainParts$touchWire(context.world.getGameTime(), 1);
 	}
 
 	/** Blue sparks where the head runs along the wire: almost none standing still, more the faster it goes. */

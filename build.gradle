@@ -204,6 +204,9 @@ dependencies {
 
     modCompileOnly("top.theillusivec4.curios:curios-forge:${curios_version}+${curios_minecraft_version}:api")
     modRuntimeOnly("top.theillusivec4.curios:curios-forge:${curios_version}+${curios_minecraft_version}")
+    // Create Crafts & Additions 1.3.3: optional, its wires can attach to our generators and connectors
+    modCompileOnly("maven.modrinth:createaddition:9LgyB6Yb")
+    modRuntimeOnly("maven.modrinth:createaddition:9LgyB6Yb")
 
     if (!Boolean.getBoolean("idea.sync.active")) {
         annotationProcessor "org.spongepowered:mixin:0.8.5:processor"

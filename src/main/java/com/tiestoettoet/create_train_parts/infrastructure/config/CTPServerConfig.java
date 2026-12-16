@@ -9,6 +9,13 @@ public class CTPServerConfig {
 	public static final ForgeConfigSpec.DoubleValue ELECTRIC_TRAIN_TOP_SPEED;
 	public static final ForgeConfigSpec.DoubleValue ELECTRIC_TRAIN_TURNING_TOP_SPEED;
 	public static final ForgeConfigSpec.DoubleValue ELECTRIC_TRAIN_ACCELERATION;
+	public static final ForgeConfigSpec.DoubleValue ELECTRIC_FULL_VOLTAGE_SPEED;
+	public static final ForgeConfigSpec.DoubleValue ELECTRIC_TRAIN_LOAD_ACCELERATING;
+	public static final ForgeConfigSpec.DoubleValue ELECTRIC_TRAIN_LOAD_CRUISING;
+	public static final ForgeConfigSpec.IntValue CATENARY_ENERGY_CAPACITY;
+	public static final ForgeConfigSpec.IntValue CATENARY_ENERGY_TRANSFER;
+	public static final ForgeConfigSpec.DoubleValue GENERATOR_ENERGY_PER_RPM;
+	public static final ForgeConfigSpec.DoubleValue ENERGY_PER_STRESS_UNIT;
 
 	static {
 		ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -22,8 +29,45 @@ public class CTPServerConfig {
 		ELECTRIC_TRAIN_ACCELERATION = builder
 			.comment("Acceleration of electric trains, in blocks per second squared. Coal-powered Create trains do 3.")
 			.defineInRange("electricTrainAcceleration", 4d, 0, 100);
+		ELECTRIC_FULL_VOLTAGE_SPEED = builder
+			.comment("How fast, in RPM, a catenary generator turns to give full voltage. Slower ones give less, and electric",
+				"trains go slower and accelerate less to match: half the RPM, half the speed.")
+			.defineInRange("electricFullVoltageSpeed", 256d, 1, 256);
+		ELECTRIC_TRAIN_LOAD_ACCELERATING = builder
+			.comment("Stress, in stress units, an electric train puts on the generators feeding its wire while it accelerates.",
+				"The generators of one stretch of wire share it.")
+			.defineInRange("electricTrainLoadAccelerating", 1024d, 0, 1000000);
+		ELECTRIC_TRAIN_LOAD_CRUISING = builder
+			.comment("Stress, in stress units, an electric train puts on the generators feeding its wire while it keeps its speed.")
+			.defineInRange("electricTrainLoadCruising", 256d, 0, 1000000);
 		builder.pop();
+
+		builder.comment("Energy (FE), as used by mods like Create Crafts & Additions").push("energy");
+		CATENARY_ENERGY_CAPACITY = builder
+			.comment("Energy a catenary generator or connector can store.")
+			.defineInRange("catenaryEnergyCapacity", 100000, 1, Integer.MAX_VALUE);
+		CATENARY_ENERGY_TRANSFER = builder
+			.comment("Most energy per tick a catenary generator or connector takes in or gives out.")
+			.defineInRange("catenaryEnergyTransfer", 8192, 1, Integer.MAX_VALUE);
+		GENERATOR_ENERGY_PER_RPM = builder
+			.comment("Energy per tick a turning catenary generator makes for each RPM, for other mods to take out.",
+				"At 256 RPM the default makes 1024 per tick.")
+			.defineInRange("generatorEnergyPerRpm", 4d, 0, 1000);
+		ENERGY_PER_STRESS_UNIT = builder
+			.comment("When the wire runs on energy instead of rotation, the energy per tick trains use for each stress unit",
+				"of load they would put on a generator. Energy gives full voltage while it lasts.")
+			.defineInRange("energyPerStressUnit", 1d, 0, 1000);
+		builder.pop();
+
 		SPEC = builder.build();
+	}
+
+	/**
+	 * A value that also works before the server config is loaded, like in a
+	 * ponder opened from the title screen: the default then.
+	 */
+	public static int orDefault(ForgeConfigSpec.IntValue value) {
+		return SPEC.isLoaded() ? value.get() : value.getDefault();
 	}
 
 }

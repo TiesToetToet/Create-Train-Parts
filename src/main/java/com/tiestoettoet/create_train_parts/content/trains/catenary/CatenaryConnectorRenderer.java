@@ -1,5 +1,7 @@
 package com.tiestoettoet.create_train_parts.content.trains.catenary;
 
+import com.tiestoettoet.create_train_parts.compat.createaddition.CreateAdditionCompat;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
 
@@ -18,6 +20,7 @@ public class CatenaryConnectorRenderer extends SmartBlockEntityRenderer<Catenary
 		super.renderSafe(be, partialTicks, ms, buffer, light, overlay);
 		for (Wire wire : be.node.ownWires())
 			WireRenderer.render(be.getLevel(), be.getBlockPos(), wire, ms, buffer);
+		CreateAdditionCompat.renderWires(be, partialTicks, ms, buffer, light, overlay);
 	}
 
 	@Override

@@ -2,18 +2,45 @@ package com.tiestoettoet.create_train_parts.content.trains.catenary;
 
 import java.util.List;
 
+import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.energy.IEnergyStorage;
 
-public class CatenaryConnectorBlockEntity extends SmartBlockEntity {
+public class CatenaryConnectorBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
 
 	public CatenaryNodeBehaviour node;
+	/** Energy fed in by other mods, like Create Crafts & Additions' wires; it powers the wire at full voltage. */
+	public final CatenaryEnergy energy = new CatenaryEnergy(false, this::energyChanged);
+	private boolean energySync, powering, checked;
+
+	/** Other mods reach the energy through Forge's capability. */
+	private final LazyOptional<IEnergyStorage> energyCapability = LazyOptional.of(() -> energy);
+
+	@Override
+	public <T> LazyOptional<T> getCapability(Capability<T> capability, Direction side) {
+		if (capability == ForgeCapabilities.ENERGY)
+			return energyCapability.cast();
+		return super.getCapability(capability, side);
+	}
+
+	@Override
+	public void invalidateCaps() {
+		super.invalidateCaps();
+		energyCapability.invalidate();
+	}
 
 	public CatenaryConnectorBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
@@ -22,12 +49,50 @@ public class CatenaryConnectorBlockEntity extends SmartBlockEntity {
 	@Override
 	public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
 		behaviours.add(node = new CatenaryNodeBehaviour(this, false,
-			() -> CatenaryConnectorBlock.attachPoint(worldPosition)));
+			() -> CatenaryConnectorBlock.attachPoint(worldPosition, getBlockState())));
+	}
+
+	@Override
+	public void tick() {
+		super.tick();
+		if (level == null || level.isClientSide)
+			return;
+		CatenaryNetwork network = CatenaryNetwork.get((ServerLevel) level);
+		boolean wasPowering = powering;
+		powering = energy.power(network.loadShare(worldPosition, level.getGameTime()));
+		// only tell the network when it changes, or when it starts, so plain connectors cost nothing
+		if (powering || wasPowering || !checked)
+			network.setSource(worldPosition, powering, powering ? 1 : 0);
+		checked = true;
+		if (energySync && level.getGameTime() % 10 == 0) {
+			energySync = false;
+			sendData();
+		}
+	}
+
+	private void energyChanged() {
+		setChanged();
+		energySync = true;
+	}
+
+	@Override
+	public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+		if (energy.getEnergyStored() <= 0)
+			return false;
+		CatenaryEnergy.addGoggleInfo(energy, tooltip);
+		return true;
+	}
+
+	@Override
+	protected void write(CompoundTag tag, boolean clientPacket) {
+		super.write(tag, clientPacket);
+		energy.write(tag);
 	}
 
 	@Override
 	protected void read(CompoundTag tag, boolean clientPacket) {
 		super.read(tag, clientPacket);
+		energy.read(tag);
 		if (clientPacket)
 			invalidateRenderBoundingBox();
 	}
