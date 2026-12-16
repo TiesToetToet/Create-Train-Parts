@@ -16,6 +16,7 @@ import java.util.Set;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -165,6 +166,14 @@ public class CatenaryNetwork extends SavedData {
 				Block.popResource(level, pos, new ItemStack(CatenaryFeature.POWER_CABLE.get(), cables));
 		}
 
+		/** Puts the wires in the player's inventory, dropping what doesn't fit at their feet. */
+		public void give(Player player) {
+			if (catenary > 0)
+				player.getInventory().placeItemBackInInventory(new ItemStack(CatenaryFeature.CATENARY_WIRE.get(), catenary));
+			if (cables > 0)
+				player.getInventory().placeItemBackInInventory(new ItemStack(CatenaryFeature.POWER_CABLE.get(), cables));
+		}
+
 	}
 
 	/** Removes the node and its wires, returning how many of each kind went with it. */
@@ -181,6 +190,19 @@ public class CatenaryNetwork extends SavedData {
 		}
 		changed(node.links);
 		return new Removed(node.links.size() - node.cables.size(), node.cables.size());
+	}
+
+	/** Takes down the wire between two nodes, returning what it was: nothing if they weren't wired together. */
+	public Removed unlink(BlockPos a, BlockPos b) {
+		Node nodeA = nodes.get(a);
+		Node nodeB = nodes.get(b);
+		if (nodeA == null || nodeB == null || !nodeA.links.remove(b))
+			return Removed.NONE;
+		nodeB.links.remove(a);
+		boolean cable = nodeA.cables.remove(b);
+		nodeB.cables.remove(a);
+		changed(Set.of(a, b));
+		return cable ? new Removed(0, 1) : new Removed(1, 0);
 	}
 
 	public enum LinkResult { OK, SAME, MISSING, TWO_GENERATORS, NEEDS_CABLE, TOO_LONG, ALREADY_LINKED }
