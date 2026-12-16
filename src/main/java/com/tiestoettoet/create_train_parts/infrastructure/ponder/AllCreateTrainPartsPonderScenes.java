@@ -1,6 +1,10 @@
 package com.tiestoettoet.create_train_parts.infrastructure.ponder;
 
 import com.tiestoettoet.create_train_parts.AllBlocks;
+import com.tiestoettoet.create_train_parts.content.trains.accumulator.AccumulatorFeature;
+import com.tiestoettoet.create_train_parts.content.trains.catenary.CatenaryFeature;
+import com.tiestoettoet.create_train_parts.infrastructure.ponder.scenes.AccumulatorScenes;
+import com.tiestoettoet.create_train_parts.infrastructure.ponder.scenes.CatenaryScenes;
 import com.tiestoettoet.create_train_parts.infrastructure.ponder.scenes.BellowScenes;
 import com.tiestoettoet.create_train_parts.infrastructure.ponder.scenes.CrossingScenes;
 import com.tiestoettoet.create_train_parts.infrastructure.ponder.scenes.SlidingWindowScenes;
@@ -37,6 +41,23 @@ public class AllCreateTrainPartsPonderScenes {
 
 		HELPER.forComponents(AllBlocks.BELLOW_1X2, AllBlocks.BELLOW_2X2, AllBlocks.BELLOW_2X3, AllBlocks.BELLOW_3X2, AllBlocks.BELLOW_3X3)
 			.addStoryBoard("bellow/bellow", BellowScenes::bellow);
+
+		HELPER.forComponents(AccumulatorFeature.TRAIN_ACCUMULATOR)
+			.addStoryBoard("accumulator/accumulator", AccumulatorScenes::accumulator)
+			.addStoryBoard("accumulator/accumulator_train", AccumulatorScenes::onTrain);
+
+		HELPER.forComponents(CatenaryFeature.CATENARY_CONNECTOR, CatenaryFeature.WOODEN_CATENARY_CONNECTOR,
+				CatenaryFeature.CATENARY_WIRE, CatenaryFeature.POWER_CABLE, CatenaryFeature.CATENARY_GENERATOR)
+			.addStoryBoard("catenary/overhead_wire", CatenaryScenes::overheadWire);
+
+		HELPER.forComponents(CatenaryFeature.CATENARY_CONNECTOR, CatenaryFeature.WOODEN_CATENARY_CONNECTOR,
+				CatenaryFeature.CATENARY_WIRE, CatenaryFeature.PANTOGRAPH, CatenaryFeature.WOODEN_PANTOGRAPH,
+				AccumulatorFeature.TRAIN_ACCUMULATOR)
+			.addStoryBoard("catenary/pantograph", CatenaryScenes::pantograph)
+			.addStoryBoard("catenary/electric_train", CatenaryScenes::electricTrain);
+
+		HELPER.forComponents(CatenaryFeature.PANTOGRAPH, CatenaryFeature.WOODEN_PANTOGRAPH, AccumulatorFeature.TRAIN_ACCUMULATOR)
+			.addStoryBoard("catenary/overhead_wire", CatenaryScenes::overheadWire);
 
     }
 
