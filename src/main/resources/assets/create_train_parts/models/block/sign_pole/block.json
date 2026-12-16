@@ -1,0 +1,80 @@
+{
+	"parent": "block/block",
+	"textures": {
+		"0": "create_train_parts:block/speed_sign/sign_pole",
+		"particle": "create_train_parts:block/speed_sign/sign_pole"
+	},
+	"elements": [
+		{
+			"name": "pole",
+			"from": [
+				6,
+				0,
+				6
+			],
+			"to": [
+				10,
+				16,
+				10
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						4,
+						16
+					],
+					"texture": "#0"
+				},
+				"east": {
+					"uv": [
+						4,
+						0,
+						8,
+						16
+					],
+					"texture": "#0"
+				},
+				"south": {
+					"uv": [
+						8,
+						0,
+						12,
+						16
+					],
+					"texture": "#0"
+				},
+				"west": {
+					"uv": [
+						12,
+						0,
+						16,
+						16
+					],
+					"texture": "#0"
+				},
+				"up": {
+					"uv": [
+						6,
+						6,
+						10,
+						10
+					],
+					"texture": "#0",
+					"cullface": "up"
+				},
+				"down": {
+					"uv": [
+						6,
+						6,
+						10,
+						10
+					],
+					"texture": "#0",
+					"cullface": "down"
+				}
+			}
+		}
+	]
+}
