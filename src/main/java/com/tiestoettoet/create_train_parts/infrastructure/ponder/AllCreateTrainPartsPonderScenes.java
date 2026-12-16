@@ -7,6 +7,7 @@ import com.tiestoettoet.create_train_parts.infrastructure.ponder.scenes.Accumula
 import com.tiestoettoet.create_train_parts.infrastructure.ponder.scenes.CatenaryScenes;
 import com.tiestoettoet.create_train_parts.infrastructure.ponder.scenes.BellowScenes;
 import com.tiestoettoet.create_train_parts.infrastructure.ponder.scenes.CrossingScenes;
+import com.tiestoettoet.create_train_parts.infrastructure.ponder.scenes.JacobsBogeyScenes;
 import com.tiestoettoet.create_train_parts.infrastructure.ponder.scenes.SlidingWindowScenes;
 import com.tiestoettoet.create_train_parts.infrastructure.ponder.scenes.TrainStepSlideScenes;
 import com.tterrag.registrate.util.entry.ItemProviderEntry;
@@ -58,6 +59,10 @@ public class AllCreateTrainPartsPonderScenes {
 
 		HELPER.forComponents(CatenaryFeature.PANTOGRAPH, CatenaryFeature.WOODEN_PANTOGRAPH, AccumulatorFeature.TRAIN_ACCUMULATOR)
 			.addStoryBoard("catenary/overhead_wire", CatenaryScenes::overheadWire);
+
+		// alongside Create's "Assembling Trains", on the Train Station
+		helper.forComponents(ResourceLocation.fromNamespaceAndPath("create", "track_station"))
+			.addStoryBoard("train/jacobs_bogey", JacobsBogeyScenes::jacobsBogey);
 
     }
 
