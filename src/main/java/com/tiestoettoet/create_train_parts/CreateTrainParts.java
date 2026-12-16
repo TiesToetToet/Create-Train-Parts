@@ -2,6 +2,7 @@ package com.tiestoettoet.create_train_parts;
 
 import com.tiestoettoet.create_train_parts.content.trains.speedSign.SpeedSignFeature;
 import com.tiestoettoet.create_train_parts.content.trains.catenary.CatenaryFeature;
+import com.tiestoettoet.create_train_parts.content.trains.accumulator.AccumulatorFeature;
 import com.tiestoettoet.create_train_parts.infrastructure.config.CTPClientConfig;
 import com.tiestoettoet.create_train_parts.infrastructure.config.CTPConfigScreen;
 import com.tiestoettoet.create_train_parts.infrastructure.config.CTPServerConfig;
@@ -75,6 +76,7 @@ public class CreateTrainParts {
         AllBlockEntityTypes.register();
         AllBogeySizes.register();
         CatenaryFeature.register();
+        AccumulatorFeature.register();
         modContainer.registerConfig(ModConfig.Type.SERVER, CTPServerConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.CLIENT, CTPClientConfig.SPEC);
         if (FMLEnvironment.dist == Dist.CLIENT)
@@ -88,6 +90,7 @@ public class CreateTrainParts {
         modEventBus.addListener(EventPriority.LOWEST, CreateTrainPartsDataGen::gatherData);
         modEventBus.addListener(AllSoundEvents::register);
         modEventBus.addListener(CatenaryFeature::registerCapabilities);
+        modEventBus.addListener(AccumulatorFeature::registerCapabilities);
 
 
         // NeoForge.EVENT_BUS.register(this);

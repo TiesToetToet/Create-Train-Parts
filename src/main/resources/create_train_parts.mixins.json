@@ -11,7 +11,8 @@
     "StationBlockEntityMixin",
     "ElectricTrainMixin",
     "CarriageContraptionMixin",
-    "StationBlockEntityAccessor"
+    "StationBlockEntityAccessor",
+    "CarriageContraptionEntityMixin"
   ],
   "client": [
     "BogeyStyleRendererAccessor",

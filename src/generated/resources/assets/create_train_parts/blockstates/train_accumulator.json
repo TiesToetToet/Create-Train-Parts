@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "down=false,facing=east,up=false": {
+      "model": "create_train_parts:block/train_accumulator_single",
+      "y": 90
+    },
+    "down=false,facing=east,up=true": {
+      "model": "create_train_parts:block/train_accumulator_bottom",
+      "y": 90
+    },
+    "down=false,facing=north,up=false": {
+      "model": "create_train_parts:block/train_accumulator_single"
+    },
+    "down=false,facing=north,up=true": {
+      "model": "create_train_parts:block/train_accumulator_bottom"
+    },
+    "down=false,facing=south,up=false": {
+      "model": "create_train_parts:block/train_accumulator_single",
+      "y": 180
+    },
+    "down=false,facing=south,up=true": {
+      "model": "create_train_parts:block/train_accumulator_bottom",
+      "y": 180
+    },
+    "down=false,facing=west,up=false": {
+      "model": "create_train_parts:block/train_accumulator_single",
+      "y": 270
+    },
+    "down=false,facing=west,up=true": {
+      "model": "create_train_parts:block/train_accumulator_bottom",
+      "y": 270
+    },
+    "down=true,facing=east,up=false": {
+      "model": "create_train_parts:block/train_accumulator_top",
+      "y": 90
+    },
+    "down=true,facing=east,up=true": {
+      "model": "create_train_parts:block/train_accumulator_middle",
+      "y": 90
+    },
+    "down=true,facing=north,up=false": {
+      "model": "create_train_parts:block/train_accumulator_top"
+    },
+    "down=true,facing=north,up=true": {
+      "model": "create_train_parts:block/train_accumulator_middle"
+    },
+    "down=true,facing=south,up=false": {
+      "model": "create_train_parts:block/train_accumulator_top",
+      "y": 180
+    },
+    "down=true,facing=south,up=true": {
+      "model": "create_train_parts:block/train_accumulator_middle",
+      "y": 180
+    },
+    "down=true,facing=west,up=false": {
+      "model": "create_train_parts:block/train_accumulator_top",
+      "y": 270
+    },
+    "down=true,facing=west,up=true": {
+      "model": "create_train_parts:block/train_accumulator_middle",
+      "y": 270
+    }
+  }
+}

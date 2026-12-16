@@ -1,5 +1,6 @@
 package com.tiestoettoet.create_train_parts.foundation.network;
 
+import com.tiestoettoet.create_train_parts.content.trains.accumulator.TrainBatteryPacket;
 import com.tiestoettoet.create_train_parts.content.trains.catenary.AssembleElectricTrainPacket;
 
 import net.neoforged.bus.api.SubscribeEvent;
@@ -16,6 +17,7 @@ public class CTPPackets {
 		PayloadRegistrar registrar = event.registrar("1");
 		registrar.playToServer(AssembleElectricTrainPacket.TYPE, AssembleElectricTrainPacket.STREAM_CODEC,
 			AssembleElectricTrainPacket::handle);
+		registrar.playToClient(TrainBatteryPacket.TYPE, TrainBatteryPacket.STREAM_CODEC, TrainBatteryPacket::handle);
 	}
 
 }

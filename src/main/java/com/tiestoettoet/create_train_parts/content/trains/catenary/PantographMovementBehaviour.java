@@ -66,6 +66,10 @@ public class PantographMovementBehaviour implements MovementBehaviour {
 		double load = Math.abs(train.targetSpeed) > Math.abs(train.speed) + 1e-4
 			? CTPServerConfig.ELECTRIC_TRAIN_LOAD_ACCELERATING.get()
 			: Math.abs(train.speed) > 1e-3 ? CTPServerConfig.ELECTRIC_TRAIN_LOAD_CRUISING.get() : 0;
+		// charging accumulators draw too
+		double perUnit = CTPServerConfig.ENERGY_PER_STRESS_UNIT.get();
+		if (perUnit > 0)
+			load += ((ElectricTrain) train).createTrainParts$battery().chargeWanted() / perUnit;
 		if (load > 0)
 			network.addLoad(contact.grid(), load, context.world.getGameTime());
 	}

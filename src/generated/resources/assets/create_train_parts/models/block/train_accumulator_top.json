@@ -1,0 +1,4 @@
+{
+  "parent": "create_train_parts:block/accumulator/block_top",
+  "render_type": "minecraft:cutout"
+}

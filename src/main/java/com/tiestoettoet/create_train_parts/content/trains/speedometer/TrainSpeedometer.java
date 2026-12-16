@@ -9,6 +9,9 @@ import com.simibubi.create.content.trains.entity.Carriage;
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.content.trains.entity.Train;
 import com.simibubi.create.content.trains.TrainHUD;
+import com.tiestoettoet.create_train_parts.content.trains.accumulator.TrainBattery;
+import com.tiestoettoet.create_train_parts.content.trains.accumulator.TrainBatteryClient;
+import com.tiestoettoet.create_train_parts.content.trains.accumulator.TrainBatteryPacket;
 import com.tiestoettoet.create_train_parts.content.trains.catenary.ElectricContraption;
 import net.minecraft.network.chat.Component;
 import com.simibubi.create.infrastructure.config.AllConfigs;
@@ -59,16 +62,27 @@ public class TrainSpeedometer {
 	private static final int TEXT = 0xFFFFFFFF;
 	private static final int TEXT_FUEL = 0xFFFFB060;
 	private static final int TEXT_ELECTRIC = 0xFF80CCFF;
+	private static final int TEXT_BATTERY = 0xFF9BE07A;
+	private static final int BAR_FRAME = 0xFF2A2420;
+	private static final int BAR_BACK = 0xFF4A3F36;
+	private static final int BAR_FULL = 0xFF6CC24A;
+	private static final int BAR_HALF = 0xFFE0C040;
+	private static final int BAR_LOW = 0xFFD0402A;
+	private static final int BAR_CHARGING = 0xFF60B8F0;
 
 	public static final LayeredDraw.Layer LAYER = TrainSpeedometer::render;
 
 	private static final LerpedFloat needle = LerpedFloat.linear();
 	private static Power power = Power.NONE;
 	private static float topSpeed;
+	/** The train's accumulators, if it has any: what the server last said, and the bar easing to it. */
+	private static TrainBatteryPacket battery;
+	private static final LerpedFloat charge = LerpedFloat.linear();
 
-	private enum Power { NONE, FUEL, ELECTRIC, NO_WIRE }
+	private enum Power { NONE, FUEL, ELECTRIC, BATTERY, NO_WIRE }
 
 	private static final Component NO_WIRE = Component.translatable("create_train_parts.train.no_wire");
+	private static final Component BATTERY_EMPTY = Component.translatable("create_train_parts.train.battery_empty");
 
 	@SubscribeEvent
 	public static void registerLayer(RegisterGuiLayersEvent event) {
@@ -87,11 +101,24 @@ public class TrainSpeedometer {
 		boolean fuel = train.fuelTicks > 0;
 		boolean electricOnly = ControlsHandler.getContraption() instanceof CarriageContraptionEntity cce
 			&& ElectricContraption.isElectricOnly(cce.getContraption());
-		power = electric ? Power.ELECTRIC : electricOnly ? Power.NO_WIRE : fuel ? Power.FUEL : Power.NONE;
+		battery = TrainBatteryClient.get(train.id);
+		boolean onBattery = !electric && battery != null && battery.powering();
+		power = electric ? Power.ELECTRIC : onBattery ? Power.BATTERY : electricOnly ? Power.NO_WIRE
+			: fuel ? Power.FUEL : Power.NONE;
+		if (battery != null && battery.capacity() > 0) {
+			float target = (float) battery.energy() / battery.capacity();
+			if (charge.getChaseTarget() == 0 && charge.getValue() == 0)
+				charge.setValue(target);
+			charge.chase(target, .3f, Chaser.EXP);
+			charge.tickChaser();
+		} else
+			charge.setValue(0);
 
 		// an electric train away from a live wire says so, above Create's train bar, goggles or not
-		if (power == Power.NO_WIRE && (TrainHUD.currentPrompt == null || TrainHUD.currentPrompt == NO_WIRE)) {
-			TrainHUD.currentPrompt = NO_WIRE;
+		Component prompt = battery != null ? BATTERY_EMPTY : NO_WIRE;
+		if (power == Power.NO_WIRE && (TrainHUD.currentPrompt == null || TrainHUD.currentPrompt == NO_WIRE
+			|| TrainHUD.currentPrompt == BATTERY_EMPTY)) {
+			TrainHUD.currentPrompt = prompt;
 			TrainHUD.currentPromptShadow = false;
 			TrainHUD.promptKeepAlive = 5;
 		}
@@ -119,8 +146,55 @@ public class TrainSpeedometer {
 	private static int dialMax() {
 		CTrains config = AllConfigs.server().trains;
 		float fastest = Math.max(config.trainTopSpeed.getF(), Math.max(config.poweredTrainTopSpeed.getF(),
-			CTPServerConfig.ELECTRIC_TRAIN_TOP_SPEED.get().floatValue()));
+			Math.max(CTPServerConfig.ELECTRIC_TRAIN_TOP_SPEED.get().floatValue(),
+				CTPServerConfig.BATTERY_TRAIN_TOP_SPEED.get().floatValue())));
 		return Math.max(20, (int) Math.ceil(fastest * manual() * KMH / 20) * 20);
+	}
+
+	/** A little battery, 6 by 10, for running on the accumulators. */
+	private static void drawBattery(GuiGraphics graphics, int x, int y, int colour) {
+		graphics.fill(x + 2, y, x + 4, y + 1, colour);
+		graphics.fill(x, y + 1, x + 6, y + 10, colour);
+		graphics.fill(x + 1, y + 2, x + 5, y + 9, BAR_FRAME);
+		graphics.fill(x + 1, y + 5, x + 5, y + 9, colour);
+	}
+
+	/**
+	 * The accumulators' charge: a bar beside the dial, its top the most the
+	 * train can store. Green, yellow, then red as it empties; blue while
+	 * charging under a wire or braking, with the share above it.
+	 */
+	private static void drawChargeBar(GuiGraphics graphics, Font font, int x, int y, float partialTicks, long gameTime) {
+		int width = 6, height = 52;
+		float share = Math.max(0, Math.min(1, charge.getValue(partialTicks)));
+		TrainBattery.Mode mode = TrainBatteryClient.mode(battery);
+		boolean charging = mode == TrainBattery.Mode.CHARGING || mode == TrainBattery.Mode.REGENERATING;
+		int fill = charging ? BAR_CHARGING : share > .5f ? BAR_FULL : share > .2f ? BAR_HALF : BAR_LOW;
+
+		// percentage on top, then the frame, then the charge from the bottom up
+		String label = Math.round(share * 100) + "%";
+		PoseStack ms = graphics.pose();
+		ms.pushPose();
+		ms.translate(x + width / 2f, y - 4, 0);
+		ms.scale(.5f, .5f, 1);
+		graphics.drawString(font, label, -font.width(label) / 2, -4, charging ? BAR_CHARGING : TICK, false);
+		ms.popPose();
+		graphics.fill(x - 1, y - 1, x + width + 1, y + height + 1, BAR_FRAME);
+		graphics.fill(x, y, x + width, y + height, BAR_BACK);
+		int filled = Math.round(height * share);
+		// nearly empty, the last bit blinks
+		if (filled > 0 && !(share < .1f && !charging && (gameTime / 10) % 2 == 0))
+			graphics.fill(x, y + height - filled, x + width, y + height, fill);
+		// notches every quarter
+		for (int i = 1; i < 4; i++)
+			graphics.fill(x, y + height * i / 4, x + width, y + height * i / 4 + 1, BAR_FRAME);
+		// charging, a chevron climbs the bar
+		if (charging) {
+			int climb = (int) ((gameTime / 2) % height);
+			int cy = y + height - climb;
+			graphics.fill(x + 2, cy - 2, x + 4, cy - 1, 0xFFFFFFFF);
+			graphics.fill(x + 1, cy - 1, x + 5, cy, 0xFFFFFFFF);
+		}
 	}
 
 	private static float angle(float value, int max) {
@@ -171,7 +245,8 @@ public class TrainSpeedometer {
 
 		// read out, coloured by what powers the train
 		float speed = needle.getValue(partialTicks);
-		int colour = power == Power.ELECTRIC ? TEXT_ELECTRIC : power == Power.FUEL ? TEXT_FUEL : TEXT;
+		int colour = power == Power.ELECTRIC ? TEXT_ELECTRIC : power == Power.BATTERY ? TEXT_BATTERY
+			: power == Power.FUEL ? TEXT_FUEL : TEXT;
 		String value = String.valueOf(Math.round(speed));
 		graphics.drawString(font, value, (int) cx - font.width(value) / 2, (int) cy + 8, colour);
 		// below it, what powers the train: coal, a lightning bolt or nothing
@@ -183,12 +258,17 @@ public class TrainSpeedometer {
 			ms.popPose();
 		} else if (power == Power.ELECTRIC)
 			graphics.blit(ELECTRIC, (int) cx - 4, (int) cy + 17, 0, 0, 8, 10, 8, 10);
+		else if (power == Power.BATTERY)
+			drawBattery(graphics, (int) cx - 3, (int) cy + 17, TEXT_BATTERY);
 		else if (power == Power.NO_WIRE && (mc.level.getGameTime() / 10) % 2 == 0) {
 			// a dark red, blinking bolt: electric, but no wire to run on
 			RenderSystem.setShaderColor(.75f, .2f, .15f, 1);
 			graphics.blit(ELECTRIC, (int) cx - 4, (int) cy + 17, 0, 0, 8, 10, 8, 10);
 			RenderSystem.setShaderColor(1, 1, 1, 1);
 		}
+
+		if (battery != null && battery.capacity() > 0)
+			drawChargeBar(graphics, font, x + SIZE + 2, y + 4, partialTicks, mc.level.getGameTime());
 
 		// needle and hub
 		ms.pushPose();
