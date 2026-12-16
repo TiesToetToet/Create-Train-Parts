@@ -18,6 +18,7 @@
     "create_train_parts:copycat_sliding_window",
     "create_train_parts:crossing",
     "create_train_parts:arm_extender",
-    "create_train_parts:pole"
+    "create_train_parts:pole",
+    "create_train_parts:wooden_pantograph"
   ]
 }

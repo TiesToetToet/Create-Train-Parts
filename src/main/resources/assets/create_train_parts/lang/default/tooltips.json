@@ -1,6 +1,8 @@
 {
   "block.create_train_parts.pole.tooltip.summary": "A pole that can be used to extend the base of a _Crossing Gate_",
   "block.create_train_parts.catenary_generator.tooltip.summary": "Powers the overhead wire from _rotation_. Wire it to a connector: every connector linked to it goes _live_ while it turns at 16 RPM or more and the network is not overstressed.",
+  "block.create_train_parts.modern_pantograph.tooltip.summary": "Goes on a _carriage roof_. Under a _live_ wire it rises to touch it, and the train runs faster, like a train with fuel. Reaches a wire up to about 2 blocks above it.",
   "item.create_train_parts.catenary_wire.tooltip.summary": "Click a _connector_ or _generator_, then another, to hang a wire between them. Sneak-click to let go of the first end.",
-  "block.create_train_parts.modern_catenary_connector.tooltip.summary": "Hooks under a metal _girder_ that runs along the track or across it, with nothing joined above or below it. Link connectors with _Catenary Wire_ to hang the contact wire, up to 32 blocks apart."
+  "block.create_train_parts.modern_catenary_connector.tooltip.summary": "Hooks under a metal _girder_ that runs along the track or across it, with nothing joined above or below it. Link connectors with _Catenary Wire_ to hang the contact wire, up to 32 blocks apart.",
+  "block.create_train_parts.wooden_pantograph.tooltip.summary": "Goes on a _carriage roof_. Under a _live_ wire it rises to touch it, and the train runs faster, like a train with fuel. Reaches a wire up to about 2 blocks above it."
 }
