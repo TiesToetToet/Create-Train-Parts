@@ -19,6 +19,8 @@ import com.simibubi.create.foundation.data.recipe.Mods;
 import com.simibubi.create.foundation.recipe.ItemCopyingRecipe;
 import com.tiestoettoet.create_train_parts.AllBlocks;
 import com.tiestoettoet.create_train_parts.CreateTrainParts;
+import com.tiestoettoet.create_train_parts.content.trains.accumulator.AccumulatorFeature;
+import com.tiestoettoet.create_train_parts.content.trains.catenary.CatenaryFeature;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import com.tterrag.registrate.util.entry.ItemEntry;
 import com.tterrag.registrate.util.entry.ItemProviderEntry;
@@ -205,7 +207,79 @@ public final class CreateTrainPartsStandardRecipeGen extends BaseRecipeProvider 
 		.viaShaped(b -> b.define('B', AllItems.BELT_CONNECTOR)
 			.pattern("BBB")
 			.pattern("BBB")
-			.pattern("BBB"));
+			.pattern("BBB")),
+
+	WOODEN_GIRDER = create(CatenaryFeature.WOODEN_GIRDER).returns(8)
+		.unlockedBy(AllItems.ANDESITE_ALLOY::get)
+		.viaShaped(b -> b.define('P', ItemTags.PLANKS)
+			.define('A', AllItems.ANDESITE_ALLOY)
+			.pattern("PPP")
+			.pattern("AAA")),
+
+	MODERN_CATENARY_CONNECTOR = create(CatenaryFeature.CATENARY_CONNECTOR).returns(2)
+		.unlockedBy(AllItems.ANDESITE_ALLOY::get)
+		.viaShaped(b -> b.define('S', AllItems.IRON_SHEET)
+			.define('A', AllItems.ANDESITE_ALLOY)
+			.pattern("S")
+			.pattern("A")),
+
+	WOODEN_CATENARY_CONNECTOR = create(CatenaryFeature.WOODEN_CATENARY_CONNECTOR).returns(2)
+		.unlockedBy(AllItems.ANDESITE_ALLOY::get)
+		.viaShaped(b -> b.define('P', ItemTags.PLANKS)
+			.define('A', AllItems.ANDESITE_ALLOY)
+			.pattern("P")
+			.pattern("A")),
+
+	CATENARY_GENERATOR = create(CatenaryFeature.CATENARY_GENERATOR).returns(1)
+		.unlockedBy(com.simibubi.create.AllBlocks.COPPER_CASING::get)
+		.viaShaped(b -> b.define('T', AllItems.ELECTRON_TUBE)
+			.define('S', com.simibubi.create.AllBlocks.SHAFT.get())
+			.define('C', com.simibubi.create.AllBlocks.COPPER_CASING.get())
+			.define('P', AllItems.COPPER_SHEET)
+			.pattern(" T ")
+			.pattern("SCS")
+			.pattern(" P ")),
+
+	CATENARY_WIRE = create(CatenaryFeature.CATENARY_WIRE).returns(4)
+		.unlockedBy(AllItems.COPPER_SHEET::get)
+		.viaShapeless(b -> b.requires(AllItems.COPPER_SHEET)
+			.requires(AllItems.COPPER_SHEET)
+			.requires(AllItems.IRON_SHEET)),
+
+	POWER_CABLE = create(CatenaryFeature.POWER_CABLE).returns(4)
+		.unlockedBy(AllItems.COPPER_SHEET::get)
+		.viaShapeless(b -> b.requires(AllItems.COPPER_SHEET)
+			.requires(Items.DRIED_KELP)
+			.requires(Items.DRIED_KELP)),
+
+	MODERN_PANTOGRAPH = create(CatenaryFeature.PANTOGRAPH).returns(1)
+		.unlockedBy(AllItems.ELECTRON_TUBE::get)
+		.viaShaped(b -> b.define('C', AllItems.COPPER_SHEET)
+			.define('B', Items.IRON_BARS)
+			.define('A', AllItems.ANDESITE_ALLOY)
+			.define('T', AllItems.ELECTRON_TUBE)
+			.pattern("CCC")
+			.pattern(" B ")
+			.pattern("ATA")),
+
+	WOODEN_PANTOGRAPH = create(CatenaryFeature.WOODEN_PANTOGRAPH).returns(1)
+		.unlockedBy(AllItems.ELECTRON_TUBE::get)
+		.viaShaped(b -> b.define('C', AllItems.COPPER_SHEET)
+			.define('S', Items.STICK)
+			.define('P', ItemTags.PLANKS)
+			.define('T', AllItems.ELECTRON_TUBE)
+			.pattern("CCC")
+			.pattern(" S ")
+			.pattern("PTP")),
+
+	TRAIN_ACCUMULATOR = create(AccumulatorFeature.TRAIN_ACCUMULATOR).returns(1)
+		.unlockedBy(com.simibubi.create.AllBlocks.COPPER_CASING::get)
+		.viaShaped(b -> b.define('P', AllItems.COPPER_SHEET)
+			.define('R', Items.REDSTONE)
+			.define('C', com.simibubi.create.AllBlocks.COPPER_CASING.get())
+			.pattern(" P ")
+			.pattern("RCR")
+			.pattern(" P "));
 
 
 	/*

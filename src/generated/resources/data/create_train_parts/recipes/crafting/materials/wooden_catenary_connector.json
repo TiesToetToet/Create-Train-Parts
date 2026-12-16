@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "create:andesite_alloy"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "pattern": [
+    "P",
+    "A"
+  ],
+  "result": {
+    "count": 2,
+    "item": "create_train_parts:wooden_catenary_connector"
+  },
+  "show_notification": true
+}

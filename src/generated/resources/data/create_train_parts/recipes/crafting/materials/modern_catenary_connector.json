@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "create:andesite_alloy"
+    },
+    "S": {
+      "item": "create:iron_sheet"
+    }
+  },
+  "pattern": [
+    "S",
+    "A"
+  ],
+  "result": {
+    "count": 2,
+    "item": "create_train_parts:modern_catenary_connector"
+  },
+  "show_notification": true
+}
