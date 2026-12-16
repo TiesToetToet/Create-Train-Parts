@@ -7,6 +7,14 @@ import com.simibubi.create.content.trains.bogey.AbstractBogeyBlock;
 import com.simibubi.create.content.trains.station.StationBlockEntity;
 import com.simibubi.create.content.trains.track.ITrackBlock;
 import com.tiestoettoet.create_train_parts.content.trains.bogey.JacobsBogeyBlock;
+import com.tiestoettoet.create_train_parts.content.trains.catenary.ElectricContraption;
+import com.tiestoettoet.create_train_parts.content.trains.catenary.ElectricStation;
+import com.tiestoettoet.create_train_parts.content.trains.catenary.ElectricTrain;
+import com.simibubi.create.content.trains.entity.CarriageContraption;
+import com.simibubi.create.content.trains.entity.Train;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -25,10 +33,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * bogeys reach a block either side. Jacobs bogeys are single axle bogeys that
  * stay within their own block, so two in a row may sit two blocks apart,
  * leaving a one block gap between the carriages. Also names the bogey size a
- * click with casing cycles to.
+ * click with casing cycles to, and assembles electric trains when asked.
  */
 @Mixin(StationBlockEntity.class)
-public abstract class StationBlockEntityMixin {
+public abstract class StationBlockEntityMixin implements ElectricStation {
 
 	@Shadow(remap = false)
 	AbstractBogeyBlock<?>[] bogeyTypes;
@@ -85,4 +93,33 @@ public abstract class StationBlockEntityMixin {
 		player.displayClientMessage(Component.translatable("create_train_parts.bogey.selected",
 			Component.translatableWithFallback("create_train_parts.bogey.size." + size, size)), true);
 	}
+
+	@Unique
+	private boolean createTrainParts$electricRequested;
+
+	@Override
+	public void createTrainParts$requestElectric() {
+		createTrainParts$electricRequested = true;
+	}
+
+	@ModifyArg(method = "assemble", remap = false, index = 1, at = @At(value = "INVOKE", remap = false,
+		target = "Lcom/simibubi/create/content/trains/entity/Carriage;setContraption(Lnet/minecraft/world/level/Level;Lcom/simibubi/create/content/trains/entity/CarriageContraption;)V"))
+	private CarriageContraption createTrainParts$electricCarriage(CarriageContraption contraption) {
+		((ElectricContraption) contraption).createTrainParts$setElectricOnly(createTrainParts$electricRequested);
+		return contraption;
+	}
+
+	@ModifyArg(method = "assemble", remap = false, at = @At(value = "INVOKE", remap = false,
+		target = "Lcom/simibubi/create/content/trains/GlobalRailwayManager;addTrain(Lcom/simibubi/create/content/trains/entity/Train;)V"))
+	private Train createTrainParts$electricTrain(Train train) {
+		((ElectricTrain) train).createTrainParts$setElectricOnly(createTrainParts$electricRequested);
+		return train;
+	}
+
+	/** The request is for one assembly only, whether it worked or not. */
+	@Inject(method = "assemble", remap = false, at = @At("RETURN"))
+	private void createTrainParts$clearElectricRequest(java.util.UUID playerUUID, CallbackInfo ci) {
+		createTrainParts$electricRequested = false;
+	}
+
 }

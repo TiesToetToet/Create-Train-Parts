@@ -11,12 +11,17 @@
     "ContraptionColliderMixin",
     "BogeyStyleAccessor",
     "StationBlockEntityMixin",
-    "ElectricTrainMixin"
+    "ElectricTrainMixin",
+    "CarriageContraptionMixin",
+    "StationBlockEntityAccessor"
   ],
   "client": [
     "BogeyStyleRendererAccessor",
     "CarriageCouplingRendererMixin",
-    "ScrollValueRendererMixin"
+    "ScrollValueRendererMixin",
+    "ElectricTrainSoundsMixin",
+    "ElectricTrainParticlesMixin",
+    "AssemblyScreenMixin"
   ],
   "server": [],
   "injectors": {
