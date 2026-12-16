@@ -5,7 +5,9 @@ Sources, per folder (step_models, step_models_train, slide_models, slide_models_
   - the static models (north/east/south/west/steps/slide), used by blockstates and items as they are
   - parts/<part>.json: one Blockbench model per animated part, facing north and connected on neither side
   - variants.json: per part, the faces to keep lined up with the world as the part turns ("uvlock"),
-    and "overrides": faces of particular variants that are drawn differently from what the rules give
+    "overrides": faces of particular variants that are drawn differently from what the rules give,
+    and "copycat_sides": faces that, on a copycat, take the copied block's texture from another side
+    than the one they point to, as {"<element index>": {"<face>": "<side>"}}, modelled facing north
 
 Every part has a variant per facing (north/east/south/west) and connected state (none/left/right/both),
 made from its base model by these rules:
@@ -57,6 +59,10 @@ FACINGS = ["north", "east", "south", "west"]
 STATES = ["none", "left", "right", "both"]
 # Quarter turns clockwise, seen from above, from north
 TURNS = {"north": 0, "east": 1, "south": 2, "west": 3}
+
+
+# Must match CTPartialModels.COPIED_SIDE_STEP
+COPIED_SIDE_STEP = 1000
 
 
 def variant_code(facing, state, ct_face):
@@ -321,7 +327,8 @@ class MergedModel:
             self.texture_keys[texture_path] = str(len(self.texture_keys))
         return "#" + self.texture_keys[texture_path]
 
-    def add(self, elements, textures, facing, state, bucket_fn, part, is_train, bottom2, material_texture):
+    def add(self, elements, textures, facing, state, bucket_fn, part, is_train, bottom2, material_texture,
+            copied_sides):
         for index, element in elements:
             tagged = []
             for bucket in DIRECTIONS:
@@ -333,6 +340,10 @@ class MergedModel:
                     if path is not None:
                         face["texture"] = self.texture_key(material_texture if path == BASE_TEXTURE else path)
                     face["tintindex"] = variant_code(facing, state, bucket)
+                    copied = copied_sides.get(str(index), {}).get(face_name)
+                    if copied is not None:
+                        # read back by CTPartialModels.copiedSide
+                        face["tintindex"] += COPIED_SIDE_STEP * (DIRECTIONS[copied] + 1)
                     tagged.append((face_name, face))
 
             # A face direction can only occur once per element, so overflow goes into a copy.
@@ -362,7 +373,7 @@ def load_parts(source_folder):
     return parts
 
 
-def build(block_name, source_folder, material_texture, bucket_fn, is_train):
+def build(block_name, source_folder, material_texture, bucket_fn, is_train, copycat):
     target = OUTPUT / block_name
     if target.exists():
         shutil.rmtree(target)
@@ -383,10 +394,11 @@ def build(block_name, source_folder, material_texture, bucket_fn, is_train):
     for part, (base, spec) in load_parts(source_folder).items():
         merged = MergedModel(material_texture)
         bottom2 = bottom2_indices(base) if part == "steps" else set()
+        copied_sides = spec.get("copycat_sides", {}) if copycat else {}
         for facing in FACINGS:
             for state in STATES:
                 merged.add(variant_elements(base, spec, facing, state), base.get("textures", {}), facing, state,
-                           bucket_fn, part, is_train, bottom2, material_texture)
+                           bucket_fn, part, is_train, bottom2, material_texture, copied_sides)
         write_json(target / "partial" / f"{part}.json", merged.to_json())
         count += 1
 
@@ -396,10 +408,11 @@ def build(block_name, source_folder, material_texture, bucket_fn, is_train):
 def main():
     for material, texture in MATERIALS.items():
         is_train = material == "train"
+        copycat = material == "copycat"
         build(f"train_step_{material}", SOURCE / ("step_models_train" if is_train else "step_models"),
-              texture, step_bucket, is_train)
+              texture, step_bucket, is_train, copycat)
         build(f"train_slide_{material}", SOURCE / ("slide_models_train" if is_train else "slide_models"),
-              texture, slide_bucket, is_train)
+              texture, slide_bucket, is_train, copycat)
 
 
 if __name__ == "__main__":

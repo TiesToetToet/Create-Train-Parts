@@ -59,6 +59,7 @@
   },
   "pivot": {
     "uvlock": ["up"],
+    "copycat_sides": {"0": {"south": "up"}},
     "overrides": {
       "east_none": {
         "0": {
