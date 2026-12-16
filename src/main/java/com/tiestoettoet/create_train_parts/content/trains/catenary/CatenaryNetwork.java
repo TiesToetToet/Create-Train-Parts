@@ -341,6 +341,25 @@ public class CatenaryNetwork extends SavedData {
 		grid.load += stress;
 	}
 
+	/**
+	 * Something at a live node draws this much, in stress units, this tick.
+	 * Returns false, drawing nothing, if the node isn't live.
+	 */
+	public boolean addLoad(BlockPos pos, double stress, long gameTime) {
+		Grid grid = grids.get(pos);
+		if (grid == null || grid.sources == 0)
+			return false;
+		addLoad(grid, stress, gameTime);
+		return true;
+	}
+
+	/** Whether a source other than this node powers its grid. */
+	public boolean poweredByOthers(BlockPos pos) {
+		Grid grid = grids.get(pos);
+		Node node = nodes.get(pos);
+		return grid != null && grid.sources > (node != null && node.running ? 1 : 0);
+	}
+
 	/** The share of the trains' load this source carries, from the last full tick. */
 	public double loadShare(BlockPos source, long gameTime) {
 		Node node = nodes.get(source);
