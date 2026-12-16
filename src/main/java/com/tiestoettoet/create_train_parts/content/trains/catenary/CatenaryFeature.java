@@ -10,7 +10,6 @@ import com.simibubi.create.api.stress.BlockStressValues;
 import com.simibubi.create.foundation.data.AssetLookup;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.foundation.data.SharedProperties;
-import com.simibubi.create.foundation.item.render.SimpleCustomRenderer;
 import com.tiestoettoet.create_train_parts.CreateTrainParts;
 import com.tiestoettoet.create_train_parts.compat.createaddition.CreateAdditionCompat;
 import com.tterrag.registrate.util.entry.BlockEntityEntry;
@@ -98,8 +97,7 @@ public class CatenaryFeature {
 		.lang("Modern Pantograph")
 		.item()
 		.model((c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/catenary/pantograph_item")))
-		.clientExtension(() -> () -> SimpleCustomRenderer.create(CatenaryFeature.PANTOGRAPH.asItem(),
-			new PantographItemRenderer()))
+		.clientExtension(() -> () -> PantographItemRenderer.extension(CatenaryFeature.PANTOGRAPH.asItem()))
 		.build()
 		.register();
 
@@ -116,8 +114,7 @@ public class CatenaryFeature {
 		.lang("Wooden Pantograph")
 		.item()
 		.model((c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/catenary/wooden_pantograph_item")))
-		.clientExtension(() -> () -> SimpleCustomRenderer.create(CatenaryFeature.WOODEN_PANTOGRAPH.asItem(),
-			new PantographItemRenderer()))
+		.clientExtension(() -> () -> PantographItemRenderer.extension(CatenaryFeature.WOODEN_PANTOGRAPH.asItem()))
 		.build()
 		.register();
 
