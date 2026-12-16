@@ -164,7 +164,11 @@ sourceSets.main {
 
 repositories {
     maven { url = "https://maven.createmod.net" } // Ponder, Flywheel
-    maven { url = "https://maven.ithundxr.dev/mirror" } // Registrate
+    maven {
+        url = "https://maven.ithundxr.dev/mirror" // Registrate
+        // Only ask it for Registrate: when the mirror is down, asking it for anything else fails the whole build
+        content { includeGroup("com.tterrag.registrate") }
+    }
     maven { url = "https://maven.blamejared.com" } // JEI, Vazkii's Mods
     maven { url = "https://maven.theillusivec4.top/" } // Curios API
     maven { url = "https://www.cursemaven.com" }
