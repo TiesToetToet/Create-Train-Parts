@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "create_train_parts:block/catenary/connector"
+    },
+    "axis=z": {
+      "model": "create_train_parts:block/catenary/connector",
+      "y": 90
+    }
+  }
+}

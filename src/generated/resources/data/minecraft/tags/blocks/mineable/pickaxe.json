@@ -21,6 +21,8 @@
     "create_train_parts:bellow_2x2",
     "create_train_parts:bellow_2x3",
     "create_train_parts:bellow_3x2",
-    "create_train_parts:bellow_3x3"
+    "create_train_parts:bellow_3x3",
+    "create_train_parts:modern_catenary_connector",
+    "create_train_parts:catenary_generator"
   ]
 }

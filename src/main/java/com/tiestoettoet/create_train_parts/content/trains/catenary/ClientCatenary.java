@@ -1,0 +1,42 @@
+package com.tiestoettoet.create_train_parts.content.trains.catenary;
+
+import java.util.Collections;
+import java.util.Set;
+import java.util.WeakHashMap;
+
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+
+/** The wire connectors loaded on the client, so pantographs can find the wire to reach for. */
+public class ClientCatenary {
+
+	private static final Set<CatenaryNodeBehaviour> NODES = Collections.newSetFromMap(new WeakHashMap<>());
+
+	static void add(CatenaryNodeBehaviour node) {
+		NODES.add(node);
+	}
+
+	static void remove(CatenaryNodeBehaviour node) {
+		NODES.remove(node);
+	}
+
+	/** Like {@link CatenaryNetwork#liveWireRise}, from what the client knows. */
+	public static double liveWireRise(Level level, Vec3 point, double reach, double maxRise) {
+		double lowest = Double.NaN;
+		for (CatenaryNodeBehaviour node : NODES) {
+			if (node.isGenerator() || !node.isLive() || node.getWorld() != level)
+				continue;
+			if (node.getAttachPoint().distanceToSqr(point) > (CatenaryNetwork.MAX_LENGTH + 4) * (CatenaryNetwork.MAX_LENGTH + 4))
+				continue;
+			for (Wire wire : node.ownWires()) {
+				if (wire.feeder())
+					continue;
+				double rise = wire.riseAbove(point, reach, maxRise);
+				if (!Double.isNaN(rise) && (Double.isNaN(lowest) || rise < lowest))
+					lowest = rise;
+			}
+		}
+		return lowest;
+	}
+
+}
