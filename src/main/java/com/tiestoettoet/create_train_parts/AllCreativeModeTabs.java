@@ -28,6 +28,8 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import net.minecraft.world.item.CreativeModeTab.TabVisibility;
+import net.minecraft.core.registries.BuiltInRegistries;
+import java.util.Comparator;
 
 public class AllCreativeModeTabs {
     private static final DeferredRegister<CreativeModeTab> REGISTER = DeferredRegister
@@ -128,8 +130,48 @@ public class AllCreativeModeTabs {
 //                items.addAll(collectItems(exclusionPredicate.or(IS_ITEM_3D_PREDICATE)));
 //            }
 
+            sortByGroup(items);
             applyOrderings(items, orderings);
             outputAll(output, items, stackFunc, visibilityFunc);
+        }
+
+        /**
+         * The tab's order: by feature, and in each feature from the basic
+         * variant to the special ones. An item matches the first entry its id
+         * equals or starts with; anything not listed goes last, as registered.
+         */
+        private static final List<String> ORDER = List.of(
+                // doors and steps on carriages
+                "train_step_andesite", "train_step_brass", "train_step_copper", "train_step_train", "train_step_copycat",
+                "train_slide_andesite", "train_slide_brass", "train_slide_copper", "train_slide_train", "train_slide_copycat",
+                "glass_sliding_window", "andesite_sliding_window", "brass_sliding_window", "copper_sliding_window",
+                "train_sliding_window", "copycat_sliding_window",
+                // between and under carriages
+                "bellow_1x2", "bellow_2x2", "bellow_2x3", "bellow_3x2", "bellow_3x3", "bellow_",
+                "jacobs_bogey",
+                // by the track
+                "crossing", "arm_extender", "pole",
+                "sign_pole", "speed_sign",
+                // overhead line
+                "wooden_girder", "modern_catenary_connector", "wooden_catenary_connector",
+                "catenary_wire", "power_cable", "catenary_generator",
+                // electric trains
+                "modern_pantograph", "wooden_pantograph", "train_accumulator");
+
+        private static int groupIndex(Item item) {
+            String path = BuiltInRegistries.ITEM.getKey(item).getPath();
+            for (int i = 0; i < ORDER.size(); i++)
+                if (path.equals(ORDER.get(i)))
+                    return i;
+            for (int i = 0; i < ORDER.size(); i++)
+                if (path.startsWith(ORDER.get(i)))
+                    return i;
+            return ORDER.size();
+        }
+
+        /** Stable, so items in the same place keep their registration order. */
+        private static void sortByGroup(List<Item> items) {
+            items.sort(Comparator.comparingInt(RegistrateDisplayItemsGenerator::groupIndex));
         }
 
         private List<Item> collectBlocks(Predicate<Item> exclusionPredicate) {
