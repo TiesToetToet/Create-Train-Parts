@@ -274,7 +274,9 @@ public final class CopycatTextures {
 		if (!quad.getSprite().contents().name().equals(BASE_TEXTURE))
 			return List.of(quad);
 		int turns = clockwiseTurns(facing);
-		Direction side = byPosition ? quad.getDirection() : turn(quad.getDirection(), turns);
+		Direction copied = CTPartialModels.copiedSide(quad);
+		Direction side = byPosition ? quad.getDirection()
+			: turn(copied != null ? copied : quad.getDirection(), turns);
 		List<Face> layers = layersFor.apply(side);
 		if (layers.isEmpty())
 			return List.of(quad);
