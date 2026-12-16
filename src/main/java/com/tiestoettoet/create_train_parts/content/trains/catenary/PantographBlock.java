@@ -6,6 +6,13 @@ import com.simibubi.create.foundation.block.IBE;
 import net.createmod.catnip.math.VoxelShaper;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -32,6 +39,12 @@ public class PantographBlock extends HorizontalDirectionalBlock implements IBE<P
 		Block.box(4, 1, 12, 12, 3, 14),
 		Block.box(4, 1, 2, 7, 3, 12),
 		Block.box(9, 1, 2, 12, 3, 12)), Direction.NORTH);
+	/** Raised for show: the base and the arms half way up. */
+	private static final VoxelShaper RAISED_SHAPE = VoxelShaper.forHorizontal(Shapes.or(
+		SHAPE.get(Direction.NORTH), Pantograph.raisedShape(Pantograph.SHOW_ANGLE)), Direction.NORTH);
+
+	/** A placed pantograph with its arms raised, just for show. */
+	public static final BooleanProperty RAISED = BooleanProperty.create("raised");
 
 	private final boolean wooden;
 
@@ -42,7 +55,7 @@ public class PantographBlock extends HorizontalDirectionalBlock implements IBE<P
 	public PantographBlock(Properties properties, boolean wooden) {
 		super(properties);
 		this.wooden = wooden;
-		registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
+		registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(RAISED, false));
 	}
 
 	/** Whether this is the wooden version, which only looks different. */
@@ -57,7 +70,7 @@ public class PantographBlock extends HorizontalDirectionalBlock implements IBE<P
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-		super.createBlockStateDefinition(builder.add(FACING));
+		super.createBlockStateDefinition(builder.add(FACING, RAISED));
 	}
 
 	@Override
@@ -67,7 +80,19 @@ public class PantographBlock extends HorizontalDirectionalBlock implements IBE<P
 
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-		return SHAPE.get(state.getValue(FACING));
+		return (state.getValue(RAISED) ? RAISED_SHAPE : SHAPE).get(state.getValue(FACING));
+	}
+
+	/** Clicked with an empty hand, it raises or folds its arms, just for show. */
+	@Override
+	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
+		BlockHitResult hitResult) {
+		if (level.isClientSide)
+			return InteractionResult.SUCCESS;
+		boolean raised = !state.getValue(RAISED);
+		level.setBlock(pos, state.setValue(RAISED, raised), Block.UPDATE_ALL);
+		level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, .6f, raised ? .8f : 1.1f);
+		return InteractionResult.SUCCESS;
 	}
 
 	@Override

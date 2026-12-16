@@ -24,9 +24,9 @@ public class WireRenderer {
 
 	private static final float DROPPER_HALF = .5f / 32f;
 
-	/** Both kinds of wire are black. */
+	/** The catenary is black; plain cables, feeders and Power Cable, are copper. */
 	private static final int CONTACT_COLOUR = 0x1A1A1A;
-	private static final int FEEDER_COLOUR = 0x1A1A1A;
+	private static final int FEEDER_COLOUR = 0xA8653A;
 
 	public static void render(Level level, BlockPos origin, Wire wire, PoseStack ms, MultiBufferSource buffer) {
 		VertexConsumer vc = buffer.getBuffer(RenderType.entitySolid(TEXTURE));
@@ -75,6 +75,9 @@ public class WireRenderer {
 	private static void tube(VertexConsumer vc, Matrix4f pose, PoseStack.Pose normals, Vec3 a, Vec3 b, float half,
 		float r, float g, float bl, int light) {
 		Vec3 along = b.subtract(a).normalize();
+		// overlap the next segment by the wire's thickness, so no gap opens where the wire bends
+		a = a.subtract(along.scale(half));
+		b = b.add(along.scale(half));
 		Vec3 side = along.cross(new Vec3(0, 1, 0));
 		side = side.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : side.normalize();
 		Vec3 up = side.cross(along).normalize();

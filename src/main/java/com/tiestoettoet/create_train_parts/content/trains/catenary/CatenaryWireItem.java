@@ -1,6 +1,8 @@
 package com.tiestoettoet.create_train_parts.content.trains.catenary;
 
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.tiestoettoet.create_train_parts.compat.createaddition.CreateAdditionCompat;
+import net.minecraft.world.phys.Vec3;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -19,15 +21,28 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
 /**
- * Links two connectors with contact wire, or a generator to a connector with a
- * feeder: click one end, then the other. Sneak-click anything to start over.
+ * Catenary Wire hangs contact wire between two connectors, however they are
+ * placed. Power Cable links any two of them, generators included, with a plain
+ * cable that carries power but that trains can't draw from. Click one end, then
+ * the other; sneak-click anything to start over.
  */
 public class CatenaryWireItem extends Item {
 
 	private static final String FIRST = "CatenaryFirstEnd";
 
-	public CatenaryWireItem(Properties properties) {
+	private final boolean cable;
+
+	public CatenaryWireItem(Properties properties, boolean cable) {
 		super(properties);
+		this.cable = cable;
+	}
+
+	public static CatenaryWireItem catenary(Properties properties) {
+		return new CatenaryWireItem(properties, false);
+	}
+
+	public static CatenaryWireItem cable(Properties properties) {
+		return new CatenaryWireItem(properties, true);
 	}
 
 	@Override
@@ -49,22 +64,30 @@ public class CatenaryWireItem extends Item {
 			return InteractionResult.sidedSuccess(level.isClientSide);
 		}
 
-		if (BlockEntityBehaviour.get(level, pos, CatenaryNodeBehaviour.TYPE) == null)
+		// one of our connectors or generators, or another mod's wire node, like a Crafts & Additions connector
+		boolean ours = BlockEntityBehaviour.get(level, pos, CatenaryNodeBehaviour.TYPE) != null;
+		if (!ours && !CreateAdditionCompat.isForeignNode(level, pos))
 			return InteractionResult.PASS;
 		if (level.isClientSide)
 			return InteractionResult.SUCCESS;
+		if (!ours) {
+			Vec3 attach = CreateAdditionCompat.foreignAttach(level, pos);
+			if (attach == null || !CatenaryNetwork.get((ServerLevel) level).putForeignNode(pos, attach))
+				return InteractionResult.FAIL;
+		}
 
 		BlockPos first = firstEnd(stack);
 		if (first == null) {
 			CompoundTag tag = new CompoundTag();
 			tag.putLong(FIRST, pos.asLong());
 			stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-			player.displayClientMessage(Component.translatable("create_train_parts.catenary.first"), true);
+			player.displayClientMessage(Component.translatable("create_train_parts.catenary.first"
+				+ (cable ? "_cable" : "")), true);
 			level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, .5f, 1.2f);
 			return InteractionResult.SUCCESS;
 		}
 
-		CatenaryNetwork.LinkResult result = CatenaryNetwork.get((ServerLevel) level).link(first, pos);
+		CatenaryNetwork.LinkResult result = CatenaryNetwork.get((ServerLevel) level).link(first, pos, cable);
 		if (result != CatenaryNetwork.LinkResult.OK) {
 			player.displayClientMessage(Component.translatable("create_train_parts.catenary."
 				+ result.name().toLowerCase(), (int) CatenaryNetwork.MAX_LENGTH).withStyle(ChatFormatting.RED), true);

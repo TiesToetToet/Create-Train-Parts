@@ -167,6 +167,9 @@ dependencies {
     implementation("com.tterrag.registrate:Registrate:${registrate_version}")
     // Steam 'n' Rails (unofficial 1.21.1 port), only for comparing bogeys in runClient
     localRuntime "maven.modrinth:create-steam-n-rails-1.21.1:czVeSmZo"
+    // Create Crafts & Additions 1.7.2: optional, its wires can attach to our generators and connectors
+    compileOnly "maven.modrinth:createaddition:hsjVajlP"
+    localRuntime "maven.modrinth:createaddition:hsjVajlP"
     // Falls back to no-op defaults unless Sable itself is installed
     jarJar(implementation("dev.ryanhcode.sable-companion:sable-companion-common-${minecraft_version}")) {
         version {

@@ -1,5 +1,7 @@
 package com.tiestoettoet.create_train_parts.content.trains.catenary;
 
+import com.tiestoettoet.create_train_parts.compat.createaddition.CreateAdditionCompat;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
@@ -27,6 +29,7 @@ public class CatenaryGeneratorRenderer extends SafeBlockEntityRenderer<CatenaryG
 	@Override
 	protected void renderSafe(CatenaryGeneratorBlockEntity be, float partialTicks, PoseStack ms,
 		MultiBufferSource buffer, int light, int overlay) {
+		CreateAdditionCompat.renderWires(be, partialTicks, ms, buffer, light, overlay);
 		BlockState state = be.getBlockState();
 		Direction facing = state.getValue(CatenaryGeneratorBlock.HORIZONTAL_FACING);
 		float angle = KineticBlockEntityRenderer.getAngleForBe(be, be.getBlockPos(), facing.getAxis());
@@ -45,6 +48,12 @@ public class CatenaryGeneratorRenderer extends SafeBlockEntityRenderer<CatenaryG
 			.translate(-.5f, -AXLE_Y / 16, -.5f)
 			.light(light)
 			.renderInto(ms, buffer.getBuffer(RenderType.cutoutMipped()));
+	}
+
+	/** Crafts & Additions wires reach past the block. */
+	@Override
+	public boolean shouldRenderOffScreen(CatenaryGeneratorBlockEntity be) {
+		return true;
 	}
 
 }

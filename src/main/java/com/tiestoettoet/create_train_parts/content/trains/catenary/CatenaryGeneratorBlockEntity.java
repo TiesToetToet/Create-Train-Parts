@@ -5,7 +5,18 @@ import java.util.List;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 
+import com.simibubi.create.foundation.utility.CreateLang;
+import com.tiestoettoet.create_train_parts.foundation.utility.CreateTrainPartsLang;
+import com.tiestoettoet.create_train_parts.infrastructure.config.CTPServerConfig;
+
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
@@ -18,9 +29,19 @@ public class CatenaryGeneratorBlockEntity extends KineticBlockEntity {
 	/** Slowest speed, in rpm, that still powers the wire. */
 	public static final float MIN_SPEED = 16;
 
+	/** How long a generator stays off after trains overstressed it, in ticks. */
+	public static final int TRIP_TICKS = 100;
+
 	public CatenaryNodeBehaviour node;
-	/** Null until the first tick, so a stale saved state is always corrected. */
-	private Boolean running;
+	private int tripped;
+	/** Energy for other mods, made while it turns, or fed in to power the wire without rotation. */
+	public final CatenaryEnergy energy = new CatenaryEnergy(true, this::energyChanged);
+	private boolean energySync;
+	/** The voltage it powers the wire with, a share of full voltage; 0 when off. */
+	private float sourceVoltage;
+	/** The trains' load, smoothed, and the part of it last added to the stress, in stress units. */
+	private double trainLoad;
+	private float appliedLoad;
 
 	public CatenaryGeneratorBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
@@ -64,11 +85,140 @@ public class CatenaryGeneratorBlockEntity extends KineticBlockEntity {
 			sparkInside();
 			return;
 		}
-		boolean nowRunning = Math.abs(getSpeed()) >= MIN_SPEED && !isOverStressed();
-		if (running != null && nowRunning == running)
-			return;
-		running = nowRunning;
-		CatenaryNetwork.get((ServerLevel) level).setRunning(worldPosition, running);
+
+		// overstressed, it trips and stays off a while, so it doesn't flicker as trains lose and regain power
+		float speed = Math.abs(getSpeed());
+		if (isOverStressed())
+			tripped = TRIP_TICKS;
+		else if (tripped > 0)
+			tripped--;
+		boolean turning = speed >= MIN_SPEED && tripped == 0;
+
+		// its share of the trains drawing power, eased in and out
+		CatenaryNetwork network = CatenaryNetwork.get((ServerLevel) level);
+		double share = network.loadShare(worldPosition, level.getGameTime());
+		trainLoad += (share - trainLoad) * .1;
+		if (share == 0 && trainLoad < 1)
+			trainLoad = 0;
+
+		// turning, rotation powers the wire and fills the store; else the store does, at full voltage
+		boolean running;
+		float voltage;
+		if (turning) {
+			energy.stopPowering();
+			running = true;
+			voltage = rotationVoltage(speed);
+			energy.generate((int) (speed * CTPServerConfig.GENERATOR_ENERGY_PER_RPM.get()));
+			pushEnergy();
+		} else {
+			running = energy.power(trainLoad);
+			voltage = 1;
+		}
+		network.setSource(worldPosition, running, running ? voltage : 0);
+		if (sourceVoltage != (running ? voltage : 0)) {
+			sourceVoltage = running ? voltage : 0;
+			energySync = true;
+		}
+
+		// turning, the trains' load is stress on the shaft
+		float load = turning ? (float) trainLoad : 0;
+		if (Math.abs(load - appliedLoad) >= 8 || load == 0 && appliedLoad != 0) {
+			appliedLoad = load;
+			if (hasNetwork())
+				getOrCreateNetwork().updateStressFor(this, calculateStressApplied());
+			energySync = true;
+		}
+		if (energySync && level.getGameTime() % 10 == 0) {
+			energySync = false;
+			sendData();
+		}
+	}
+
+	private static float rotationVoltage(float speed) {
+		double full = CTPServerConfig.ELECTRIC_FULL_VOLTAGE_SPEED.get();
+		return full <= 0 ? 1 : (float) Math.min(1, speed / full);
+	}
+
+	/** Hands made energy to the machines around it, but not to other catenary blocks. */
+	private void pushEnergy() {
+		for (Direction side : Direction.values()) {
+			if (energy.getEnergyStored() <= 0)
+				return;
+			BlockPos neighbour = worldPosition.relative(side);
+			if (level.getBlockEntity(neighbour) instanceof CatenaryGeneratorBlockEntity
+				|| level.getBlockEntity(neighbour) instanceof CatenaryConnectorBlockEntity)
+				continue;
+			IEnergyStorage target = level.getCapability(Capabilities.EnergyStorage.BLOCK, neighbour, side.getOpposite());
+			if (target == null || !target.canReceive())
+				continue;
+			int offered = energy.extractEnergy(Integer.MAX_VALUE, true);
+			int taken = target.receiveEnergy(offered, false);
+			energy.extractEnergy(taken, false);
+		}
+	}
+
+	private void energyChanged() {
+		setChanged();
+		energySync = true;
+	}
+
+	@Override
+	public float calculateStressApplied() {
+		float impact = super.calculateStressApplied();
+		float speed = Math.abs(getSpeed());
+		if (speed > 0)
+			impact += appliedLoad / speed;
+		lastStressApplied = impact;
+		return impact;
+	}
+
+	/** The voltage it powers the wire with, as a share of full voltage. */
+	public float voltage() {
+		return sourceVoltage;
+	}
+
+	@Override
+	public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+		boolean added = super.addToGoggleTooltip(tooltip, isPlayerSneaking);
+		CreateTrainPartsLang.translate("catenary.generator.voltage")
+			.style(ChatFormatting.GRAY)
+			.forGoggles(tooltip);
+		CreateTrainPartsLang.number(Math.round(voltage() * 100))
+			.text("%")
+			.style(ChatFormatting.AQUA)
+			.forGoggles(tooltip, 1);
+		CatenaryEnergy.addGoggleInfo(energy, tooltip);
+		if (appliedLoad > 0) {
+			CreateTrainPartsLang.translate("catenary.generator.train_load")
+				.style(ChatFormatting.GRAY)
+				.forGoggles(tooltip);
+			CreateTrainPartsLang.number(Math.round(appliedLoad))
+				.space()
+				.add(CreateLang.translate("generic.unit.stress"))
+				.style(ChatFormatting.AQUA)
+				.forGoggles(tooltip, 1);
+		}
+		return true;
+	}
+
+	@Override
+	protected void write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
+		super.write(compound, registries, clientPacket);
+		energy.write(compound);
+		if (clientPacket) {
+			compound.putFloat("TrainLoad", appliedLoad);
+			compound.putFloat("Voltage", sourceVoltage);
+		}
+	}
+
+	@Override
+	protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
+		super.read(compound, registries, clientPacket);
+		energy.read(compound);
+		if (clientPacket) {
+			appliedLoad = compound.getFloat("TrainLoad");
+			sourceVoltage = compound.getFloat("Voltage");
+		}
 	}
 
 }

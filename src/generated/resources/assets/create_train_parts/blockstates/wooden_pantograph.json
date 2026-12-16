@@ -1,17 +1,32 @@
 {
   "variants": {
-    "facing=east": {
+    "facing=east,raised=false": {
       "model": "create_train_parts:block/catenary/wooden_pantograph_base",
       "y": 90
     },
-    "facing=north": {
+    "facing=east,raised=true": {
+      "model": "create_train_parts:block/catenary/wooden_pantograph_base",
+      "y": 90
+    },
+    "facing=north,raised=false": {
       "model": "create_train_parts:block/catenary/wooden_pantograph_base"
     },
-    "facing=south": {
+    "facing=north,raised=true": {
+      "model": "create_train_parts:block/catenary/wooden_pantograph_base"
+    },
+    "facing=south,raised=false": {
       "model": "create_train_parts:block/catenary/wooden_pantograph_base",
       "y": 180
     },
-    "facing=west": {
+    "facing=south,raised=true": {
+      "model": "create_train_parts:block/catenary/wooden_pantograph_base",
+      "y": 180
+    },
+    "facing=west,raised=false": {
+      "model": "create_train_parts:block/catenary/wooden_pantograph_base",
+      "y": 270
+    },
+    "facing=west,raised=true": {
       "model": "create_train_parts:block/catenary/wooden_pantograph_base",
       "y": 270
     }

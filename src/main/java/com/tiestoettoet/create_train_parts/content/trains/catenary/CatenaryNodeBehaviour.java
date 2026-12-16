@@ -14,9 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -28,7 +26,17 @@ public class CatenaryNodeBehaviour extends BlockEntityBehaviour {
 
 	public static final BehaviourType<CatenaryNodeBehaviour> TYPE = new BehaviourType<>();
 
-	public record Connection(BlockPos other, Vec3 attach, boolean generator) {}
+	/**
+	 * A wire from this block to another. To a generator, or made with Power
+	 * Cable, it is a plain cable; between two connectors otherwise, a catenary.
+	 */
+	public record Connection(BlockPos other, Vec3 attach, boolean generator, boolean cable) {
+
+		public boolean plain() {
+			return generator || cable;
+		}
+
+	}
 
 	private final boolean generator;
 	private final Supplier<Vec3> attachPoint;
@@ -106,15 +114,19 @@ public class CatenaryNodeBehaviour extends BlockEntityBehaviour {
 			ClientCatenary.remove(this);
 			return;
 		}
-		int wires = CatenaryNetwork.get((ServerLevel) level).removeNode(getPos());
-		if (wires > 0)
-			Block.popResource(level, getPos(), new ItemStack(CatenaryFeature.CATENARY_WIRE.get(), wires));
+		CatenaryNetwork.get((ServerLevel) level).removeNode(getPos()).drop((ServerLevel) level, getPos());
 	}
 
 	private void pull(CatenaryNetwork network) {
 		connections = network.connectionsOf(getPos());
 		live = network.isLive(getPos());
 		blockEntity.sendData();
+	}
+
+	/** Sets the wires and power to draw, for a ponder scene, which has no network. */
+	public void showInPonder(List<Connection> connections, boolean live) {
+		this.connections = List.copyOf(connections);
+		this.live = live;
 	}
 
 	/** Called by the network when wires or power at this block changed. */
@@ -130,7 +142,7 @@ public class CatenaryNodeBehaviour extends BlockEntityBehaviour {
 		Vec3 attach = getAttachPoint();
 		for (Connection connection : connections)
 			if (connection.generator() || getPos().compareTo(connection.other()) < 0)
-				wires.add(new Wire(attach, connection.attach(), connection.generator()));
+				wires.add(new Wire(attach, connection.attach(), connection.plain()));
 		return wires;
 	}
 
@@ -147,6 +159,7 @@ public class CatenaryNodeBehaviour extends BlockEntityBehaviour {
 			entry.putDouble("Y", connection.attach().y);
 			entry.putDouble("Z", connection.attach().z);
 			entry.putBoolean("Generator", connection.generator());
+			entry.putBoolean("Cable", connection.cable());
 			list.add(entry);
 		}
 		nbt.put("Wires", list);
@@ -163,7 +176,7 @@ public class CatenaryNodeBehaviour extends BlockEntityBehaviour {
 			CompoundTag entry = (CompoundTag) element;
 			read.add(new Connection(BlockPos.of(entry.getLong("Pos")),
 				new Vec3(entry.getDouble("X"), entry.getDouble("Y"), entry.getDouble("Z")),
-				entry.getBoolean("Generator")));
+				entry.getBoolean("Generator"), entry.getBoolean("Cable")));
 		}
 		connections = read;
 		live = nbt.getBoolean("Live");

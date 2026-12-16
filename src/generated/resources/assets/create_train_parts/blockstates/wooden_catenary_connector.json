@@ -1,11 +1,1321 @@
 {
-  "variants": {
-    "axis=x": {
-      "model": "create_train_parts:block/catenary/wooden_connector"
+  "multipart": [
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90
+      },
+      "when": {
+        "axis": "x",
+        "facing": "north",
+        "girder": "true",
+        "hook": "true"
+      }
     },
-    "axis=z": {
-      "model": "create_train_parts:block/catenary/wooden_connector",
-      "y": 90
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace",
+        "x": 90
+      },
+      "when": {
+        "axis": "x",
+        "facing": "north",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90
+      },
+      "when": {
+        "axis": "x",
+        "facing": "north",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace",
+        "x": 90
+      },
+      "when": {
+        "axis": "x",
+        "facing": "north",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90
+      },
+      "when": {
+        "axis": "x",
+        "facing": "north",
+        "girder": "false",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90
+      },
+      "when": {
+        "axis": "x",
+        "facing": "north",
+        "girder": "false",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "axis": "x",
+        "facing": "east",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "axis": "x",
+        "facing": "east",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "axis": "x",
+        "facing": "east",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "axis": "x",
+        "facing": "east",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "axis": "x",
+        "facing": "east",
+        "girder": "false",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "axis": "x",
+        "facing": "east",
+        "girder": "false",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "axis": "x",
+        "facing": "south",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "axis": "x",
+        "facing": "south",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "axis": "x",
+        "facing": "south",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "axis": "x",
+        "facing": "south",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "axis": "x",
+        "facing": "south",
+        "girder": "false",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "axis": "x",
+        "facing": "south",
+        "girder": "false",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "axis": "x",
+        "facing": "west",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "axis": "x",
+        "facing": "west",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "axis": "x",
+        "facing": "west",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "axis": "x",
+        "facing": "west",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "axis": "x",
+        "facing": "west",
+        "girder": "false",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "axis": "x",
+        "facing": "west",
+        "girder": "false",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden"
+      },
+      "when": {
+        "axis": "x",
+        "facing": "up",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace"
+      },
+      "when": {
+        "axis": "x",
+        "facing": "up",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden"
+      },
+      "when": {
+        "axis": "x",
+        "facing": "up",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace"
+      },
+      "when": {
+        "axis": "x",
+        "facing": "up",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden"
+      },
+      "when": {
+        "axis": "x",
+        "facing": "up",
+        "girder": "false",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden"
+      },
+      "when": {
+        "axis": "x",
+        "facing": "up",
+        "girder": "false",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_girder"
+      },
+      "when": {
+        "axis": "x",
+        "facing": "down",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 180
+      },
+      "when": {
+        "axis": "x",
+        "facing": "down",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace",
+        "x": 180
+      },
+      "when": {
+        "axis": "x",
+        "facing": "down",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 180
+      },
+      "when": {
+        "axis": "x",
+        "facing": "down",
+        "girder": "false",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 180
+      },
+      "when": {
+        "axis": "x",
+        "facing": "down",
+        "girder": "false",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90
+      },
+      "when": {
+        "axis": "y",
+        "facing": "north",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace",
+        "x": 90
+      },
+      "when": {
+        "axis": "y",
+        "facing": "north",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90
+      },
+      "when": {
+        "axis": "y",
+        "facing": "north",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace",
+        "x": 90
+      },
+      "when": {
+        "axis": "y",
+        "facing": "north",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90
+      },
+      "when": {
+        "axis": "y",
+        "facing": "north",
+        "girder": "false",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90
+      },
+      "when": {
+        "axis": "y",
+        "facing": "north",
+        "girder": "false",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "axis": "y",
+        "facing": "east",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "axis": "y",
+        "facing": "east",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "axis": "y",
+        "facing": "east",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "axis": "y",
+        "facing": "east",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "axis": "y",
+        "facing": "east",
+        "girder": "false",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "axis": "y",
+        "facing": "east",
+        "girder": "false",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "axis": "y",
+        "facing": "south",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "axis": "y",
+        "facing": "south",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "axis": "y",
+        "facing": "south",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "axis": "y",
+        "facing": "south",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "axis": "y",
+        "facing": "south",
+        "girder": "false",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "axis": "y",
+        "facing": "south",
+        "girder": "false",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "axis": "y",
+        "facing": "west",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "axis": "y",
+        "facing": "west",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "axis": "y",
+        "facing": "west",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "axis": "y",
+        "facing": "west",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "axis": "y",
+        "facing": "west",
+        "girder": "false",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "axis": "y",
+        "facing": "west",
+        "girder": "false",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden"
+      },
+      "when": {
+        "axis": "y",
+        "facing": "up",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace"
+      },
+      "when": {
+        "axis": "y",
+        "facing": "up",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden"
+      },
+      "when": {
+        "axis": "y",
+        "facing": "up",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace"
+      },
+      "when": {
+        "axis": "y",
+        "facing": "up",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden"
+      },
+      "when": {
+        "axis": "y",
+        "facing": "up",
+        "girder": "false",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden"
+      },
+      "when": {
+        "axis": "y",
+        "facing": "up",
+        "girder": "false",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 180
+      },
+      "when": {
+        "axis": "y",
+        "facing": "down",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace",
+        "x": 180
+      },
+      "when": {
+        "axis": "y",
+        "facing": "down",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 180
+      },
+      "when": {
+        "axis": "y",
+        "facing": "down",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace",
+        "x": 180
+      },
+      "when": {
+        "axis": "y",
+        "facing": "down",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 180
+      },
+      "when": {
+        "axis": "y",
+        "facing": "down",
+        "girder": "false",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 180
+      },
+      "when": {
+        "axis": "y",
+        "facing": "down",
+        "girder": "false",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90
+      },
+      "when": {
+        "axis": "z",
+        "facing": "north",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace",
+        "x": 90
+      },
+      "when": {
+        "axis": "z",
+        "facing": "north",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90
+      },
+      "when": {
+        "axis": "z",
+        "facing": "north",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace",
+        "x": 90
+      },
+      "when": {
+        "axis": "z",
+        "facing": "north",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90
+      },
+      "when": {
+        "axis": "z",
+        "facing": "north",
+        "girder": "false",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90
+      },
+      "when": {
+        "axis": "z",
+        "facing": "north",
+        "girder": "false",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "facing": "east",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "facing": "east",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "facing": "east",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "facing": "east",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "facing": "east",
+        "girder": "false",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "facing": "east",
+        "girder": "false",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "axis": "z",
+        "facing": "south",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "axis": "z",
+        "facing": "south",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "axis": "z",
+        "facing": "south",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "axis": "z",
+        "facing": "south",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "axis": "z",
+        "facing": "south",
+        "girder": "false",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "axis": "z",
+        "facing": "south",
+        "girder": "false",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "axis": "z",
+        "facing": "west",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "axis": "z",
+        "facing": "west",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "axis": "z",
+        "facing": "west",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "axis": "z",
+        "facing": "west",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "axis": "z",
+        "facing": "west",
+        "girder": "false",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "axis": "z",
+        "facing": "west",
+        "girder": "false",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "facing": "up",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "facing": "up",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "facing": "up",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "facing": "up",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "facing": "up",
+        "girder": "false",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "facing": "up",
+        "girder": "false",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_girder",
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "facing": "down",
+        "girder": "true",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 180,
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "facing": "down",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden_brace",
+        "x": 180,
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "facing": "down",
+        "girder": "true",
+        "hook": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 180,
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "facing": "down",
+        "girder": "false",
+        "hook": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "create_train_parts:block/connector/wooden",
+        "x": 180,
+        "y": 90
+      },
+      "when": {
+        "axis": "z",
+        "facing": "down",
+        "girder": "false",
+        "hook": "false"
+      }
     }
-  }
+  ]
 }

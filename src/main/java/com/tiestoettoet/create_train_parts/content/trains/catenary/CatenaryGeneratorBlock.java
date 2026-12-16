@@ -85,6 +85,12 @@ public class CatenaryGeneratorBlock extends HorizontalKineticBlock implements IB
 		return SHAPE.get(getRotationAxis(state));
 	}
 
+	/** Holds up blocks like a full block, so other mods' connectors (Create Crafts & Additions) stick to its sides. */
+	@Override
+	protected VoxelShape getBlockSupportShape(BlockState state, BlockGetter level, BlockPos pos) {
+		return Shapes.block();
+	}
+
 	public static Vec3 attachPoint(BlockPos pos) {
 		return Vec3.atBottomCenterOf(pos).add(0, 17.5 / 16d, 0);
 	}

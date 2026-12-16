@@ -7,6 +7,10 @@ import com.tiestoettoet.create_train_parts.AllPartialModels;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import dev.engine_room.flywheel.lib.transform.TransformStack;
 import net.createmod.catnip.math.AngleHelper;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -47,6 +51,8 @@ public class Pantograph {
 
 	/** Highest the head reaches above the bottom of the block, in blocks. */
 	public static final double MAX_RISE = headTop(MAX_ANGLE) / 16;
+	/** How far a placed pantograph raises its arms when clicked: half the way up. */
+	public static final float SHOW_ANGLE = angleFor(MAX_RISE / 2);
 	/** How far sideways of the pantograph the wire may run and still touch the head. */
 	public static final double REACH = .8;
 
@@ -59,6 +65,53 @@ public class Pantograph {
 		double sin = (rise * 16 - HEAD_TOP) / (LOWER + UPPER);
 		float angle = (float) Math.toDegrees(Math.asin(Math.max(-1, Math.min(1, sin))));
 		return Math.max(FOLDED, Math.min(MAX_ANGLE, angle));
+	}
+
+	/**
+	 * The arms and head raised to this angle, as a shape facing north: small
+	 * boxes along each arm, kept inside the block sideways.
+	 */
+	public static VoxelShape raisedShape(float angle) {
+		double radians = Math.toRadians(angle);
+		double sin = Math.sin(radians);
+		double cos = Math.cos(radians);
+		double elbowY = HINGE_Y + LOWER * sin;
+		double elbowZ = HINGE_Z - LOWER * cos;
+		double pivotY = elbowY + UPPER_PIVOT_Y;
+		double pivotZ = elbowZ + UPPER_PIVOT_Z;
+		double headY = pivotY + UPPER * sin;
+		double headZ = pivotZ + UPPER * cos;
+		double headShiftY = headY - (HINGE_Y + UPPER_PIVOT_Y);
+		double headShiftZ = headZ - (HINGE_Z - LOWER + UPPER_PIVOT_Z) - UPPER;
+
+		VoxelShape shape = Shapes.empty();
+		shape = Shapes.or(shape, armShape(HINGE_Y, HINGE_Z, elbowY, elbowZ, 4, 12));
+		shape = Shapes.or(shape, armShape(pivotY, pivotZ, headY - 1.5, headZ, 5, 11));
+		// the head: its carriers and contact strips
+		shape = Shapes.or(shape, box(0, 3 + headShiftY, 10 + headShiftZ, 16, HEAD_TOP + headShiftY, 16 + headShiftZ));
+		return shape;
+	}
+
+	/** Small boxes along an arm from one point to another, in pixels. */
+	private static VoxelShape armShape(double y1, double z1, double y2, double z2, double minX, double maxX) {
+		VoxelShape shape = Shapes.empty();
+		int steps = 6;
+		for (int i = 0; i <= steps; i++) {
+			double y = y1 + (y2 - y1) * i / steps;
+			double z = z1 + (z2 - z1) * i / steps;
+			shape = Shapes.or(shape, box(minX, y - 1, z - 1, maxX, y + 1, z + 1));
+		}
+		return shape;
+	}
+
+	/** A box in pixels, cut to the block sideways and kept above its bottom. */
+	private static VoxelShape box(double x1, double y1, double z1, double x2, double y2, double z2) {
+		z1 = Mth.clamp(z1, 0, 16);
+		z2 = Mth.clamp(z2, 0, 16);
+		y1 = Math.max(0, y1);
+		if (z2 - z1 < .01 || y2 - y1 < .01)
+			return Shapes.empty();
+		return Block.box(Mth.clamp(x1, 0, 16), y1, z1, Mth.clamp(x2, 0, 16), y2, z2);
 	}
 
 	/** Draws one part after the given transform has placed it. */

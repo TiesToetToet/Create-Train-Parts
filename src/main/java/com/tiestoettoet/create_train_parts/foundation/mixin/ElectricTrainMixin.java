@@ -45,12 +45,18 @@ public abstract class ElectricTrainMixin implements ElectricTrain {
 	private long createTrainParts$lastTouch = Long.MIN_VALUE / 2;
 	@Unique
 	private boolean createTrainParts$electric;
+	/** The wire's voltage, a share of full voltage: the best this tick, and the one the train runs on. */
+	@Unique
+	private float createTrainParts$touchVoltage, createTrainParts$voltage = 1;
 	@Unique
 	private boolean createTrainParts$electricOnly;
 
 	@Override
-	public void createTrainParts$touchWire(long gameTime) {
+	public boolean createTrainParts$touchWire(long gameTime, float voltage) {
+		boolean first = createTrainParts$lastTouch != gameTime;
+		createTrainParts$touchVoltage = first ? voltage : Math.max(createTrainParts$touchVoltage, voltage);
 		createTrainParts$lastTouch = gameTime;
+		return first;
 	}
 
 	@Override
@@ -80,6 +86,8 @@ public abstract class ElectricTrainMixin implements ElectricTrain {
 		for (Carriage carriage : carriages) {
 			if (carriage.anyAvailableEntity() != null) {
 				createTrainParts$electric = createTrainParts$touchingWire(level.getGameTime());
+				if (createTrainParts$electric)
+					createTrainParts$voltage = createTrainParts$touchVoltage;
 				return;
 			}
 		}
@@ -92,18 +100,18 @@ public abstract class ElectricTrainMixin implements ElectricTrain {
 			ci.cancel();
 	}
 
-	/** Electric speeds replace the coal ones rather than adding to them. */
+	/** Electric speeds replace the coal ones rather than adding to them, scaled by the wire's voltage. */
 	@ModifyReturnValue(method = "maxSpeed", at = @At("RETURN"))
 	private float createTrainParts$electricTopSpeed(float original) {
 		if (createTrainParts$electric)
-			return CTPServerConfig.ELECTRIC_TRAIN_TOP_SPEED.get().floatValue() / 20;
+			return CTPServerConfig.ELECTRIC_TRAIN_TOP_SPEED.get().floatValue() / 20 * createTrainParts$voltage;
 		return createTrainParts$electricOnly ? 0 : original;
 	}
 
 	@ModifyReturnValue(method = "maxTurnSpeed", at = @At("RETURN"))
 	private float createTrainParts$electricTurnSpeed(float original) {
 		if (createTrainParts$electric)
-			return CTPServerConfig.ELECTRIC_TRAIN_TURNING_TOP_SPEED.get().floatValue() / 20;
+			return CTPServerConfig.ELECTRIC_TRAIN_TURNING_TOP_SPEED.get().floatValue() / 20 * createTrainParts$voltage;
 		return createTrainParts$electricOnly ? 0 : original;
 	}
 
@@ -111,13 +119,14 @@ public abstract class ElectricTrainMixin implements ElectricTrain {
 	private float createTrainParts$electricAcceleration(float original) {
 		if (!createTrainParts$electric)
 			return original;
-		return CTPServerConfig.ELECTRIC_TRAIN_ACCELERATION.get().floatValue() / 400;
+		return CTPServerConfig.ELECTRIC_TRAIN_ACCELERATION.get().floatValue() / 400 * createTrainParts$voltage;
 	}
 
 	@ModifyReturnValue(method = "write", at = @At("RETURN"))
 	private CompoundTag createTrainParts$writeElectric(CompoundTag tag) {
 		tag.putBoolean("CreateTrainPartsElectric", createTrainParts$electric);
 		tag.putBoolean("CreateTrainPartsElectricOnly", createTrainParts$electricOnly);
+		tag.putFloat("CreateTrainPartsVoltage", createTrainParts$voltage);
 		return tag;
 	}
 
@@ -127,6 +136,7 @@ public abstract class ElectricTrainMixin implements ElectricTrain {
 		ElectricTrainMixin train = (ElectricTrainMixin) (Object) cir.getReturnValue();
 		train.createTrainParts$electric = tag.getBoolean("CreateTrainPartsElectric");
 		train.createTrainParts$electricOnly = tag.getBoolean("CreateTrainPartsElectricOnly");
+		train.createTrainParts$voltage = tag.contains("CreateTrainPartsVoltage") ? tag.getFloat("CreateTrainPartsVoltage") : 1;
 	}
 
 }

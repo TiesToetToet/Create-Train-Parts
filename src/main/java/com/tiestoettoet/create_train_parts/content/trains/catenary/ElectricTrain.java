@@ -3,8 +3,12 @@ package com.tiestoettoet.create_train_parts.content.trains.catenary;
 /** Added to Create's Train by ElectricTrainMixin. */
 public interface ElectricTrain {
 
-	/** A pantograph on the train touched a live wire at this game time. */
-	void createTrainParts$touchWire(long gameTime);
+	/**
+	 * A pantograph on the train touched a live wire at this game time, with
+	 * this voltage (a share of full voltage). Returns whether it was the
+	 * first touch this tick, so a train with two pantographs draws power once.
+	 */
+	boolean createTrainParts$touchWire(long gameTime, float voltage);
 
 	boolean createTrainParts$isElectric();
 
