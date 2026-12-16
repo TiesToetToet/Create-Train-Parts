@@ -45,8 +45,10 @@ public class CrossingContraption extends Contraption {
             return false;
         }
 
+        // the arm swings around the crossing's facing axis (see CrossingBlockEntity#assemble), so the
+        // bounds must cover the whole sweep around that axis, or the raised arm is culled at screen edges
         if (facing != null) {
-            expandBoundsAroundAxis(facing.getClockWise().getAxis());
+            expandBoundsAroundAxis(facing.getAxis());
         }
 
         if (blocks.isEmpty()) {
