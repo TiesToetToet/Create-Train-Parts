@@ -1,5 +1,7 @@
 package com.tiestoettoet.create_train_parts;
 
+import com.tiestoettoet.create_train_parts.compat.sable.SableCompat;
+
 import com.tiestoettoet.create_train_parts.content.trains.speedSign.SpeedSignFeature;
 import com.tiestoettoet.create_train_parts.content.trains.catenary.CatenaryFeature;
 import com.tiestoettoet.create_train_parts.content.trains.accumulator.AccumulatorFeature;
@@ -77,6 +79,7 @@ public class CreateTrainParts {
         AllBogeySizes.register();
         CatenaryFeature.register();
         AccumulatorFeature.register();
+        SableCompat.init();
         modContainer.registerConfig(ModConfig.Type.SERVER, CTPServerConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.CLIENT, CTPClientConfig.SPEC);
         if (FMLEnvironment.dist == Dist.CLIENT)

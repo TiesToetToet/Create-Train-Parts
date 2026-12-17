@@ -170,6 +170,9 @@ dependencies {
     // Create Crafts & Additions 1.7.2: optional, its wires can attach to our generators and connectors
     compileOnly "maven.modrinth:createaddition:hsjVajlP"
     localRuntime "maven.modrinth:createaddition:hsjVajlP"
+    // Sable 2.0.6 and Loconautics 0.1.4: optional, they hold Jacobs bogies on Sable trains together
+    compileOnly "maven.modrinth:sable:fg9dTRz9"
+    compileOnly "maven.modrinth:loconautics:UFlwCsft"
     // Falls back to no-op defaults unless Sable itself is installed
     jarJar(implementation("dev.ryanhcode.sable-companion:sable-companion-common-${minecraft_version}")) {
         version {
