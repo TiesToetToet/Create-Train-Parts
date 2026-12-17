@@ -17,6 +17,7 @@
   "client": [
     "BogeyStyleRendererAccessor",
     "CarriageCouplingRendererMixin",
+    "CarriageContraptionEntityRendererMixin",
     "ScrollValueRendererMixin",
     "ElectricTrainSoundsMixin",
     "ElectricTrainParticlesMixin",

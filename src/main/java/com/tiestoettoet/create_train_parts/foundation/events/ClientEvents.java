@@ -11,7 +11,6 @@ import com.simibubi.create.content.contraptions.actors.trainControls.ControlsHan
 import com.simibubi.create.content.kinetics.fan.AirCurrent;
 import com.simibubi.create.content.redstone.link.controller.LinkedControllerClientHandler;
 import com.tiestoettoet.create_train_parts.compat.sable.SableBellowConnections;
-import com.tiestoettoet.create_train_parts.content.trains.entity.BellowRenderer;
 import net.createmod.catnip.animation.AnimationTickHolder;
 import net.createmod.catnip.render.DefaultSuperRenderTypeBuffer;
 import net.createmod.catnip.render.SuperRenderTypeBuffer;
@@ -72,7 +71,6 @@ public class ClientEvents {
         Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera()
                 .getPosition();
 
-        BellowRenderer.renderAll(ms, buffer, camera);
         SableBellowConnections.renderAll(ms, buffer, camera, AnimationTickHolder.getPartialTicks());
 
         buffer.draw();
