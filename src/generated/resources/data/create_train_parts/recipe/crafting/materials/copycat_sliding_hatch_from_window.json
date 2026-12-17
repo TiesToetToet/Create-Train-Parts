@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "create_train_parts:copycat_sliding_window"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_train_parts:copycat_sliding_hatch"
+  }
+}

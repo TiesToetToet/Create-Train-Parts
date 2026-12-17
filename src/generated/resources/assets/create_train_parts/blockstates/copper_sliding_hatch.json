@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=bottom": {
+      "model": "create_train_parts:block/sliding_hatches/copper_bottom"
+    },
+    "half=top": {
+      "model": "create_train_parts:block/sliding_hatches/copper_top"
+    }
+  }
+}

@@ -7,6 +7,8 @@ import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.foundation.data.SharedProperties;
 import com.tiestoettoet.create_train_parts.content.contraptions.behaviour.StepMovingInteraction;
 import com.tiestoettoet.create_train_parts.content.decoration.encasing.EncasedCTBehaviour;
+import com.tiestoettoet.create_train_parts.content.decoration.slidingHatch.CopycatSlidingHatchBlock;
+import com.tiestoettoet.create_train_parts.content.decoration.slidingHatch.SlidingHatchBlock;
 import com.tiestoettoet.create_train_parts.content.decoration.slidingWindow.CopycatSlidingWindowBlock;
 import com.tiestoettoet.create_train_parts.content.decoration.slidingWindow.SlidingWindowBlock;
 import com.tiestoettoet.create_train_parts.content.decoration.trainSlide.CopycatTrainSlideBlock;
@@ -147,6 +149,52 @@ public class AllBlocks {
 					.block("copycat_sliding_window", CopycatSlidingWindowBlock::new)
 					.transform(BuilderTransformers.copycatSlidingWindow())
 					.lang("Copycat Sliding Window")
+					.register();
+
+	public static final BlockEntry<SlidingHatchBlock> GLASS_SLIDING_HATCH = REGISTRATE
+					.block("glass_sliding_hatch", SlidingHatchBlock::new)
+					.properties(p -> p.mapColor(MapColor.COLOR_LIGHT_BLUE)
+									.sound(SoundType.GLASS))
+					.transform(BuilderTransformers.slidingHatch("glass",
+									() -> com.simibubi.create.AllSpriteShifts.FRAMED_GLASS))
+					.register();
+
+	public static final BlockEntry<SlidingHatchBlock> ANDESITE_SLIDING_HATCH = REGISTRATE
+					.block("andesite_sliding_hatch", SlidingHatchBlock::new)
+					.properties(p -> p.mapColor(MapColor.STONE)
+									.sound(SoundType.STONE))
+					.transform(BuilderTransformers.slidingHatch("andesite",
+									() -> com.simibubi.create.AllSpriteShifts.ANDESITE_CASING))
+					.register();
+
+	public static final BlockEntry<SlidingHatchBlock> BRASS_SLIDING_HATCH = REGISTRATE
+					.block("brass_sliding_hatch", SlidingHatchBlock::new)
+					.properties(p -> p.mapColor(MapColor.GOLD)
+									.sound(SoundType.METAL))
+					.transform(BuilderTransformers.slidingHatch("brass",
+									() -> com.simibubi.create.AllSpriteShifts.BRASS_CASING))
+					.register();
+
+	public static final BlockEntry<SlidingHatchBlock> COPPER_SLIDING_HATCH = REGISTRATE
+					.block("copper_sliding_hatch", SlidingHatchBlock::new)
+					.properties(p -> p.mapColor(MapColor.COLOR_ORANGE)
+									.sound(SoundType.COPPER))
+					.transform(BuilderTransformers.slidingHatch("copper",
+									() -> com.simibubi.create.AllSpriteShifts.COPPER_CASING))
+					.register();
+
+	public static final BlockEntry<SlidingHatchBlock> TRAIN_SLIDING_HATCH = REGISTRATE
+					.block("train_sliding_hatch", SlidingHatchBlock::new)
+					.properties(p -> p.mapColor(MapColor.COLOR_CYAN)
+									.sound(SoundType.NETHERITE_BLOCK))
+					.transform(BuilderTransformers.slidingHatch("train",
+									() -> com.simibubi.create.AllSpriteShifts.RAILWAY_CASING))
+					.register();
+
+	public static final BlockEntry<CopycatSlidingHatchBlock> COPYCAT_SLIDING_HATCH = REGISTRATE
+					.block("copycat_sliding_hatch", CopycatSlidingHatchBlock::new)
+					.transform(BuilderTransformers.copycatSlidingHatch())
+					.lang("Copycat Sliding Hatch")
 					.register();
 
 	public static final BlockEntry<CrossingBlock> CROSSING = REGISTRATE.block("crossing", CrossingBlock::new)

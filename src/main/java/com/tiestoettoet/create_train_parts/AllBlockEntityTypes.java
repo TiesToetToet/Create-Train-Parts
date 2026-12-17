@@ -7,6 +7,7 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.base.ShaftRenderer;
 import com.simibubi.create.content.kinetics.base.SingleAxisRotatingVisual;
 import com.simibubi.create.foundation.data.CreateRegistrate;
+import com.tiestoettoet.create_train_parts.content.decoration.slidingHatch.SlidingHatchBlockEntity;
 import com.tiestoettoet.create_train_parts.content.decoration.slidingWindow.SlidingWindowBlockEntity;
 import com.tiestoettoet.create_train_parts.content.decoration.trainSlide.TrainSlideBlockEntity;
 import com.tiestoettoet.create_train_parts.content.decoration.trainStep.TrainStepBlockEntity;
@@ -39,6 +40,14 @@ public class AllBlockEntityTypes {
 					.validBlocks(AllBlocks.GLASS_SLIDING_WINDOW, AllBlocks.ANDESITE_SLIDING_WINDOW,
 									AllBlocks.BRASS_SLIDING_WINDOW, AllBlocks.COPPER_SLIDING_WINDOW,
 									AllBlocks.TRAIN_SLIDING_WINDOW, AllBlocks.COPYCAT_SLIDING_WINDOW)
+					.register();
+
+	public static final BlockEntityEntry<SlidingHatchBlockEntity> SLIDING_HATCH = REGISTRATE
+					.blockEntity("sliding_hatch", SlidingHatchBlockEntity::new)
+					.renderer(() -> AllBlockEntityRenderers::slidingHatchRenderer)
+					.validBlocks(AllBlocks.GLASS_SLIDING_HATCH, AllBlocks.ANDESITE_SLIDING_HATCH,
+									AllBlocks.BRASS_SLIDING_HATCH, AllBlocks.COPPER_SLIDING_HATCH,
+									AllBlocks.TRAIN_SLIDING_HATCH, AllBlocks.COPYCAT_SLIDING_HATCH)
 					.register();
 
 

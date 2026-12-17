@@ -147,6 +147,8 @@ public class AllCreativeModeTabs {
                 "train_slide_andesite", "train_slide_brass", "train_slide_copper", "train_slide_train", "train_slide_copycat",
                 "glass_sliding_window", "andesite_sliding_window", "brass_sliding_window", "copper_sliding_window",
                 "train_sliding_window", "copycat_sliding_window",
+                "glass_sliding_hatch", "andesite_sliding_hatch", "brass_sliding_hatch", "copper_sliding_hatch",
+                "train_sliding_hatch", "copycat_sliding_hatch",
                 // between and under carriages
                 "bellow_1x2", "bellow_2x2", "bellow_2x3", "bellow_3x2", "bellow_3x3", "bellow_",
                 "jacobs_bogey",

@@ -20,6 +20,10 @@ import com.tiestoettoet.create_train_parts.content.contraptions.behaviour.StepMo
 import com.tiestoettoet.create_train_parts.content.contraptions.behaviour.WindowMovingInteraction;
 import com.tiestoettoet.create_train_parts.content.decoration.SlidingWindowCTBehaviour;
 import com.tiestoettoet.create_train_parts.content.decoration.encasing.EncasedCTBehaviour;
+import com.tiestoettoet.create_train_parts.content.decoration.slidingHatch.SlidingHatchBlock;
+import com.tiestoettoet.create_train_parts.content.decoration.slidingHatch.SlidingHatchCTBehaviour;
+import com.tiestoettoet.create_train_parts.content.decoration.slidingHatch.SlidingHatchMovementBehaviour;
+import com.tiestoettoet.create_train_parts.content.decoration.slidingHatch.SlidingHatchMovingInteraction;
 import com.tiestoettoet.create_train_parts.content.decoration.slidingWindow.SlidingWindowBlock;
 import com.tiestoettoet.create_train_parts.content.decoration.slidingWindow.SlidingWindowGenerator;
 import com.tiestoettoet.create_train_parts.content.decoration.slidingWindow.SlidingWindowMovementBehaviour;
@@ -37,6 +41,10 @@ import com.tiestoettoet.create_train_parts.content.trains.crossing.*;
 import com.tiestoettoet.create_train_parts.foundation.block.connected.HorizontalCTBehaviour;
 import com.tterrag.registrate.builders.BlockBuilder;
 import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
+import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
+import com.tterrag.registrate.providers.DataGenContext;
+import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
+import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.MapColor;
@@ -124,6 +132,48 @@ public class BuilderTransformers {
                         )
                 )
                 .build();
+    }
+
+    public static <B extends SlidingHatchBlock, P> NonNullUnaryOperator<BlockBuilder<B, P>> slidingHatch(String type,
+            Supplier<CTSpriteShiftEntry> ct) {
+        return b -> b.initialProperties(SharedProperties::stone)
+                .properties(p -> p.noOcclusion())
+                .transform(axeOrPickaxe())
+                .blockstate(slidingHatchBlockstate(type))
+                .onRegister(connectedTextures(() -> new SlidingHatchCTBehaviour(ct.get())))
+                .onRegister(interactionBehaviour(new SlidingHatchMovingInteraction()))
+                .onRegister(movementBehaviour(new SlidingHatchMovementBehaviour()))
+                .item()
+                .tag(AllTags.AllItemTags.CONTRAPTION_CONTROLLED.tag)
+                .model((ctx, prov) -> prov.withExistingParent(ctx.getName(),
+                        prov.modLoc("block/sliding_hatches/" + type + "_bottom")))
+                .build();
+    }
+
+    public static <B extends SlidingHatchBlock, P> NonNullUnaryOperator<BlockBuilder<B, P>> copycatSlidingHatch() {
+        return b -> b.transform(copycat())
+                .blockstate(slidingHatchBlockstate("copycat"))
+                .onRegister(interactionBehaviour(new SlidingHatchMovingInteraction()))
+                .onRegister(movementBehaviour(new SlidingHatchMovementBehaviour()))
+                .item()
+                .tag(AllTags.AllItemTags.CONTRAPTION_CONTROLLED.tag)
+                .model((ctx, prov) -> prov.withExistingParent(ctx.getName(),
+                        prov.modLoc("block/sliding_hatches/copycat_bottom")))
+                .build();
+    }
+
+    /**
+     * Hatches never turn with the way they slide, so only the half picks the model.
+     */
+    private static <B extends SlidingHatchBlock> NonNullBiConsumer<DataGenContext<Block, B>, RegistrateBlockstateProvider>
+            slidingHatchBlockstate(String type) {
+        return (ctx, prov) -> prov.getVariantBuilder(ctx.get())
+                .forAllStatesExcept(state -> ConfiguredModel.builder()
+                        .modelFile(prov.models().getExistingFile(prov.modLoc("block/sliding_hatches/" + type + "_"
+                                + state.getValue(SlidingHatchBlock.HALF).getSerializedName())))
+                        .build(),
+                        SlidingHatchBlock.SLIDE, SlidingHatchBlock.OPEN, SlidingHatchBlock.POWERED,
+                        SlidingHatchBlock.VISIBLE);
     }
 
     /**

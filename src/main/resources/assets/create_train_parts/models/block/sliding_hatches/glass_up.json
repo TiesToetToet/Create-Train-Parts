@@ -1,0 +1,32 @@
+{
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "face": "create:block/palettes/framed_glass",
+    "particle": "create:block/palettes/framed_glass"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        3,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#face",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}
