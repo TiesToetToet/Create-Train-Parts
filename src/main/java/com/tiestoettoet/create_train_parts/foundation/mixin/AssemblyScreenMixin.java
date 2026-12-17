@@ -1,5 +1,10 @@
 package com.tiestoettoet.create_train_parts.foundation.mixin;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Renderable;
 import com.simibubi.create.content.trains.station.AbstractStationScreen;
 import com.simibubi.create.content.trains.station.AssemblyScreen;
 import com.simibubi.create.content.trains.station.GlobalStation;
@@ -43,6 +48,13 @@ public abstract class AssemblyScreenMixin extends AbstractStationScreen {
 	private boolean createTrainParts$hasPantograph;
 	@Unique
 	private int createTrainParts$scanCooldown;
+	/** The buttons along the bottom besides ours, found once the screen is set up. */
+	@Unique
+	private List<AbstractWidget> createTrainParts$row;
+	@Unique
+	private int createTrainParts$rowSource;
+	@Unique
+	private static final int createTrainParts$GAP = 3;
 
 	private AssemblyScreenMixin(StationBlockEntity be, GlobalStation station) {
 		super(be, station);
@@ -55,6 +67,7 @@ public abstract class AssemblyScreenMixin extends AbstractStationScreen {
 		createTrainParts$electricButton.withCallback(() -> PacketDistributor.sendToServer(
 			new AssembleElectricTrainPacket(blockEntity.getBlockPos())));
 		createTrainParts$scanCooldown = 0;
+		createTrainParts$row = null;
 		createTrainParts$updateElectricButton();
 		addRenderableWidget(createTrainParts$electricButton);
 	}
@@ -75,11 +88,43 @@ public abstract class AssemblyScreenMixin extends AbstractStationScreen {
 		createTrainParts$electricButton.visible = createTrainParts$hasPantograph;
 		createTrainParts$electricButton.active = createTrainParts$hasPantograph && station.createTrainParts$getBogeyCount() > 0;
 
-		// with three buttons (18 + 3 + 26 + 2 + 26 wide), centre them on the window like Create does its two
-		int quitX = createTrainParts$hasPantograph ? (background.getWidth() - 75) / 2 : 73;
-		quitAssembly.setX(guiLeft + quitX);
-		toggleAssemblyButton.setX(guiLeft + quitX + 21);
-		createTrainParts$electricButton.setX(guiLeft + quitX + 49);
+		createTrainParts$layOutRow();
+	}
+
+	/**
+	 * Lines up the buttons along the bottom, centred on the window like
+	 * Create does its two: Create's, any other mods put there, such as
+	 * Loconautics' "Assemble as Sable Train", in the order they came in, and
+	 * ours last while it shows.
+	 */
+	@Unique
+	private void createTrainParts$layOutRow() {
+		int y = guiTop + background.getHeight() - 24;
+		// other mods may add theirs after us, so look again when the screen gains one
+		if (createTrainParts$row == null || createTrainParts$rowSource != renderables.size()) {
+			createTrainParts$rowSource = renderables.size();
+			createTrainParts$row = new ArrayList<>();
+			for (Renderable renderable : renderables)
+				if (renderable instanceof AbstractWidget widget && widget != createTrainParts$electricButton
+					&& widget.getY() == y)
+					createTrainParts$row.add(widget);
+			createTrainParts$row.sort(Comparator.comparingInt(AbstractWidget::getX));
+		}
+		List<AbstractWidget> row = new ArrayList<>();
+		for (AbstractWidget widget : createTrainParts$row)
+			if (widget.visible)
+				row.add(widget);
+		if (createTrainParts$hasPantograph)
+			row.add(createTrainParts$electricButton);
+
+		int width = -createTrainParts$GAP;
+		for (AbstractWidget widget : row)
+			width += widget.getWidth() + createTrainParts$GAP;
+		int x = guiLeft + (background.getWidth() - width) / 2;
+		for (AbstractWidget widget : row) {
+			widget.setX(x);
+			x += widget.getWidth() + createTrainParts$GAP;
+		}
 	}
 
 	/** Whether a pantograph stands over the track the train is being assembled on. */

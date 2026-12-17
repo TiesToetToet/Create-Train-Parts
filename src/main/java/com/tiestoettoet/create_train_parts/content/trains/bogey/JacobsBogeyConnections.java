@@ -94,15 +94,6 @@ public final class JacobsBogeyConnections {
 	 */
 	private static JacobsBogey.Placement placement(CarriageBogey bogey, Vec3 toCoupling, Vec3 toPair) {
 		float yaw = ((CarriageBogeyAccessor) bogey).createTrainParts$getYaw().getValue() * Mth.DEG_TO_RAD;
-		Vec3 length = new Vec3(0, 0, 1).yRot(yaw);
-		Vec3 across = new Vec3(1, 0, 0).yRot(yaw);
-		float turn = (float) Math.toDegrees(Math.atan2(toPair.dot(across), toPair.dot(length)));
-		// The frame is modelled along the bogey's length, and the pair may lie
-		// on either end, so it only turns by how far the line leaves that axis
-		if (turn > 90)
-			turn -= 180;
-		else if (turn < -90)
-			turn += 180;
-		return new JacobsBogey.Placement((float) toCoupling.dot(length), (float) toCoupling.dot(across), turn);
+		return JacobsBogey.placement(new Vec3(0, 0, 1).yRot(yaw), new Vec3(1, 0, 0).yRot(yaw), toCoupling, toPair);
 	}
 }

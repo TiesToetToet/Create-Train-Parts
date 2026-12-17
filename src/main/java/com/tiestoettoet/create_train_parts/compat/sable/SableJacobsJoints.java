@@ -1,7 +1,6 @@
 package com.tiestoettoet.create_train_parts.compat.sable;
 
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -9,6 +8,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
+import org.joml.Matrix3d;
 import org.joml.Quaterniond;
 import org.joml.Vector3d;
 
@@ -41,8 +41,11 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
  * There every carriage is a sub-level of its own that only stays with the next
  * one through something joining the two, and the two halves of a Jacobs bogie
  * are just bogeys. When two sub-levels each carry a half facing the other,
- * this puts a ball joint between them where the bogie's pivot is, so the
- * carriages turn around it but can no longer pull apart.
+ * this joins them the way Loconautics' own knuckle couplers do: free to swing
+ * and shift every way, with a stiff spring keeping the two halves as far
+ * apart as they were built. A rigid pivot would fight the rails in curves,
+ * where each half follows the track on its own and the point between them
+ * doesn't stay put on either carriage.
  * <p>
  * Joints only last as long as the physics world, so they are found again
  * after a reload, from where the halves are then.
@@ -54,6 +57,10 @@ public final class SableJacobsJoints {
 	/** How closely both bogeys have to line up with the line between them. */
 	private static final double MIN_ALIGNMENT = .9;
 	private static final int SCAN_INTERVAL = 10;
+	/** The spring between the halves, as stiff as Loconautics' knuckle couplers. */
+	private static final double STIFFNESS = 20000;
+	/** The most acceleration the spring gives the pair, as the couplers do. */
+	private static final double MAX_ACCELERATION = 60;
 
 	private record Half(ServerSubLevel subLevel, BlockPos pos, Vec3 world, Vec3 axis) {
 	}
@@ -63,7 +70,7 @@ public final class SableJacobsJoints {
 	 * in each.
 	 */
 	private record Joint(GenericConstraintHandle handle, ServerSubLevel first, BlockPos firstPos,
-		ServerSubLevel second, BlockPos secondPos) {
+		ServerSubLevel second, BlockPos secondPos, double length) {
 
 		boolean involves(UUID subLevel) {
 			return first.getUniqueId().equals(subLevel) || second.getUniqueId().equals(subLevel);
@@ -98,13 +105,18 @@ public final class SableJacobsJoints {
 	}
 
 	private static void onLevelTick(LevelTickEvent.Post event) {
-		if (!(event.getLevel() instanceof ServerLevel level) || level.getGameTime() % SCAN_INTERVAL != 0)
+		if (!(event.getLevel() instanceof ServerLevel level))
 			return;
 		ServerSubLevelContainer container = SubLevelContainer.getContainer(level);
 		if (container == null)
 			return;
 
 		releaseBroken(level);
+		for (Joint joint : JOINTS)
+			if (joint.first().getLevel() == level)
+				hold(container, joint);
+		if (level.getGameTime() % SCAN_INTERVAL != 0)
+			return;
 		List<Half> halves = findHalves(container);
 		if (halves.size() < 2)
 			return;
@@ -195,8 +207,8 @@ public final class SableJacobsJoints {
 	}
 
 	/**
-	 * Puts a ball joint between the two halves' sub-levels, halfway between
-	 * the halves, which is where the shared bogie turns.
+	 * Joins the two halves' sub-levels at the halves themselves, keeping them
+	 * the whole number of blocks apart they were built at.
 	 */
 	private static boolean join(ServerSubLevelContainer container, Half first, Half second) {
 		ServerSubLevel a = first.subLevel();
@@ -204,26 +216,74 @@ public final class SableJacobsJoints {
 		if (a.getMassTracker().isInvalid() || b.getMassTracker().isInvalid())
 			return false;
 
-		Vec3 pivot = first.world().add(second.world()).scale(.5);
-		Vec3 inA = a.logicalPose().transformPositionInverse(pivot);
-		Vec3 inB = b.logicalPose().transformPositionInverse(pivot);
 		GenericConstraintConfiguration config = new GenericConstraintConfiguration(
-			new Vector3d(inA.x, inA.y, inA.z), new Vector3d(inB.x, inB.y, inB.z),
-			new Quaterniond(), new Quaterniond(),
-			EnumSet.of(ConstraintJointAxis.LINEAR_X, ConstraintJointAxis.LINEAR_Y, ConstraintJointAxis.LINEAR_Z));
-
-		PhysicsPipeline pipeline = container.physicsSystem().getPipeline();
-		GenericConstraintHandle handle = pipeline.addConstraint(a, b, config);
+			hinge(first.pos()), hinge(second.pos()), new Quaterniond(), new Quaterniond());
+		GenericConstraintHandle handle = container.physicsSystem().getPipeline().addConstraint(a, b, config);
 		if (handle == null)
 			return false;
 		// The carriages are a block or two apart and may brush on curves
 		handle.setContactsEnabled(false);
-		pipeline.wakeUp(a);
-		pipeline.wakeUp(b);
-		JOINTS.add(new Joint(handle, a, first.pos(), b, second.pos()));
+		double length = Math.max(1, Math.round(first.world().distanceTo(second.world())));
+		Joint joint = new Joint(handle, a, first.pos(), b, second.pos(), length);
+		JOINTS.add(joint);
+		hold(container, joint);
 		CreateTrainParts.LOGGER.debug("Joined Sable sub-levels {} and {} at a Jacobs bogie", a.getUniqueId(),
 			b.getUniqueId());
 		return true;
+	}
+
+	/** Where a half is joined: the middle of its block, in its own sub-level. */
+	private static Vector3d hinge(BlockPos pos) {
+		return new Vector3d(pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5);
+	}
+
+	/**
+	 * Turns the joint to run along the line between the halves, and has the
+	 * spring along that line pull or push them back to their distance. Done
+	 * every tick, as the line turns with the carriages.
+	 */
+	private static void hold(ServerSubLevelContainer container, Joint joint) {
+		ServerSubLevel a = joint.first();
+		ServerSubLevel b = joint.second();
+		if (a.isRemoved() || b.isRemoved() || !joint.handle().isValid()
+			|| a.getMassTracker().isInvalid() || b.getMassTracker().isInvalid())
+			return;
+		Vector3d hingeA = hinge(joint.firstPos());
+		Vector3d hingeB = hinge(joint.secondPos());
+		Vector3d worldA = a.logicalPose().transformPosition(new Vector3d(hingeA));
+		Vector3d worldB = b.logicalPose().transformPosition(new Vector3d(hingeB));
+		Vector3d line = worldB.sub(worldA, new Vector3d());
+		double gap = line.length();
+		if (gap < 1e-6)
+			return;
+		line.div(gap);
+
+		Quaterniond frame = aimedFrame(line);
+		joint.handle().setFrame1(hingeA, new Quaterniond(a.logicalPose().orientation()).conjugate().mul(frame));
+		joint.handle().setFrame2(hingeB, new Quaterniond(b.logicalPose().orientation()).conjugate().mul(frame));
+
+		double massA = a.getMassTracker().getMass();
+		double massB = b.getMassTracker().getMass();
+		double effectiveMass = massA * massB / (massA + massB);
+		joint.handle().setMotor(ConstraintJointAxis.LINEAR_X, joint.length(), STIFFNESS, 2 * Math.sqrt(STIFFNESS),
+			true, effectiveMass * MAX_ACCELERATION);
+		if (Math.abs(gap - joint.length()) > .002) {
+			PhysicsPipeline pipeline = container.physicsSystem().getPipeline();
+			pipeline.wakeUp(a);
+			pipeline.wakeUp(b);
+		}
+	}
+
+	/** A frame whose x runs along the line, so the spring acts along it. */
+	private static Quaterniond aimedFrame(Vector3d line) {
+		Vector3d reference = Math.abs(line.y) > .99 ? new Vector3d(1, 0, 0) : new Vector3d(0, 1, 0);
+		Vector3d lateral = line.cross(reference, new Vector3d()).normalize();
+		Vector3d up = lateral.cross(line, new Vector3d());
+		Matrix3d basis = new Matrix3d();
+		basis.setColumn(0, line);
+		basis.setColumn(1, up);
+		basis.setColumn(2, lateral);
+		return basis.getNormalizedRotation(new Quaterniond());
 	}
 
 }

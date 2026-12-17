@@ -7,6 +7,7 @@ import com.tiestoettoet.create_train_parts.AllBogeySizes;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Half of a Jacobs bogie. On its own it is a regular small bogey. When the
@@ -83,6 +84,22 @@ public final class JacobsBogey {
 	 * @param drawFrame whether this half draws the shared frame
 	 * @param wide      whether the carriages are two blocks apart instead of one
 	 */
+	/**
+	 * Where the shared frame sits for a bogey whose model runs along
+	 * {@code length}, with {@code across} to its side, given the way to the
+	 * coupling and to the paired bogey, all in the same frame.
+	 */
+	public static Placement placement(Vec3 length, Vec3 across, Vec3 toCoupling, Vec3 toPair) {
+		float turn = (float) Math.toDegrees(Math.atan2(toPair.dot(across), toPair.dot(length)));
+		// The frame is modelled along the bogey's length, and the pair may lie
+		// on either end, so it only turns by how far the line leaves that axis
+		if (turn > 90)
+			turn -= 180;
+		else if (turn < -90)
+			turn += 180;
+		return new Placement((float) toCoupling.dot(length), (float) toCoupling.dot(across), turn);
+	}
+
 	public record Half(Placement placement, Placement previous, boolean drawFrame, boolean wide) {
 
 		public Placement at(float partialTicks) {

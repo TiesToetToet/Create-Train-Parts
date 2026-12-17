@@ -3,6 +3,7 @@ package com.tiestoettoet.create_train_parts.compat.sable;
 import com.tiestoettoet.create_train_parts.compat.loconautics.LoconauticsJacobsCoupling;
 
 import net.neoforged.fml.ModList;
+import net.neoforged.fml.loading.FMLEnvironment;
 
 /**
  * Sable, and the train mods built on it, when they are installed. Nothing here
@@ -22,6 +23,8 @@ public final class SableCompat {
 		if (!mods.isLoaded(SABLE))
 			return;
 		SableJacobsJoints.register();
+		if (FMLEnvironment.dist.isClient())
+			SableJacobsFrames.register();
 		if (mods.isLoaded(LOCONAUTICS))
 			LoconauticsJacobsCoupling.register();
 	}
