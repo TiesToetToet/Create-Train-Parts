@@ -175,6 +175,7 @@ dependencies {
     compileOnly "maven.modrinth:loconautics:UFlwCsft"
     // Create: Pantographs & Wires 0.2.3: optional, our pantographs run under its wires and its reach for ours
     compileOnly "maven.modrinth:create-pantographs-and-wires:CbRqaEft"
+    compileOnly "maven.modrinth:modern-train-parts:l2cuppxH"
     // Mods we work with, only for trying them together in runClient; none of them is needed
     // Sable 2.0.6, with Create Aeronautics 1.3.3 and Loconautics 0.1.4 on it
     localRuntime "maven.modrinth:sable:fg9dTRz9"

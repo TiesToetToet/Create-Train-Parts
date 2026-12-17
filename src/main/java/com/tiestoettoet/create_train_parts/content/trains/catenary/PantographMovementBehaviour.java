@@ -57,14 +57,23 @@ public class PantographMovementBehaviour implements MovementBehaviour {
 			return;
 		}
 
+		touchServer(context, base, Pantograph.REACH, Pantograph.MAX_RISE);
+	}
+
+	/**
+	 * On the server: if a wire is within reach above the point, tells the
+	 * train it touches one, and loads the wire's generators with what the
+	 * train draws. Also used for other mods' pantographs on our trains.
+	 */
+	public static void touchServer(MovementContext context, Vec3 base, double reach, double maxRise) {
 		CatenaryNetwork network = CatenaryNetwork.get((ServerLevel) context.world);
-		CatenaryNetwork.Contact contact = network.findContact(base, Pantograph.REACH, Pantograph.MAX_RISE);
+		CatenaryNetwork.Contact contact = network.findContact(base, reach, maxRise);
 		if (!(context.contraption.entity instanceof CarriageContraptionEntity entity) || entity.getCarriage() == null)
 			return;
 		Train train = entity.getCarriage().train;
 		if (contact == null) {
 			// other mods' wires need no power: a train under one just runs
-			if (!Double.isNaN(ForeignWires.rise(context.world, base, Pantograph.REACH, Pantograph.MAX_RISE)))
+			if (!Double.isNaN(ForeignWires.rise(context.world, base, reach, maxRise)))
 				((ElectricTrain) train).createTrainParts$touchWire(context.world.getGameTime(), 1);
 			return;
 		}
@@ -87,6 +96,15 @@ public class PantographMovementBehaviour implements MovementBehaviour {
 		return Math.abs(train.targetSpeed) > Math.abs(train.speed) + 1e-4
 			? CTPServerConfig.ELECTRIC_TRAIN_LOAD_ACCELERATING.get()
 			: Math.abs(train.speed) > 1e-3 ? CTPServerConfig.ELECTRIC_TRAIN_LOAD_CRUISING.get() : 0;
+	}
+
+	/** On the client: if a live wire is within reach above the point, tells the client's copy of the train. */
+	public static void touchClient(MovementContext context, Vec3 base, double reach, double maxRise) {
+		double rise = ClientCatenary.liveWireRise(context.world, base, reach, maxRise);
+		if (Double.isNaN(rise))
+			rise = ForeignWires.rise(context.world, base, reach, maxRise);
+		if (!Double.isNaN(rise))
+			touchWire(context);
 	}
 
 	/** Lets the client's copy of the train know it touches a wire, for the speedometer. */

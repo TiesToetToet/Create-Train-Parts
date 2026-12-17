@@ -4,8 +4,11 @@
   "plugin": "com.tiestoettoet.create_train_parts.foundation.mixin.CTPMixinPlugin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
+    "compat.electroenergetics.PantographBlockEntityMixin",
+    "compat.electroenergetics.PantographMovementBehaviourMixin",
     "compat.moderntrainparts.PantographMovementBehaviourMixin",
     "compat.pantographsandwires.PantographBlockEntityMixin",
+    "compat.pantographsandwires.PantographMovementBehaviourMixin",
     "compat.powergrid.DeviceConnectorBlockMixin",
     "BuilderTransformersMixin",
     "CarriageBogeyAccessor",
@@ -25,7 +28,8 @@
     "ScrollValueRendererMixin",
     "ElectricTrainSoundsMixin",
     "ElectricTrainParticlesMixin",
-    "AssemblyScreenMixin"
+    "AssemblyScreenMixin",
+    "compat.moderntrainparts.PantographRendererMixin"
   ],
   "server": [],
   "injectors": {

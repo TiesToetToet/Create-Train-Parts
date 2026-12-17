@@ -4,6 +4,8 @@ import java.util.Collections;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+import dev.ryanhcode.sable.companion.SableCompanion;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -18,6 +20,18 @@ public class ClientCatenary {
 
 	static void remove(CatenaryNodeBehaviour node) {
 		NODES.remove(node);
+	}
+
+	/**
+	 * The same, in the world the player is in. Blocks drawn on a moving
+	 * contraption sit in a stand-in world of their own, where no wires are,
+	 * and blocks on a Sable sub-level far off in its plot, so the point is
+	 * first brought out to where it is in the world.
+	 */
+	public static double liveWireRise(Vec3 point, double reach, double maxRise) {
+		Level level = Minecraft.getInstance().level;
+		return level == null ? Double.NaN
+			: liveWireRise(level, SableCompanion.INSTANCE.projectOutOfSubLevel(level, point), reach, maxRise);
 	}
 
 	/** Like {@link CatenaryNetwork#liveWireRise}, from what the client knows. */
