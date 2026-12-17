@@ -4,6 +4,7 @@ import java.util.Collections;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -18,6 +19,15 @@ public class ClientCatenary {
 
 	static void remove(CatenaryNodeBehaviour node) {
 		NODES.remove(node);
+	}
+
+	/**
+	 * The same, in the world the player is in. Blocks drawn on a moving
+	 * contraption sit in a stand-in world of their own, where no wires are.
+	 */
+	public static double liveWireRise(Vec3 point, double reach, double maxRise) {
+		Level level = Minecraft.getInstance().level;
+		return level == null ? Double.NaN : liveWireRise(level, point, reach, maxRise);
 	}
 
 	/** Like {@link CatenaryNetwork#liveWireRise}, from what the client knows. */

@@ -211,6 +211,16 @@ dependencies {
     // Create Crafts & Additions 1.3.3: optional, its wires can attach to our generators and connectors
     modCompileOnly("maven.modrinth:createaddition:9LgyB6Yb")
     modRuntimeOnly("maven.modrinth:createaddition:9LgyB6Yb")
+    // Create: Power Grid 0.6.2: optional, its device connectors feed our generators and connectors
+    modRuntimeOnly("maven.modrinth:power-grid:CBWW1upo")
+    modRuntimeOnly("maven.modrinth:architectury-api:1MKTLiiG")
+    // Modern Train Parts 0.2.5: optional, our wires and theirs work with either pantograph
+    // its 1.20.1 build needs Java 21, newer than this dev setup runs, so it is not loaded in runClient
+    // Create: Pantographs & Wires 0.2.3: optional, our wires and theirs work with either pantograph
+    modCompileOnly("maven.modrinth:create-pantographs-and-wires:RaB5OqWE")
+    modRuntimeOnly("maven.modrinth:create-pantographs-and-wires:RaB5OqWE")
+    modRuntimeOnly("maven.modrinth:dragonlib:uTj9SemI")
+    modRuntimeOnly("maven.modrinth:geckolib:l8N3pwg6")
 
     if (!Boolean.getBoolean("idea.sync.active")) {
         annotationProcessor "org.spongepowered:mixin:0.8.5:processor"

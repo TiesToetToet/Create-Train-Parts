@@ -5,6 +5,7 @@ import com.simibubi.create.content.contraptions.behaviour.MovementContext;
 import com.simibubi.create.content.contraptions.render.ContraptionMatrices;
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.content.trains.entity.Train;
+import com.tiestoettoet.create_train_parts.compat.ForeignWires;
 import com.tiestoettoet.create_train_parts.infrastructure.config.CTPServerConfig;
 import com.simibubi.create.foundation.virtualWorld.VirtualRenderWorld;
 
@@ -42,6 +43,8 @@ public class PantographMovementBehaviour implements MovementBehaviour {
 
 		if (context.world.isClientSide) {
 			double rise = ClientCatenary.liveWireRise(context.world, base, Pantograph.REACH, Pantograph.MAX_RISE);
+			if (Double.isNaN(rise))
+				rise = ForeignWires.rise(context.world, base, Pantograph.REACH, Pantograph.MAX_RISE);
 			LerpedFloat angle = animation(context);
 			angle.chase(Double.isNaN(rise) ? Pantograph.FOLDED : Pantograph.angleFor(rise), .2, LerpedFloat.Chaser.EXP);
 			angle.tickChaser();
@@ -54,24 +57,54 @@ public class PantographMovementBehaviour implements MovementBehaviour {
 			return;
 		}
 
+		touchServer(context, base, Pantograph.REACH, Pantograph.MAX_RISE);
+	}
+
+	/**
+	 * On the server: if a wire is within reach above the point, tells the
+	 * train it touches one, and loads the wire's generators with what the
+	 * train draws. Also used for other mods' pantographs on our trains.
+	 */
+	public static void touchServer(MovementContext context, Vec3 base, double reach, double maxRise) {
 		CatenaryNetwork network = CatenaryNetwork.get((ServerLevel) context.world);
-		CatenaryNetwork.Contact contact = network.findContact(base, Pantograph.REACH, Pantograph.MAX_RISE);
-		if (contact == null || !(context.contraption.entity instanceof CarriageContraptionEntity entity)
-			|| entity.getCarriage() == null)
+		CatenaryNetwork.Contact contact = network.findContact(base, reach, maxRise);
+		if (!(context.contraption.entity instanceof CarriageContraptionEntity entity) || entity.getCarriage() == null)
 			return;
 		Train train = entity.getCarriage().train;
+		if (contact == null) {
+			// other mods' wires need no power: a train under one just runs
+			if (!Double.isNaN(ForeignWires.rise(context.world, base, reach, maxRise)))
+				((ElectricTrain) train).createTrainParts$touchWire(context.world.getGameTime(), 1);
+			return;
+		}
 		if (!((ElectricTrain) train).createTrainParts$touchWire(context.world.getGameTime(), contact.voltage()))
 			return;
-		// the train draws from the wire's generators: most while speeding up, some to keep going
-		double load = Math.abs(train.targetSpeed) > Math.abs(train.speed) + 1e-4
-			? CTPServerConfig.ELECTRIC_TRAIN_LOAD_ACCELERATING.get()
-			: Math.abs(train.speed) > 1e-3 ? CTPServerConfig.ELECTRIC_TRAIN_LOAD_CRUISING.get() : 0;
+		double load = trainLoad(train);
 		// charging accumulators draw too
 		double perUnit = CTPServerConfig.ENERGY_PER_STRESS_UNIT.get();
 		if (perUnit > 0)
 			load += ((ElectricTrain) train).createTrainParts$battery().chargeWanted() / perUnit;
 		if (load > 0)
 			network.addLoad(contact.grid(), load, context.world.getGameTime());
+	}
+
+	/**
+	 * What a train draws from the wire's generators, in stress units: most
+	 * while speeding up, some to keep going, nothing standing still.
+	 */
+	public static double trainLoad(Train train) {
+		return Math.abs(train.targetSpeed) > Math.abs(train.speed) + 1e-4
+			? CTPServerConfig.ELECTRIC_TRAIN_LOAD_ACCELERATING.get()
+			: Math.abs(train.speed) > 1e-3 ? CTPServerConfig.ELECTRIC_TRAIN_LOAD_CRUISING.get() : 0;
+	}
+
+	/** On the client: if a live wire is within reach above the point, tells the client's copy of the train. */
+	public static void touchClient(MovementContext context, Vec3 base, double reach, double maxRise) {
+		double rise = ClientCatenary.liveWireRise(context.world, base, reach, maxRise);
+		if (Double.isNaN(rise))
+			rise = ForeignWires.rise(context.world, base, reach, maxRise);
+		if (!Double.isNaN(rise))
+			touchWire(context);
 	}
 
 	/** Lets the client's copy of the train know it touches a wire, for the speedometer. */

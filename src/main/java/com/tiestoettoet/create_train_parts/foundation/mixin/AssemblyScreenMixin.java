@@ -7,7 +7,7 @@ import com.simibubi.create.content.trains.station.StationBlockEntity;
 import com.simibubi.create.foundation.gui.widget.IconButton;
 import com.tiestoettoet.create_train_parts.content.trains.catenary.AssembleElectricTrainPacket;
 import com.tiestoettoet.create_train_parts.content.trains.catenary.ElectricAssembleButton;
-import com.tiestoettoet.create_train_parts.content.trains.catenary.PantographBlock;
+import com.tiestoettoet.create_train_parts.compat.ForeignPantographs;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -99,7 +99,7 @@ public abstract class AssemblyScreenMixin extends AbstractStationScreen {
 			for (int s = -createTrainParts$SIDE; s <= createTrainParts$SIDE; s++)
 				for (int up = -1; up <= createTrainParts$UP; up++) {
 					pos.set(track).move(direction, i).move(side, s).move(Direction.UP, up);
-					if (level.getBlockState(pos).getBlock() instanceof PantographBlock)
+					if (ForeignPantographs.isPantograph(level.getBlockState(pos)))
 						return true;
 				}
 		return false;
