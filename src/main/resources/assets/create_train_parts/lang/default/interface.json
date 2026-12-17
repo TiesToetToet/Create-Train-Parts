@@ -65,6 +65,8 @@
   "create_train_parts.configuration.generatorEnergyPerRpm.tooltip": "Energy per tick a turning catenary generator makes for each RPM, for other mods to use.",
   "create_train_parts.configuration.energyPerStressUnit": "Energy per Stress Unit",
   "create_train_parts.configuration.energyPerStressUnit.tooltip": "When the wire runs on energy, the energy per tick trains use for each stress unit of load.",
+  "create_train_parts.configuration.pantographEnergyOutput": "Pantograph Energy Output",
+  "create_train_parts.configuration.pantographEnergyOutput.tooltip": "Most energy per tick a pantograph on a Sable train takes from a live wire for the blocks next to it.",
   "create_train_parts.configuration.accumulator": "Train Accumulators",
   "create_train_parts.configuration.accumulatorCapacity": "Accumulator Capacity",
   "create_train_parts.configuration.accumulatorCapacity.tooltip": "Energy (FE) one train accumulator stores.",

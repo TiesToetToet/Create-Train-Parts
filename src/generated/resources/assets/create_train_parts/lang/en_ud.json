@@ -108,6 +108,8 @@
   "create_train_parts.configuration.generatorEnergyPerRpm.tooltip": "˙ǝsn oʇ spoɯ ɹǝɥʇo ɹoɟ 'WԀᴚ ɥɔɐǝ ɹoɟ sǝʞɐɯ ɹoʇɐɹǝuǝb ʎɹɐuǝʇɐɔ buıuɹnʇ ɐ ʞɔıʇ ɹǝd ʎbɹǝuƎ",
   "create_train_parts.configuration.maxAccumulatorsPerTrain": "uıɐɹ⟘ ɹǝd sʞɔɐʇS ɹoʇɐןnɯnɔɔⱯ xɐW",
   "create_train_parts.configuration.maxAccumulatorsPerTrain.tooltip": "˙ןןɐʇ ɹǝʌǝʍoɥ 'ǝןoɥʍ sʇunoɔ ʞɔɐʇs Ɐ ˙uıɐɹʇ ǝuo uo ʇunoɔ ʇɐɥʇ sʞɔɐʇs ɹoʇɐןnɯnɔɔɐ ʇsoW",
+  "create_train_parts.configuration.pantographEnergyOutput": "ʇndʇnO ʎbɹǝuƎ ɥdɐɹboʇuɐԀ",
+  "create_train_parts.configuration.pantographEnergyOutput.tooltip": "˙ʇı oʇ ʇxǝu sʞɔoןq ǝɥʇ ɹoɟ ǝɹıʍ ǝʌıן ɐ ɯoɹɟ sǝʞɐʇ uıɐɹʇ ǝןqɐS ɐ uo ɥdɐɹboʇuɐd ɐ ʞɔıʇ ɹǝd ʎbɹǝuǝ ʇsoW",
   "create_train_parts.configuration.regenerativeBraking": "buıʞɐɹᗺ ǝʌıʇɐɹǝuǝbǝᴚ",
   "create_train_parts.configuration.regenerativeBraking.tooltip": "˙ʞɔɐq buıɥʇou sǝʌıb ǝʞɐɹq ǝɥʇ buıpןoH ˙sɹoʇɐןnɯnɔɔɐ ǝɥʇ uı ʞɔɐq sʇnd ʇno buıןןoɹ ʇɐɥʇ pǝǝds ɐ ɥɔɐǝɹ oʇ ʞooʇ ʇı ʎbɹǝuǝ ǝɥʇ ɟo ǝɹɐɥS",
   "create_train_parts.configuration.section.create_train_parts.client.toml": "sbuıʇʇǝS ʇuǝıןƆ",

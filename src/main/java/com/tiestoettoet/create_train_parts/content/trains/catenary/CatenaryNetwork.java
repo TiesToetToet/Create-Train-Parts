@@ -358,6 +358,11 @@ public class CatenaryNetwork extends SavedData {
 		return best;
 	}
 
+	/** Something touching this live wire draws this much, in stress units, this tick. */
+	public void addLoad(Contact contact, double stress, long gameTime) {
+		addLoad(contact.grid(), stress, gameTime);
+	}
+
 	/** A train on the grid's wires draws this much, in stress units, this tick. */
 	public void addLoad(Grid grid, double stress, long gameTime) {
 		rollLoad(grid, gameTime);

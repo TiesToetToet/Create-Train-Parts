@@ -229,6 +229,7 @@ public class CatenaryFeature {
 	public static void registerCapabilities(RegisterCapabilitiesEvent event) {
 		event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, CONNECTOR_ENTITY.get(), (be, side) -> be.energy);
 		event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, GENERATOR_ENTITY.get(), (be, side) -> be.energy);
+		event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, PANTOGRAPH_ENTITY.get(), (be, side) -> be.getEnergy());
 	}
 
 }

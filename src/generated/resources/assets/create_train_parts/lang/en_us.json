@@ -108,6 +108,8 @@
   "create_train_parts.configuration.generatorEnergyPerRpm.tooltip": "Energy per tick a turning catenary generator makes for each RPM, for other mods to use.",
   "create_train_parts.configuration.maxAccumulatorsPerTrain": "Max Accumulator Stacks per Train",
   "create_train_parts.configuration.maxAccumulatorsPerTrain.tooltip": "Most accumulator stacks that count on one train. A stack counts whole, however tall.",
+  "create_train_parts.configuration.pantographEnergyOutput": "Pantograph Energy Output",
+  "create_train_parts.configuration.pantographEnergyOutput.tooltip": "Most energy per tick a pantograph on a Sable train takes from a live wire for the blocks next to it.",
   "create_train_parts.configuration.regenerativeBraking": "Regenerative Braking",
   "create_train_parts.configuration.regenerativeBraking.tooltip": "Share of the energy it took to reach a speed that rolling out puts back in the accumulators. Holding the brake gives nothing back.",
   "create_train_parts.configuration.section.create_train_parts.client.toml": "Client Settings",

@@ -16,6 +16,7 @@ public class CTPServerConfig {
 	public static final ModConfigSpec.IntValue CATENARY_ENERGY_TRANSFER;
 	public static final ModConfigSpec.DoubleValue GENERATOR_ENERGY_PER_RPM;
 	public static final ModConfigSpec.DoubleValue ENERGY_PER_STRESS_UNIT;
+	public static final ModConfigSpec.IntValue PANTOGRAPH_ENERGY_OUTPUT;
 	public static final ModConfigSpec.IntValue ACCUMULATOR_CAPACITY;
 	public static final ModConfigSpec.IntValue ACCUMULATOR_TRANSFER;
 	public static final ModConfigSpec.IntValue ACCUMULATOR_CHARGE_RATE;
@@ -66,6 +67,11 @@ public class CTPServerConfig {
 			.comment("When the wire runs on energy instead of rotation, the energy per tick trains use for each stress unit",
 				"of load they would put on a generator. Energy gives full voltage while it lasts.")
 			.defineInRange("energyPerStressUnit", 1d, 0, 1000);
+		PANTOGRAPH_ENERGY_OUTPUT = builder
+			.comment("Most energy per tick a pantograph on a Sable train, like one of Loconautics, takes from a live wire",
+				"and gives to the blocks next to it, such as an electric motor. It puts a load on the wire's generators",
+				"of this much divided by 'energyPerStressUnit'.")
+			.defineInRange("pantographEnergyOutput", 2048, 0, Integer.MAX_VALUE);
 		builder.pop();
 
 		builder.comment("Train accumulators: batteries a train carries, to drive where there is no wire").push("accumulator");

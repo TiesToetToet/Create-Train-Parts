@@ -173,6 +173,8 @@ dependencies {
     // Sable 2.0.6 and Loconautics 0.1.4: optional, they hold Jacobs bogies on Sable trains together
     compileOnly "maven.modrinth:sable:fg9dTRz9"
     compileOnly "maven.modrinth:loconautics:UFlwCsft"
+    // Create: Pantographs & Wires 0.2.3: optional, our pantographs run under its wires and its reach for ours
+    compileOnly "maven.modrinth:create-pantographs-and-wires:CbRqaEft"
     // Falls back to no-op defaults unless Sable itself is installed
     jarJar(implementation("dev.ryanhcode.sable-companion:sable-companion-common-${minecraft_version}")) {
         version {
