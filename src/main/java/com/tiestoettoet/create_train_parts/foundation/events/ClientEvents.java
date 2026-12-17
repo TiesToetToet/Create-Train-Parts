@@ -4,21 +4,14 @@ import com.tiestoettoet.create_train_parts.content.trains.catenary.WoodenGirderW
 import com.tiestoettoet.create_train_parts.content.trains.speedometer.TrainSpeedometer;
 
 import com.tiestoettoet.create_train_parts.content.trains.bogey.JacobsBogeyConnections;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.tiestoettoet.create_train_parts.CreateTrainPartsClient;
 import com.tiestoettoet.create_train_parts.content.decoration.slidingWindow.SlidingWindowRangeDisplay;
-import com.tiestoettoet.create_train_parts.content.trains.entity.BellowRenderer;
 //import com.tiestoettoet.create_train_parts.content.foundation.blockEntity.behaviour.scrollValue.ScrollOptionRenderer;
 import com.tiestoettoet.create_train_parts.foundation.sound.SoundScapes;
 
-import net.createmod.catnip.render.DefaultSuperRenderTypeBuffer;
-import net.createmod.catnip.render.SuperRenderTypeBuffer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.TickEvent.ClientTickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -42,24 +35,6 @@ public class ClientEvents {
         WoodenGirderWrenchBehavior.tick();
         TrainSpeedometer.tick();
 
-    }
-
-    @SubscribeEvent
-    public static void onRenderWorld(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES)
-            return;
-
-        PoseStack ms = event.getPoseStack();
-        ms.pushPose();
-        SuperRenderTypeBuffer buffer = DefaultSuperRenderTypeBuffer.getInstance();
-        Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera()
-                .getPosition();
-
-        BellowRenderer.renderAll(ms, buffer, camera);
-
-        buffer.draw();
-        RenderSystem.enableCull();
-        ms.popPose();
     }
 
     protected static boolean isGameActive() {
