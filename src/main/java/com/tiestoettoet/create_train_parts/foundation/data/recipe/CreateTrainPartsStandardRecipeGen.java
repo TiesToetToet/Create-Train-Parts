@@ -115,6 +115,49 @@ public final class CreateTrainPartsStandardRecipeGen extends BaseRecipeProvider 
 			.viaShapeless(b -> b.requires(com.simibubi.create.AllBlocks.FRAMED_GLASS_TRAPDOOR.get())
 					.requires(com.simibubi.create.AllBlocks.RAILWAY_CASING.get())),
 
+	// A hatch is a window laid flat, so each turns into the other
+	GLASS_SLIDING_HATCH = create(AllBlocks.GLASS_SLIDING_HATCH).withSuffix("_from_window").returns(1)
+			.unlockedBy(AllBlocks.GLASS_SLIDING_WINDOW::get)
+			.viaShapeless(b -> b.requires(AllBlocks.GLASS_SLIDING_WINDOW.get())),
+	GLASS_SLIDING_WINDOW_FROM_HATCH = create(AllBlocks.GLASS_SLIDING_WINDOW).withSuffix("_from_hatch").returns(1)
+			.unlockedBy(AllBlocks.GLASS_SLIDING_HATCH::get)
+			.viaShapeless(b -> b.requires(AllBlocks.GLASS_SLIDING_HATCH.get())),
+
+	ANDESITE_SLIDING_HATCH = create(AllBlocks.ANDESITE_SLIDING_HATCH).withSuffix("_from_window").returns(1)
+			.unlockedBy(AllBlocks.ANDESITE_SLIDING_WINDOW::get)
+			.viaShapeless(b -> b.requires(AllBlocks.ANDESITE_SLIDING_WINDOW.get())),
+	ANDESITE_SLIDING_WINDOW_FROM_HATCH = create(AllBlocks.ANDESITE_SLIDING_WINDOW).withSuffix("_from_hatch").returns(1)
+			.unlockedBy(AllBlocks.ANDESITE_SLIDING_HATCH::get)
+			.viaShapeless(b -> b.requires(AllBlocks.ANDESITE_SLIDING_HATCH.get())),
+
+	BRASS_SLIDING_HATCH = create(AllBlocks.BRASS_SLIDING_HATCH).withSuffix("_from_window").returns(1)
+			.unlockedBy(AllBlocks.BRASS_SLIDING_WINDOW::get)
+			.viaShapeless(b -> b.requires(AllBlocks.BRASS_SLIDING_WINDOW.get())),
+	BRASS_SLIDING_WINDOW_FROM_HATCH = create(AllBlocks.BRASS_SLIDING_WINDOW).withSuffix("_from_hatch").returns(1)
+			.unlockedBy(AllBlocks.BRASS_SLIDING_HATCH::get)
+			.viaShapeless(b -> b.requires(AllBlocks.BRASS_SLIDING_HATCH.get())),
+
+	COPPER_SLIDING_HATCH = create(AllBlocks.COPPER_SLIDING_HATCH).withSuffix("_from_window").returns(1)
+			.unlockedBy(AllBlocks.COPPER_SLIDING_WINDOW::get)
+			.viaShapeless(b -> b.requires(AllBlocks.COPPER_SLIDING_WINDOW.get())),
+	COPPER_SLIDING_WINDOW_FROM_HATCH = create(AllBlocks.COPPER_SLIDING_WINDOW).withSuffix("_from_hatch").returns(1)
+			.unlockedBy(AllBlocks.COPPER_SLIDING_HATCH::get)
+			.viaShapeless(b -> b.requires(AllBlocks.COPPER_SLIDING_HATCH.get())),
+
+	TRAIN_SLIDING_HATCH = create(AllBlocks.TRAIN_SLIDING_HATCH).withSuffix("_from_window").returns(1)
+			.unlockedBy(AllBlocks.TRAIN_SLIDING_WINDOW::get)
+			.viaShapeless(b -> b.requires(AllBlocks.TRAIN_SLIDING_WINDOW.get())),
+	TRAIN_SLIDING_WINDOW_FROM_HATCH = create(AllBlocks.TRAIN_SLIDING_WINDOW).withSuffix("_from_hatch").returns(1)
+			.unlockedBy(AllBlocks.TRAIN_SLIDING_HATCH::get)
+			.viaShapeless(b -> b.requires(AllBlocks.TRAIN_SLIDING_HATCH.get())),
+
+	COPYCAT_SLIDING_HATCH = create(AllBlocks.COPYCAT_SLIDING_HATCH).withSuffix("_from_window").returns(1)
+			.unlockedBy(AllBlocks.COPYCAT_SLIDING_WINDOW::get)
+			.viaShapeless(b -> b.requires(AllBlocks.COPYCAT_SLIDING_WINDOW.get())),
+	COPYCAT_SLIDING_WINDOW_FROM_HATCH = create(AllBlocks.COPYCAT_SLIDING_WINDOW).withSuffix("_from_hatch").returns(1)
+			.unlockedBy(AllBlocks.COPYCAT_SLIDING_HATCH::get)
+			.viaShapeless(b -> b.requires(AllBlocks.COPYCAT_SLIDING_HATCH.get())),
+
 	TRAIN_STEP_ANDESITE = create(AllBlocks.TRAIN_STEP_ANDESITE).returns(1)
 			.unlockedBy(com.simibubi.create.AllBlocks.ANDESITE_CASING::get)
 			.viaShaped(b -> b.define('X', anyStairs())

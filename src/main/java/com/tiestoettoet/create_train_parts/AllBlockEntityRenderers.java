@@ -1,5 +1,7 @@
 package com.tiestoettoet.create_train_parts;
 
+import com.tiestoettoet.create_train_parts.content.decoration.slidingHatch.SlidingHatchBlockEntity;
+import com.tiestoettoet.create_train_parts.content.decoration.slidingHatch.SlidingHatchRenderer;
 import com.tiestoettoet.create_train_parts.content.decoration.slidingWindow.SlidingWindowBlockEntity;
 import com.tiestoettoet.create_train_parts.content.decoration.slidingWindow.SlidingWindowRenderer;
 import com.tiestoettoet.create_train_parts.content.decoration.trainSlide.TrainSlideBlockEntity;
@@ -36,6 +38,10 @@ public class AllBlockEntityRenderers {
 
     public static BlockEntityRenderer<SlidingWindowBlockEntity> slidingWindowRenderer(BlockEntityRendererProvider.Context context) {
         return new SlidingWindowRenderer();
+    }
+
+    public static BlockEntityRenderer<SlidingHatchBlockEntity> slidingHatchRenderer(BlockEntityRendererProvider.Context context) {
+        return new SlidingHatchRenderer();
     }
 
     public static BlockEntityRenderer<CrossingBlockEntity> crossingRenderer(BlockEntityRendererProvider.Context context) {

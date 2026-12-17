@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "create_train_parts:glass_sliding_window"
+    }
+  ],
+  "result": {
+    "item": "create_train_parts:glass_sliding_hatch"
+  }
+}

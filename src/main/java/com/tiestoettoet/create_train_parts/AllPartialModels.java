@@ -49,6 +49,8 @@ public class AllPartialModels {
     public static final Map<ResourceLocation, PartialModel> SLIDING_WINDOW_DOWN = new HashMap<>();
     public static final Map<ResourceLocation, PartialModel> SLIDING_WINDOW_LEFT = new HashMap<>();
     public static final Map<ResourceLocation, PartialModel> SLIDING_WINDOW_BACK = new HashMap<>();
+    /** Keyed by material and face, as in "glass_up"; modelled in the bottom of the block. */
+    public static final Map<String, PartialModel> SLIDING_HATCH = new HashMap<>();
     public static final PartialModel ARM = block("crossing/arm");
     public static final PartialModel ARM_1 = block("crossing/arm_1");
     public static final PartialModel ARM_2 = block("crossing/arm_2");
@@ -116,6 +118,9 @@ public class AllPartialModels {
         putSlidingWindow("copper");
         putSlidingWindow("train");
         putSlidingWindow("copycat");
+        for (String type : new String[] { "glass", "andesite", "brass", "copper", "train", "copycat" })
+            for (String face : new String[] { "up", "down", "north", "east", "south", "west" })
+                SLIDING_HATCH.put(type + "_" + face, block("sliding_hatches/" + type + "_" + face));
     }
 
     // Keyed by block id; each partial bundles all variants, see CTPartialModels
