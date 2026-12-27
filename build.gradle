@@ -54,6 +54,8 @@ legacyForge {
     if (file("src/main/resources/META-INF/accesstransformer.cfg").exists()) {
         accessTransformers.from "src/main/resources/META-INF/accesstransformer.cfg"
     }
+    // Only for runClient, not packed in the jar, see there
+    accessTransformers.from "dev/accesstransformer.cfg"
     // The mappings can be changed at any time and must be in the following format.
     // Channel:   Version:
     // official   MCVersion             Official field/method names from Mojang mapping files
