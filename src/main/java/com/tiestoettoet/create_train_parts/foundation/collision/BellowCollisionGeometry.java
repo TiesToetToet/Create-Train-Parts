@@ -6,6 +6,7 @@ import java.util.Map;
 
 import com.simibubi.create.content.contraptions.Contraption;
 import com.simibubi.create.content.trains.entity.Carriage;
+import com.simibubi.create.content.trains.entity.Carriage.DimensionalCarriageEntity;
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.tiestoettoet.create_train_parts.content.trains.bellow.BellowBlock;
 
@@ -71,7 +72,11 @@ public final class BellowCollisionGeometry {
 
         Level level = entity.level();
         Carriage nextCarriage = carriage.train.carriages.get(carriageIndex + 1);
-        CarriageContraptionEntity nextEntity = nextCarriage.getDimensional(level).entity.get();
+        // getDimensional would add an entry for this dimension to the next
+        // carriage, and a carriage with entries in two dimensions is not
+        // allowed through a portal, which stopped trains at nether portals.
+        DimensionalCarriageEntity nextDimensional = nextCarriage.getDimensionalIfPresent(level.dimension());
+        CarriageContraptionEntity nextEntity = nextDimensional == null ? null : nextDimensional.entity.get();
         if (!isPositioned(entity) || !isPositioned(nextEntity))
             return List.of();
 
