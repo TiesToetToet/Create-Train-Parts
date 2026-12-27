@@ -153,9 +153,17 @@ public class CopycatSlidingDoorBlock extends SlidingDoorBlock implements TrainPa
 		return super.playerWillDestroy(level, pos, state, player);
 	}
 
+	/**
+	 * The material, but only to another copycat door, such as this door's
+	 * other half: a door joins its textures up and down and to doors beside
+	 * it, so other blocks would try to join theirs to an edge that does not
+	 * join back. They see the door itself.
+	 */
 	@Override
 	public BlockState getAppearance(BlockState state, BlockAndTintGetter level, BlockPos pos, Direction side,
 		@Nullable BlockState queryState, @Nullable BlockPos queryPos) {
+		if (queryState != null && !queryState.is(this))
+			return state;
 		BlockState material = materialAt(level, pos);
 		return material == null ? state : material;
 	}
