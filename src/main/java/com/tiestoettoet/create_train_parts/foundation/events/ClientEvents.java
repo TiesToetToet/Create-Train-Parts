@@ -34,6 +34,7 @@ public class ClientEvents {
         JacobsBogeyConnections.tick();
         WoodenGirderWrenchBehavior.tick();
         TrainSpeedometer.tick();
+        com.tiestoettoet.create_train_parts.content.decoration.slidingDoor.CopycatDoorKeys.tick();
 
     }
 

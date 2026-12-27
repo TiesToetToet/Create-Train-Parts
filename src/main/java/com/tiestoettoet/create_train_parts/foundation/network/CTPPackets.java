@@ -1,6 +1,7 @@
 package com.tiestoettoet.create_train_parts.foundation.network;
 
 import com.tiestoettoet.create_train_parts.CreateTrainParts;
+import com.tiestoettoet.create_train_parts.content.decoration.slidingDoor.BothHalvesPacket;
 import com.tiestoettoet.create_train_parts.content.trains.accumulator.TrainBatteryPacket;
 import com.tiestoettoet.create_train_parts.content.trains.catenary.AssembleElectricTrainPacket;
 
@@ -31,6 +32,11 @@ public class CTPPackets {
 			.encoder(TrainBatteryPacket::encode)
 			.decoder(TrainBatteryPacket::decode)
 			.consumerMainThread(TrainBatteryPacket::handle)
+			.add();
+		CHANNEL.messageBuilder(BothHalvesPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+			.encoder(BothHalvesPacket::encode)
+			.decoder(BothHalvesPacket::decode)
+			.consumerMainThread(BothHalvesPacket::handle)
 			.add();
 	}
 

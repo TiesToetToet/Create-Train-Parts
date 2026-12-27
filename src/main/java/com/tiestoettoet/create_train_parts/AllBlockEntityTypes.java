@@ -7,6 +7,7 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.base.ShaftRenderer;
 import com.simibubi.create.content.kinetics.base.SingleAxisRotatingVisual;
 import com.simibubi.create.foundation.data.CreateRegistrate;
+import com.tiestoettoet.create_train_parts.content.decoration.slidingDoor.CopycatSlidingDoorBlockEntity;
 import com.tiestoettoet.create_train_parts.content.decoration.slidingHatch.SlidingHatchBlockEntity;
 import com.tiestoettoet.create_train_parts.content.decoration.slidingWindow.SlidingWindowBlockEntity;
 import com.tiestoettoet.create_train_parts.content.decoration.trainSlide.TrainSlideBlockEntity;
@@ -45,6 +46,12 @@ public class AllBlockEntityTypes {
 					.validBlocks(AllBlocks.GLASS_SLIDING_HATCH, AllBlocks.ANDESITE_SLIDING_HATCH,
 									AllBlocks.BRASS_SLIDING_HATCH, AllBlocks.COPPER_SLIDING_HATCH,
 									AllBlocks.TRAIN_SLIDING_HATCH, AllBlocks.COPYCAT_SLIDING_HATCH)
+					.register();
+
+	public static final BlockEntityEntry<CopycatSlidingDoorBlockEntity> COPYCAT_SLIDING_DOOR = !AllBlocks.COPYCAT_DOORS ? null : REGISTRATE
+					.blockEntity("copycat_sliding_door", CopycatSlidingDoorBlockEntity::new)
+					.renderer(() -> AllBlockEntityRenderers::copycatSlidingDoorRenderer)
+					.validBlocks(AllBlocks.COPYCAT_DOOR, AllBlocks.COPYCAT_FOLDING_DOOR)
 					.register();
 
 

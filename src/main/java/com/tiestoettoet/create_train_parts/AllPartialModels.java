@@ -51,6 +51,10 @@ public class AllPartialModels {
     public static final Map<ResourceLocation, PartialModel> SLIDING_WINDOW_BACK = new HashMap<>();
     /** Keyed by material and face, as in "glass_up"; modelled in the bottom of the block. */
     public static final Map<String, PartialModel> SLIDING_HATCH = new HashMap<>();
+    /** The halves of a copycat door, as in "copycat_door_top", drawn while it slides. */
+    public static final Map<String, PartialModel> COPYCAT_DOOR_HALVES = new HashMap<>();
+    /** The leaves of a copycat folding door by half, as in "copycat_folding_door_left_top". */
+    public static final Map<String, PartialModel> COPYCAT_DOOR_FOLDS = new HashMap<>();
     public static final PartialModel ARM = block("crossing/arm");
     public static final PartialModel ARM_1 = block("crossing/arm_1");
     public static final PartialModel ARM_2 = block("crossing/arm_2");
@@ -133,6 +137,18 @@ public class AllPartialModels {
         for (String type : new String[] { "glass", "andesite", "brass", "copper", "train", "copycat" })
             for (String face : new String[] { "up", "down", "north", "east", "south", "west" })
                 SLIDING_HATCH.put(type + "_" + face, block("sliding_hatches/" + type + "_" + face));
+        if (AllBlocks.COPYCAT_DOORS)
+            putCopycatDoors();
+    }
+
+    private static void putCopycatDoors() {
+        for (String door : new String[] { "copycat_door", "copycat_folding_door" })
+            for (String half : new String[] { "bottom", "top" })
+                COPYCAT_DOOR_HALVES.put(door + "_" + half, block(door + "/block_" + half));
+        for (String side : new String[] { "left", "right" })
+            for (String half : new String[] { "bottom", "top" })
+                COPYCAT_DOOR_FOLDS.put("copycat_folding_door_" + side + "_" + half,
+                        block("copycat_folding_door/fold_" + side + "_" + half));
     }
 
     // Keyed by block id; each partial bundles all variants, see CTPartialModels

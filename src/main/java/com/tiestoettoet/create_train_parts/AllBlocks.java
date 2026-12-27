@@ -1,6 +1,7 @@
 package com.tiestoettoet.create_train_parts;
 
 import com.simibubi.create.foundation.data.CreateRegistrate;
+import com.tiestoettoet.create_train_parts.content.decoration.slidingDoor.CopycatSlidingDoorBlock;
 import com.tiestoettoet.create_train_parts.content.decoration.slidingHatch.CopycatSlidingHatchBlock;
 import com.tiestoettoet.create_train_parts.content.decoration.slidingHatch.SlidingHatchBlock;
 import com.tiestoettoet.create_train_parts.content.decoration.slidingWindow.CopycatSlidingWindowBlock;
@@ -187,6 +188,24 @@ public class AllBlocks {
 					.block("copycat_sliding_hatch", CopycatSlidingHatchBlock::new)
 					.transform(BuilderTransformers.copycatSlidingHatch())
 					.lang("Copycat Sliding Hatch")
+					.register();
+
+	/**
+	 * Whether the copycat sliding and folding doors are registered. Set this
+	 * to false to leave them out of the game while keeping their files.
+	 */
+	public static final boolean COPYCAT_DOORS = true;
+
+	public static final BlockEntry<CopycatSlidingDoorBlock> COPYCAT_DOOR = !COPYCAT_DOORS ? null : REGISTRATE
+					.block("copycat_door", CopycatSlidingDoorBlock::sliding)
+					.transform(BuilderTransformers.copycatSlidingDoor())
+					.lang("Copycat Sliding Door")
+					.register();
+
+	public static final BlockEntry<CopycatSlidingDoorBlock> COPYCAT_FOLDING_DOOR = !COPYCAT_DOORS ? null : REGISTRATE
+					.block("copycat_folding_door", CopycatSlidingDoorBlock::folding)
+					.transform(BuilderTransformers.copycatSlidingDoor())
+					.lang("Copycat Folding Door")
 					.register();
 
 	public static final BlockEntry<CrossingBlock> CROSSING = REGISTRATE.block("crossing", CrossingBlock::new)

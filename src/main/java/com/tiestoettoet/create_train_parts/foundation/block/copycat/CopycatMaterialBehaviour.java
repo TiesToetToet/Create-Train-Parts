@@ -28,16 +28,29 @@ public class CopycatMaterialBehaviour extends BlockEntityBehaviour {
 
 	public static final BehaviourType<CopycatMaterialBehaviour> TYPE = new BehaviourType<>();
 
+	private final BehaviourType<CopycatMaterialBehaviour> type;
+	/** Put before the names it is saved under, for a block entity keeping more than one. */
+	private final String prefix;
 	private BlockState material = AllBlocks.COPYCAT_BASE.getDefaultState();
 	private ItemStack consumedItem = ItemStack.EMPTY;
 
 	public CopycatMaterialBehaviour(SmartBlockEntity be) {
+		this(be, TYPE, "");
+	}
+
+	/**
+	 * A second material of the same block entity, such as the top half of a
+	 * door, kept apart by its own type and saved names.
+	 */
+	public CopycatMaterialBehaviour(SmartBlockEntity be, BehaviourType<CopycatMaterialBehaviour> type, String prefix) {
 		super(be);
+		this.type = type;
+		this.prefix = prefix;
 	}
 
 	@Override
 	public BehaviourType<?> getType() {
-		return TYPE;
+		return type;
 	}
 
 	public BlockState getMaterial() {
@@ -100,16 +113,16 @@ public class CopycatMaterialBehaviour extends BlockEntityBehaviour {
 	@Override
 	public void read(CompoundTag nbt, boolean clientPacket) {
 		BlockState previous = material;
-		consumedItem = ItemStack.of(nbt.getCompound("Item"));
-		material = readMaterial(nbt);
+		consumedItem = ItemStack.of(nbt.getCompound(prefix + "Item"));
+		material = readMaterial(nbt, prefix);
 		if (clientPacket && previous != material && getWorld() != null)
 			redraw();
 	}
 
 	@Override
 	public void write(CompoundTag nbt, boolean clientPacket) {
-		nbt.put("Item", consumedItem.save(new CompoundTag()));
-		nbt.put("Material", NbtUtils.writeBlockState(material));
+		nbt.put(prefix + "Item", consumedItem.save(new CompoundTag()));
+		nbt.put(prefix + "Material", NbtUtils.writeBlockState(material));
 	}
 
 	public ModelData getModelData() {
@@ -123,9 +136,15 @@ public class CopycatMaterialBehaviour extends BlockEntityBehaviour {
 	 * of a block entity.
 	 */
 	public static BlockState readMaterial(@Nullable CompoundTag nbt) {
-		if (nbt == null || !nbt.contains("Material"))
+		return readMaterial(nbt, "");
+	}
+
+	/** As above, for a material saved with a prefix to its names. */
+	public static BlockState readMaterial(@Nullable CompoundTag nbt, String prefix) {
+		String key = prefix + "Material";
+		if (nbt == null || !nbt.contains(key))
 			return AllBlocks.COPYCAT_BASE.getDefaultState();
-		return NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), nbt.getCompound("Material"));
+		return NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), nbt.getCompound(key));
 	}
 
 	@Nullable

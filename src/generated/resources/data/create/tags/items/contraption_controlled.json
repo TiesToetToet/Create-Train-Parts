@@ -21,6 +21,8 @@
     "create_train_parts:brass_sliding_hatch",
     "create_train_parts:copper_sliding_hatch",
     "create_train_parts:train_sliding_hatch",
-    "create_train_parts:copycat_sliding_hatch"
+    "create_train_parts:copycat_sliding_hatch",
+    "create_train_parts:copycat_door",
+    "create_train_parts:copycat_folding_door"
   ]
 }

@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 
 import com.simibubi.create.content.decoration.copycat.CopycatModel;
 import com.simibubi.create.foundation.model.BakedModelWrapperWithData;
+import com.tiestoettoet.create_train_parts.content.decoration.slidingDoor.CopycatSlidingDoorBlock;
 import com.tiestoettoet.create_train_parts.foundation.render.CopycatTextures.Face;
 
 import net.minecraft.client.renderer.RenderType;
@@ -42,6 +43,10 @@ public class CopycatTrainPartModel extends BakedModelWrapperWithData {
 	protected ModelData.Builder gatherModelData(ModelData.Builder builder, BlockAndTintGetter world, BlockPos pos,
 		BlockState state, ModelData blockEntityData) {
 		BlockState material = blockEntityData.get(CopycatModel.MATERIAL_PROPERTY);
+		// The top half of a door has no block entity and copies the bottom's,
+		// and either half shows its own half of a copied door
+		if (state.getBlock() instanceof CopycatSlidingDoorBlock)
+			material = CopycatSlidingDoorBlock.materialAt(world, pos);
 		if (!CopycatTextures.isCustom(material))
 			return builder;
 		return builder.with(CopycatModel.MATERIAL_PROPERTY, material)
@@ -65,7 +70,10 @@ public class CopycatTrainPartModel extends BakedModelWrapperWithData {
 		BlockState material = material(data);
 		if (material == null)
 			return super.getRenderTypes(state, rand, data);
-		return ChunkRenderTypeSet.of(CopycatTextures.primaryRenderType(material, wrappedData(data)));
+		RenderType renderType = CopycatTextures.primaryRenderType(material, wrappedData(data));
+		if (state != null && state.getBlock() instanceof CopycatSlidingDoorBlock)
+			renderType = CopycatTextures.withWindows(renderType);
+		return ChunkRenderTypeSet.of(renderType);
 	}
 
 	@Override

@@ -19,6 +19,7 @@
     "ElectricTrainMixin",
     "CarriageContraptionMixin",
     "StationBlockEntityAccessor",
+    "SlidingDoorBlockEntityAccessor",
     "CarriageContraptionEntityMixin"
   ],
   "client": [
