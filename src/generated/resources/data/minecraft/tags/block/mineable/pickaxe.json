@@ -22,6 +22,8 @@
     "create_train_parts:copper_sliding_hatch",
     "create_train_parts:train_sliding_hatch",
     "create_train_parts:copycat_sliding_hatch",
+    "create_train_parts:copycat_door",
+    "create_train_parts:copycat_folding_door",
     "create_train_parts:jacobs_bogey",
     "create_train_parts:bellow_1x2",
     "create_train_parts:bellow_2x2",

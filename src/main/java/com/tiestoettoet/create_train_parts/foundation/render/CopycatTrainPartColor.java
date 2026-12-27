@@ -2,6 +2,7 @@ package com.tiestoettoet.create_train_parts.foundation.render;
 
 import javax.annotation.Nullable;
 
+import com.tiestoettoet.create_train_parts.content.decoration.slidingDoor.CopycatSlidingDoorBlock;
 import com.tiestoettoet.create_train_parts.foundation.block.copycat.CopycatMaterialBehaviour;
 
 import net.minecraft.client.Minecraft;
@@ -20,7 +21,10 @@ public class CopycatTrainPartColor implements BlockColor {
 	public int getColor(BlockState state, @Nullable BlockAndTintGetter level, @Nullable BlockPos pos, int tintIndex) {
 		if (level == null || pos == null)
 			return GrassColor.get(0.5D, 1.0D);
-		BlockState material = CopycatMaterialBehaviour.getMaterial(level, pos);
+		// a door keeps both halves' materials in its bottom half
+		BlockState material = state.getBlock() instanceof CopycatSlidingDoorBlock
+			? CopycatSlidingDoorBlock.materialAt(level, pos)
+			: CopycatMaterialBehaviour.getMaterial(level, pos);
 		if (material == null)
 			return -1;
 		return Minecraft.getInstance()

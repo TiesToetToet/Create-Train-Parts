@@ -1,5 +1,7 @@
 package com.tiestoettoet.create_train_parts.foundation.render;
 
+import com.tiestoettoet.create_train_parts.CreateTrainParts;
+
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -44,6 +46,20 @@ public final class CopycatTextures {
 	public static final SuperByteBufferCache.Compartment<Key> COPYCAT_PARTIAL = new SuperByteBufferCache.Compartment<>();
 
 	private static final ResourceLocation BASE_TEXTURE = Create.asResource("block/copycat_base");
+	/**
+	 * Copies of the copycat base that take the copied block's top or bottom
+	 * texture instead of the side the quad faces, following the quad's own
+	 * UVs, so a model can show chosen pixels of it, like the edges of the
+	 * copycat doors.
+	 */
+	private static final ResourceLocation BASE_UP_TEXTURE = CreateTrainParts.asResource("block/copycat_base_up");
+	private static final ResourceLocation BASE_DOWN_TEXTURE = CreateTrainParts.asResource("block/copycat_base_down");
+	/**
+	 * Likewise for the copied block's front: the side the model's east face
+	 * shows, as the copycat doors are modelled facing east.
+	 */
+	private static final ResourceLocation BASE_FRONT_TEXTURE = CreateTrainParts.asResource("block/copycat_base_front");
+	private static final ResourceLocation BASE_BACK_TEXTURE = CreateTrainParts.asResource("block/copycat_base_back");
 	/** Ints per vertex in the block vertex format. */
 	private static final int STRIDE = 8;
 	private static final int COLOR = 3;
@@ -151,6 +167,14 @@ public final class CopycatTextures {
 			&& !types.contains(RenderType.cutoutMipped()))
 			return RenderType.solid();
 		return RenderType.cutoutMipped();
+	}
+
+	/**
+	 * The layer for a part with windows, which need transparency even when
+	 * the copied block is solid.
+	 */
+	public static RenderType withWindows(RenderType copied) {
+		return copied == RenderType.solid() ? RenderType.cutoutMipped() : copied;
 	}
 
 	/**
@@ -271,12 +295,24 @@ public final class CopycatTextures {
 	 */
 	public static List<BakedQuad> retexture(BakedQuad quad, Function<Direction, List<Face>> layersFor,
 		Direction facing, boolean byPosition, boolean bakeColor) {
-		if (!quad.getSprite().contents().name().equals(BASE_TEXTURE))
-			return List.of(quad);
+		ResourceLocation sprite = quad.getSprite().contents().name();
 		int turns = clockwiseTurns(facing);
+		// A placed door facing east is not turned, so its east face points
+		// where it faces; a partial is turned by the facing it is given.
+		Direction front = turn(byPosition ? Direction.NORTH : Direction.EAST, turns);
+		Direction forced = sprite.equals(BASE_UP_TEXTURE) ? Direction.UP
+			: sprite.equals(BASE_DOWN_TEXTURE) ? Direction.DOWN
+			: sprite.equals(BASE_FRONT_TEXTURE) ? front
+			: sprite.equals(BASE_BACK_TEXTURE) ? front.getOpposite()
+			: null;
+		if (forced == null && !sprite.equals(BASE_TEXTURE))
+			return List.of(quad);
 		Direction copied = CTPartialModels.copiedSide(quad);
-		Direction side = byPosition ? quad.getDirection()
+		// a chosen texture stays the same however the part is turned
+		Direction side = forced != null ? forced
+			: byPosition ? quad.getDirection()
 			: turn(copied != null ? copied : quad.getDirection(), turns);
+		byPosition &= forced == null;
 		List<Face> layers = layersFor.apply(side);
 		if (layers.isEmpty())
 			return List.of(quad);

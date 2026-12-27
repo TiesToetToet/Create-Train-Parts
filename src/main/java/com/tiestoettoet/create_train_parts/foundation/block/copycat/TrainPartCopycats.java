@@ -1,5 +1,7 @@
 package com.tiestoettoet.create_train_parts.foundation.block.copycat;
 
+import java.util.List;
+
 import javax.annotation.Nullable;
 
 import com.simibubi.create.AllTags.AllBlockTags;
@@ -47,13 +49,29 @@ public final class TrainPartCopycats {
 	@Nullable
 	public static ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
 		Player player, InteractionHand hand, BlockHitResult hitResult) {
+		CopycatMaterialBehaviour behaviour = CopycatMaterialBehaviour.get(level, pos);
+		return behaviour == null ? null
+			: useItemOn(stack, state, level, pos, player, hand, hitResult, List.of(behaviour));
+	}
+
+	/**
+	 * As above, for a part with more than one material, like the two halves
+	 * of a door: the held block goes on each of them still without one, one
+	 * item each. Once all have one, the first is turned instead, and the
+	 * others holding the same block are set to the same turn.
+	 */
+	@Nullable
+	public static ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+		Player player, InteractionHand hand, BlockHitResult hitResult, List<CopycatMaterialBehaviour> targets) {
 		if (!(state.getBlock() instanceof TrainPartCopycat copycat))
 			return null;
-		CopycatMaterialBehaviour behaviour = CopycatMaterialBehaviour.get(level, pos);
-		if (behaviour == null || !copycat.canApplyMaterial(state))
+		if (targets.isEmpty() || !copycat.canApplyMaterial(state))
 			return null;
-		if (behaviour.hasCustomMaterial())
-			return rotateMaterial(behaviour, stack, level, pos);
+		List<CopycatMaterialBehaviour> empty = targets.stream()
+			.filter(behaviour -> !behaviour.hasCustomMaterial())
+			.toList();
+		if (empty.isEmpty())
+			return rotateMaterial(targets, stack, level, pos);
 
 		BlockState material = getAcceptedBlockState(level, pos, stack, hitResult.getDirection());
 		if (material == null)
@@ -61,15 +79,17 @@ public final class TrainPartCopycats {
 		if (level.isClientSide())
 			return ItemInteractionResult.SUCCESS;
 
-		behaviour.setMaterial(material, stack);
+		for (CopycatMaterialBehaviour behaviour : empty) {
+			if (stack.isEmpty())
+				break;
+			behaviour.setMaterial(material, stack);
+			if (!player.isCreative())
+				stack.shrink(1);
+		}
+		if (stack.isEmpty())
+			player.setItemInHand(hand, ItemStack.EMPTY);
 		copycat.refreshConnections(level, pos, state);
 		level.playSound(null, pos, material.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1, .75f);
-
-		if (!player.isCreative()) {
-			stack.shrink(1);
-			if (stack.isEmpty())
-				player.setItemInHand(hand, ItemStack.EMPTY);
-		}
 		return ItemInteractionResult.SUCCESS;
 	}
 
@@ -78,17 +98,20 @@ public final class TrainPartCopycats {
 	 * Any other block, even a similar one, is a regular click.
 	 */
 	@Nullable
-	private static ItemInteractionResult rotateMaterial(CopycatMaterialBehaviour behaviour, ItemStack stack, Level level,
-		BlockPos pos) {
-		if (!(stack.getItem() instanceof BlockItem blockItem) || !behaviour.getMaterial().is(blockItem.getBlock()))
+	private static ItemInteractionResult rotateMaterial(List<CopycatMaterialBehaviour> targets, ItemStack stack,
+		Level level, BlockPos pos) {
+		CopycatMaterialBehaviour first = targets.getFirst();
+		if (!(stack.getItem() instanceof BlockItem blockItem) || !first.getMaterial().is(blockItem.getBlock()))
 			return null;
-		BlockState rotated = behaviour.cycledMaterial();
+		BlockState rotated = first.cycledMaterial();
 		if (rotated == null)
 			return null;
 		if (level.isClientSide())
 			return ItemInteractionResult.SUCCESS;
 
-		behaviour.setMaterial(rotated, behaviour.getConsumedItem());
+		for (CopycatMaterialBehaviour behaviour : targets)
+			if (behaviour.getMaterial().is(blockItem.getBlock()))
+				behaviour.setMaterial(rotated, behaviour.getConsumedItem());
 		level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, .75f, .95f);
 		return ItemInteractionResult.SUCCESS;
 	}
@@ -99,19 +122,39 @@ public final class TrainPartCopycats {
 	 */
 	@Nullable
 	public static InteractionResult removeMaterial(BlockState state, UseOnContext context) {
+		return removeMaterial(state, context, context.getClickedPos());
+	}
+
+	/**
+	 * As above, for a part that keeps its material at another position than
+	 * the one clicked, like the top half of a door.
+	 */
+	@Nullable
+	public static InteractionResult removeMaterial(BlockState state, UseOnContext context, BlockPos pos) {
+		CopycatMaterialBehaviour behaviour = CopycatMaterialBehaviour.get(context.getLevel(), pos);
+		return behaviour == null ? null : removeMaterial(state, context, pos, List.of(behaviour));
+	}
+
+	/** As above, taking the material off each of these that has one. */
+	@Nullable
+	public static InteractionResult removeMaterial(BlockState state, UseOnContext context, BlockPos pos,
+		List<CopycatMaterialBehaviour> targets) {
 		Level level = context.getLevel();
-		BlockPos pos = context.getClickedPos();
-		CopycatMaterialBehaviour behaviour = CopycatMaterialBehaviour.get(level, pos);
-		if (behaviour == null || !behaviour.hasCustomMaterial())
+		List<CopycatMaterialBehaviour> applied = targets.stream()
+			.filter(CopycatMaterialBehaviour::hasCustomMaterial)
+			.toList();
+		if (applied.isEmpty())
 			return null;
 		if (level.isClientSide())
 			return InteractionResult.SUCCESS;
 
 		Player player = context.getPlayer();
-		if (player != null && !player.isCreative())
-			player.getInventory().placeItemBackInInventory(behaviour.getConsumedItem());
-		level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(behaviour.getMaterial()));
-		behaviour.clearMaterial();
+		for (CopycatMaterialBehaviour behaviour : applied) {
+			if (player != null && !player.isCreative())
+				player.getInventory().placeItemBackInInventory(behaviour.getConsumedItem());
+			level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(behaviour.getMaterial()));
+			behaviour.clearMaterial();
+		}
 		if (state.getBlock() instanceof TrainPartCopycat copycat)
 			copycat.refreshConnections(level, pos, state);
 		level.playSound(null, pos, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, .75f, 1);

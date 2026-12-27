@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "create_train_parts:item/copycat_folding_door"
+  }
+}

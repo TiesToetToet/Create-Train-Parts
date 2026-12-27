@@ -45,7 +45,12 @@ import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 import com.tterrag.registrate.providers.DataGenContext;
 import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.level.block.Block;
+import com.simibubi.create.content.contraptions.behaviour.DoorMovingInteraction;
+import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorBlock;
+import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorMovementBehaviour;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
@@ -221,6 +226,31 @@ public class BuilderTransformers {
                 .item()
                 .tag(AllTags.AllItemTags.CONTRAPTION_CONTROLLED.tag)
                 .model((ctx, prov) -> new ModelFile.UncheckedModelFile(prov.modLoc("block/sliding_windows/copycat")))
+                .build();
+    }
+
+    /**
+     * Create's sliding and folding doors with a copycat frame. Their models are
+     * made by build_door_models.py from the windows of Create's doors.
+     */
+    public static <B extends SlidingDoorBlock, P> NonNullUnaryOperator<BlockBuilder<B, P>> copycatSlidingDoor() {
+        return b -> b.transform(copycat())
+                .properties(p -> p.strength(3.0F, 6.0F))
+                .blockstate((c, p) -> {
+                    ModelFile bottom = p.models().getExistingFile(p.modLoc("block/" + c.getName() + "/block_bottom"));
+                    ModelFile top = p.models().getExistingFile(p.modLoc("block/" + c.getName() + "/block_top"));
+                    p.doorBlock(c.get(), bottom, bottom, bottom, bottom, top, top, top, top);
+                })
+                .onRegister(interactionBehaviour(new DoorMovingInteraction()))
+                .onRegister(movementBehaviour(new SlidingDoorMovementBehaviour()))
+                .tag(BlockTags.DOORS)
+                .tag(BlockTags.WOODEN_DOORS) // for villager AI, as Create's
+                .tag(AllTags.AllBlockTags.NON_DOUBLE_DOOR.tag)
+                .loot((lr, block) -> lr.add(block, lr.createDoorTable(block)))
+                .item()
+                .tag(ItemTags.DOORS)
+                .tag(AllTags.AllItemTags.CONTRAPTION_CONTROLLED.tag)
+                .model((c, p) -> p.generated(c, p.modLoc("item/" + c.getName())))
                 .build();
     }
 
