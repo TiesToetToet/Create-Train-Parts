@@ -1,32 +1,62 @@
 {
   "variants": {
-    "facing=east,raised=false": {
+    "facing=east,raised=false,width=1": {
       "model": "create_train_parts:block/catenary/wooden_pantograph_base",
       "y": 90
     },
-    "facing=east,raised=true": {
+    "facing=east,raised=false,width=2": {
       "model": "create_train_parts:block/catenary/wooden_pantograph_base",
       "y": 90
     },
-    "facing=north,raised=false": {
+    "facing=east,raised=true,width=1": {
+      "model": "create_train_parts:block/catenary/wooden_pantograph_base",
+      "y": 90
+    },
+    "facing=east,raised=true,width=2": {
+      "model": "create_train_parts:block/catenary/wooden_pantograph_base",
+      "y": 90
+    },
+    "facing=north,raised=false,width=1": {
       "model": "create_train_parts:block/catenary/wooden_pantograph_base"
     },
-    "facing=north,raised=true": {
+    "facing=north,raised=false,width=2": {
       "model": "create_train_parts:block/catenary/wooden_pantograph_base"
     },
-    "facing=south,raised=false": {
+    "facing=north,raised=true,width=1": {
+      "model": "create_train_parts:block/catenary/wooden_pantograph_base"
+    },
+    "facing=north,raised=true,width=2": {
+      "model": "create_train_parts:block/catenary/wooden_pantograph_base"
+    },
+    "facing=south,raised=false,width=1": {
       "model": "create_train_parts:block/catenary/wooden_pantograph_base",
       "y": 180
     },
-    "facing=south,raised=true": {
+    "facing=south,raised=false,width=2": {
       "model": "create_train_parts:block/catenary/wooden_pantograph_base",
       "y": 180
     },
-    "facing=west,raised=false": {
+    "facing=south,raised=true,width=1": {
+      "model": "create_train_parts:block/catenary/wooden_pantograph_base",
+      "y": 180
+    },
+    "facing=south,raised=true,width=2": {
+      "model": "create_train_parts:block/catenary/wooden_pantograph_base",
+      "y": 180
+    },
+    "facing=west,raised=false,width=1": {
       "model": "create_train_parts:block/catenary/wooden_pantograph_base",
       "y": 270
     },
-    "facing=west,raised=true": {
+    "facing=west,raised=false,width=2": {
+      "model": "create_train_parts:block/catenary/wooden_pantograph_base",
+      "y": 270
+    },
+    "facing=west,raised=true,width=1": {
+      "model": "create_train_parts:block/catenary/wooden_pantograph_base",
+      "y": 270
+    },
+    "facing=west,raised=true,width=2": {
       "model": "create_train_parts:block/catenary/wooden_pantograph_base",
       "y": 270
     }

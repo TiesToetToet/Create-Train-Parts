@@ -1,5 +1,6 @@
 package com.tiestoettoet.create_train_parts.infrastructure.ponder.scenes;
 
+import com.simibubi.create.AllItems;
 import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
 import com.tiestoettoet.create_train_parts.content.trains.catenary.CatenaryConnectorBlock;
 import com.tiestoettoet.create_train_parts.content.trains.catenary.CatenaryFeature;
@@ -226,6 +227,33 @@ public class CatenaryScenes {
 		scene.idle(7);
 		scene.world().modifyBlock(pantograph, s -> s.setValue(PantographBlock.RAISED, true), false);
 		scene.idle(40);
+
+		// a wrench switches the head between one and two blocks wide
+		ItemStack wrench = AllItems.WRENCH.asStack();
+		scene.overlay().showControls(util.vector().topOf(pantograph), Pointing.DOWN, 30).rightClick().withItem(wrench);
+		scene.idle(7);
+		scene.world().modifyBlock(pantograph, s -> s.setValue(PantographBlock.WIDTH, 2), false);
+		scene.idle(25);
+		scene.overlay().showText(70)
+			.text("Click it with a Wrench to make its head two blocks wide")
+			.attachKeyFrame()
+			.placeNearTarget()
+			.pointAt(util.vector().of(6.5, 5.6, 6.5));
+		scene.idle(80);
+		scene.overlay().showText(80)
+			.text("A wider head stands taller, and still touches a wire running further to the side")
+			.placeNearTarget()
+			.pointAt(util.vector().of(6.5, 5.6, 6.5));
+		scene.idle(90);
+		scene.overlay().showControls(util.vector().topOf(pantograph), Pointing.DOWN, 30).rightClick().withItem(wrench);
+		scene.idle(7);
+		scene.world().modifyBlock(pantograph, s -> s.setValue(PantographBlock.WIDTH, 1), false);
+		scene.idle(25);
+		scene.overlay().showText(60)
+			.text("Click it again to switch back")
+			.placeNearTarget()
+			.pointAt(util.vector().centerOf(pantograph));
+		scene.idle(70);
 		scene.markAsFinished();
 	}
 

@@ -60,10 +60,12 @@ public class PantographBlockEntity extends SmartBlockEntity {
 		boolean raised = getBlockState().getValue(PantographBlock.RAISED);
 		if (!raised && !onSubLevel)
 			return Pantograph.FOLDED;
-		double rise = ClientCatenary.liveWireRise(level, wirePoint(), Pantograph.REACH, Pantograph.MAX_RISE);
+		BlockState state = getBlockState();
+		int width = Pantograph.width(state);
+		double rise = ClientCatenary.liveWireRise(level, wirePoint(), Pantograph.reach(state), Pantograph.maxRise(width));
 		if (!Double.isNaN(rise))
-			return Pantograph.angleFor(rise);
-		return raised ? Pantograph.SHOW_ANGLE : Pantograph.FOLDED;
+			return Pantograph.angleFor(rise, width);
+		return raised ? Pantograph.showAngle(width) : Pantograph.FOLDED;
 	}
 
 	/** Where the wires are looked for: the bottom of the block, in the world even on a Sable sub-level. */
@@ -104,7 +106,7 @@ public class PantographBlockEntity extends SmartBlockEntity {
 				|| !(level instanceof ServerLevel serverLevel))
 				return;
 			contact = CatenaryNetwork.get(serverLevel)
-				.findContact(wirePoint(), Pantograph.REACH, Pantograph.MAX_RISE);
+				.findContact(wirePoint(), Pantograph.reach(getBlockState()), Pantograph.maxRise(getBlockState()));
 			if (contact == null)
 				return;
 			available = (int) (output * contact.voltage());

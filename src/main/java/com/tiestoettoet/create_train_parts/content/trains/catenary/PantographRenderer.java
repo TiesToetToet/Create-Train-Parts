@@ -17,7 +17,7 @@ public class PantographRenderer extends SafeBlockEntityRenderer<PantographBlockE
 	protected void renderSafe(PantographBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffer,
 		int light, int overlay) {
 		Pantograph.render(Pantograph.yRot(be.getBlockState()), be.getAngle(partialTicks),
-			Pantograph.isWooden(be.getBlockState()), (partial, transform) -> {
+			Pantograph.isWooden(be.getBlockState()), Pantograph.width(be.getBlockState()), (partial, transform) -> {
 			SuperByteBuffer sbb = CachedBuffers.partial(partial, be.getBlockState());
 			transform.accept(sbb);
 			sbb.light(light)
