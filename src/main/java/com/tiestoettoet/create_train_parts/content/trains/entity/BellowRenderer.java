@@ -48,8 +48,11 @@ public class BellowRenderer {
         int index = carriages.indexOf(carriage);
         if (index <= 0)
             return;
-        CarriageContraptionEntity previous = carriages.get(index - 1)
-                .getDimensional(entity.level()).entity.get();
+        // Not getDimensional, which adds this dimension to the carriage ahead
+        // and so keeps it from going through a portal, see BellowCollisionGeometry.
+        Carriage.DimensionalCarriageEntity previousDimensional = carriages.get(index - 1)
+                .getDimensionalIfPresent(entity.level().dimension());
+        CarriageContraptionEntity previous = previousDimensional == null ? null : previousDimensional.entity.get();
         if (previous == null)
             return;
         List<BellowSegment> ahead = BellowCollisionGeometry.buildSegments(previous, partialTicks);
