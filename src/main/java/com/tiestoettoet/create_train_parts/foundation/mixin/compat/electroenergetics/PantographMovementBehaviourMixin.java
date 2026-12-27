@@ -8,7 +8,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.simibubi.create.content.contraptions.behaviour.MovementContext;
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
+import com.simibubi.create.content.trains.entity.Train;
+import com.tiestoettoet.create_train_parts.compat.electroenergetics.ElectroEnergeticsTrains;
 import com.tiestoettoet.create_train_parts.content.trains.catenary.ClientCatenary;
+import com.tiestoettoet.create_train_parts.content.trains.catenary.ElectricTrain;
 import com.tiestoettoet.create_train_parts.content.trains.catenary.PantographMovementBehaviour;
 
 import net.minecraft.world.phys.Vec3;
@@ -17,7 +20,8 @@ import net.minecraft.world.phys.Vec3;
  * Lets the pantographs of Create: Electro Energetics run under our wires.
  * Raised, which they are unless the train's controls lower them, they reach
  * up to a live wire of ours as to their own, and power our electric trains
- * as our pantographs do.
+ * as our pantographs do. Under that mod's own wires they power our electric
+ * trains too, when it gives them enough voltage, see ElectroEnergeticsTrains.
  */
 @Mixin(targets = "com.george_vi.electroenergetics.content.railway_electrification.pantograph.PantographMovementBehaviour",
 	remap = false)
@@ -45,11 +49,22 @@ public class PantographMovementBehaviourMixin {
 
 		if (!context.world.isClientSide) {
 			PantographMovementBehaviour.touchServer(context, base, REACH, maxRise);
+			Train train = ((CarriageContraptionEntity) context.contraption.entity).getCarriage() == null ? null
+				: ((CarriageContraptionEntity) context.contraption.entity).getCarriage().train;
+			// only our electric trains: that mod runs its own trains itself
+			if (train != null && ((ElectricTrain) train).createTrainParts$isElectricOnly()
+				&& ElectroEnergeticsTrains.poweredByTheirWire(train))
+				((ElectricTrain) train).createTrainParts$touchWire(context.world.getGameTime(), 1);
 			return;
 		}
 		double rise = ClientCatenary.liveWireRise(context.world, base, REACH, maxRise);
-		if (Double.isNaN(rise))
+		if (Double.isNaN(rise)) {
+			// raised to one of its own wires: the client's copy of the train
+			// learns it for the speedometer
+			if (context.blockEntityData.getFloat("ExtensionState") > 0)
+				PantographMovementBehaviour.touchWire(context);
 			return;
+		}
 		PantographMovementBehaviour.touchClient(context, base, REACH, maxRise);
 		double wire = base.y + rise;
 		// it already reaches for one of its own wires, lower than ours

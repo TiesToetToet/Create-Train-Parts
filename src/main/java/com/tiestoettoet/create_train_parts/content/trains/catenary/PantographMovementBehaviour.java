@@ -108,7 +108,7 @@ public class PantographMovementBehaviour implements MovementBehaviour {
 	}
 
 	/** Lets the client's copy of the train know it touches a wire, for the speedometer. */
-	private static void touchWire(MovementContext context) {
+	public static void touchWire(MovementContext context) {
 		if (context.contraption.entity instanceof CarriageContraptionEntity entity && entity.getCarriage() != null)
 			((ElectricTrain) entity.getCarriage().train).createTrainParts$touchWire(context.world.getGameTime(), 1);
 	}

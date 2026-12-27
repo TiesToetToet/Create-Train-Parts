@@ -106,6 +106,8 @@ public abstract class StationBlockEntityMixin implements ElectricStation {
 		target = "Lcom/simibubi/create/content/trains/entity/Carriage;setContraption(Lnet/minecraft/world/level/Level;Lcom/simibubi/create/content/trains/entity/CarriageContraption;)V"))
 	private CarriageContraption createTrainParts$electricCarriage(CarriageContraption contraption) {
 		((ElectricContraption) contraption).createTrainParts$setElectricOnly(createTrainParts$electricRequested);
+		if (createTrainParts$electricRequested)
+			com.tiestoettoet.create_train_parts.compat.electroenergetics.ElectroEnergeticsTrains.assembleElectric(contraption);
 		createTrainParts$assembledBattery.add(contraption);
 		return contraption;
 	}
