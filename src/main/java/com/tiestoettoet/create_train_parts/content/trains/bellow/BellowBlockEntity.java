@@ -8,6 +8,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -21,19 +24,41 @@ public class BellowBlockEntity extends SmartBlockEntity {
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
     }
 
+    @Nullable
+    private VoxelShape passageShape;
+    private long passageShapeTick = Long.MIN_VALUE;
+
     @Override
     public void onLoad() {
         super.onLoad();
-        // Bellows on Sable sub-levels are connected client side, see there.
-        if (level != null && level.isClientSide)
+        // Bellows on Sable sub-levels are paired there: drawn on the client,
+        // collided with on both sides.
+        if (level != null)
             SableBellowConnections.onLoad(this);
     }
 
     @Override
     public void invalidate() {
         super.invalidate();
-        if (level != null && level.isClientSide)
+        if (level != null)
             SableBellowConnections.onUnload(this);
+    }
+
+    /**
+     * The half of the passage to a bellow on another Sable sub-level that
+     * entities collide with, or null. Worked out once a tick, since collision
+     * shapes are asked for many times in one.
+     */
+    @Nullable
+    public VoxelShape getSablePassageShape() {
+        if (level == null)
+            return null;
+        long tick = level.getGameTime();
+        if (tick != passageShapeTick) {
+            passageShapeTick = tick;
+            passageShape = SableBellowConnections.passageShape(this);
+        }
+        return passageShape;
     }
 
     public BellowSize getSize() {

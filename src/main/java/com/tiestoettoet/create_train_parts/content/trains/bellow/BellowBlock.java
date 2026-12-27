@@ -8,6 +8,7 @@ import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 import com.simibubi.create.content.contraptions.Contraption;
 import com.simibubi.create.content.contraptions.ContraptionWorld;
 import com.tiestoettoet.create_train_parts.AllBlockEntityTypes;
+import com.tiestoettoet.create_train_parts.compat.sable.SableBellowConnections;
 import com.tiestoettoet.create_train_parts.foundation.collision.BellowSize;
 import com.simibubi.create.foundation.block.IBE;
 
@@ -102,7 +103,17 @@ public class BellowBlock extends HorizontalDirectionalBlock implements IHaveBigO
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos,
             CollisionContext context) {
-        return getShape(state, level, pos, context);
+        VoxelShape shape = getShape(state, level, pos, context);
+        // Sable asks for this without the entity when colliding entities with
+        // a sub-level. Its physics asks too, but per block type at the origin,
+        // where there is no block entity, so the passage never pushes the two
+        // carriages apart.
+        if (!SableBellowConnections.isActive())
+            return shape;
+        if (!(level.getBlockEntity(pos) instanceof BellowBlockEntity be))
+            return shape;
+        VoxelShape passage = be.getSablePassageShape();
+        return passage == null ? shape : Shapes.or(shape, passage);
     }
 
     @Override

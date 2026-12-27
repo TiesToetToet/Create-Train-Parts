@@ -10,6 +10,7 @@
     "compat.pantographsandwires.PantographBlockEntityMixin",
     "compat.pantographsandwires.PantographMovementBehaviourMixin",
     "compat.powergrid.DeviceConnectorBlockMixin",
+    "compat.sable.SubLevelEntityCollisionMixin",
     "BuilderTransformersMixin",
     "CarriageBogeyAccessor",
     "ContraptionMixin",

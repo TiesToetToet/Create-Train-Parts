@@ -280,6 +280,9 @@ public class BuilderTransformers {
 		return b -> b.initialProperties(SharedProperties::softMetal)
 			.properties(p -> p.mapColor(MapColor.COLOR_GRAY))
 			.properties(p -> p.sound(SoundType.NETHERITE_BLOCK))
+			// The collision shape grows a passage on Sable sub-levels, and
+			// Minecraft only asks the block again for shapes that may change
+			.properties(p -> p.dynamicShape())
 			.blockstate(new BellowGenerator()::generate)
 			.transform(pickaxeOnly())
 			.onRegister(movementBehaviour(new BellowMovementBehaviour()))
