@@ -71,7 +71,7 @@ public class CatenaryOutlines {
 			float angle = mc.level.getBlockEntity(pos) instanceof PantographBlockEntity be
 				? be.getAngle(event.getPartialTick())
 				: Pantograph.FOLDED;
-			Pantograph.render(yRot, angle, Pantograph.isWooden(state), (partial, transform) -> {
+			Pantograph.render(yRot, angle, Pantograph.isWooden(state), Pantograph.width(state), (partial, transform) -> {
 				ms.pushPose();
 				transform.accept(TransformStack.of(ms));
 				ModelOutline.render(partial.modelLocation(), ms, vb);

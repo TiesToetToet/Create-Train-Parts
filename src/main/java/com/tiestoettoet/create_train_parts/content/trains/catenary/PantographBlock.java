@@ -6,6 +6,8 @@ import net.createmod.catnip.math.VoxelShaper;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -38,12 +40,19 @@ public class PantographBlock extends HorizontalDirectionalBlock implements IBE<P
 		Block.box(4, 1, 12, 12, 3, 14),
 		Block.box(4, 1, 2, 7, 3, 12),
 		Block.box(9, 1, 2, 12, 3, 12)), Direction.NORTH);
-	/** Raised for show: the base and the arms half way up. */
-	private static final VoxelShaper RAISED_SHAPE = VoxelShaper.forHorizontal(Shapes.or(
-		SHAPE.get(Direction.NORTH), Pantograph.raisedShape(Pantograph.SHOW_ANGLE)), Direction.NORTH);
+	/** Raised for show: the base and the arms half way up, for a head one and two blocks wide. */
+	private static final VoxelShaper[] RAISED_SHAPES = { raisedShape(1), raisedShape(2) };
+
+	private static VoxelShaper raisedShape(int width) {
+		return VoxelShaper.forHorizontal(Shapes.or(SHAPE.get(Direction.NORTH),
+			Pantograph.raisedShape(Pantograph.showAngle(width), width)), Direction.NORTH);
+	}
 
 	/** A placed pantograph with its arms raised, just for show. */
 	public static final BooleanProperty RAISED = BooleanProperty.create("raised");
+
+	/** How many blocks wide the contact strips of its head are, changed with a wrench. */
+	public static final IntegerProperty WIDTH = IntegerProperty.create("width", 1, 2);
 
 	private final boolean wooden;
 
@@ -54,7 +63,8 @@ public class PantographBlock extends HorizontalDirectionalBlock implements IBE<P
 	public PantographBlock(Properties properties, boolean wooden) {
 		super(properties);
 		this.wooden = wooden;
-		registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(RAISED, false));
+		registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(RAISED, false)
+			.setValue(WIDTH, 1));
 	}
 
 	/** Whether this is the wooden version, which only looks different. */
@@ -65,7 +75,7 @@ public class PantographBlock extends HorizontalDirectionalBlock implements IBE<P
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-		super.createBlockStateDefinition(builder.add(FACING, RAISED));
+		super.createBlockStateDefinition(builder.add(FACING, RAISED, WIDTH));
 	}
 
 	@Override
@@ -75,20 +85,39 @@ public class PantographBlock extends HorizontalDirectionalBlock implements IBE<P
 
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-		return (state.getValue(RAISED) ? RAISED_SHAPE : SHAPE).get(state.getValue(FACING));
+		return (state.getValue(RAISED) ? RAISED_SHAPES[state.getValue(WIDTH) - 1] : SHAPE).get(state.getValue(FACING));
 	}
 
-	/** Clicked with an empty hand, it raises or folds its arms, just for show. */
+	/**
+	 * Clicked with an empty hand, it raises or folds its arms, just for show.
+	 * Holding something, the item is used instead, so a wrench changes the
+	 * width rather than raising the arms.
+	 */
 	@Override
 	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
 		InteractionHand hand, BlockHitResult hitResult) {
-		if (hand != InteractionHand.MAIN_HAND)
+		if (hand != InteractionHand.MAIN_HAND || !player.getItemInHand(hand).isEmpty())
 			return InteractionResult.PASS;
 		if (level.isClientSide)
 			return InteractionResult.SUCCESS;
 		boolean raised = !state.getValue(RAISED);
 		level.setBlock(pos, state.setValue(RAISED, raised), Block.UPDATE_ALL);
 		level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, .6f, raised ? .8f : 1.1f);
+		return InteractionResult.SUCCESS;
+	}
+
+	/**
+	 * A wrench switches the head between one and two blocks wide, rather than
+	 * turning the pantograph: it faces the way it is put down.
+	 */
+	@Override
+	public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+		Level level = context.getLevel();
+		if (level.isClientSide)
+			return InteractionResult.SUCCESS;
+		BlockPos pos = context.getClickedPos();
+		level.setBlock(pos, state.cycle(WIDTH), Block.UPDATE_ALL);
+		IWrenchable.playRotateSound(level, pos);
 		return InteractionResult.SUCCESS;
 	}
 

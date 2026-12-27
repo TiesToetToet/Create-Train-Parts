@@ -96,10 +96,22 @@ public class AllPartialModels {
 	public static final PartialModel PANTOGRAPH_MIDDLE = block("catenary/pantograph_middle");
 	public static final PartialModel PANTOGRAPH_UPPER_ARM = block("catenary/pantograph_upper_arm");
 	public static final PartialModel PANTOGRAPH_HEAD = block("catenary/pantograph_head");
+	// The head in parts, for heads wider than a block: the strips stretch, and the horns and
+	// the two halves of the frame under them move out
+	public static final PartialModel PANTOGRAPH_HEAD_FRAME_LEFT = block("catenary/pantograph_head_frame_left");
+	public static final PartialModel PANTOGRAPH_HEAD_FRAME_RIGHT = block("catenary/pantograph_head_frame_right");
+	public static final PartialModel PANTOGRAPH_HEAD_STRIPS = block("catenary/pantograph_head_strips");
+	public static final PartialModel PANTOGRAPH_HEAD_HORN_LEFT = block("catenary/pantograph_head_horn_left");
+	public static final PartialModel PANTOGRAPH_HEAD_HORN_RIGHT = block("catenary/pantograph_head_horn_right");
 	public static final PartialModel WOODEN_PANTOGRAPH_LOWER_ARM = block("catenary/wooden_pantograph_lower_arm");
 	public static final PartialModel WOODEN_PANTOGRAPH_MIDDLE = block("catenary/wooden_pantograph_middle");
 	public static final PartialModel WOODEN_PANTOGRAPH_UPPER_ARM = block("catenary/wooden_pantograph_upper_arm");
 	public static final PartialModel WOODEN_PANTOGRAPH_HEAD = block("catenary/wooden_pantograph_head");
+	public static final PartialModel WOODEN_PANTOGRAPH_HEAD_FRAME_LEFT = block("catenary/wooden_pantograph_head_frame_left");
+	public static final PartialModel WOODEN_PANTOGRAPH_HEAD_FRAME_RIGHT = block("catenary/wooden_pantograph_head_frame_right");
+	public static final PartialModel WOODEN_PANTOGRAPH_HEAD_STRIPS = block("catenary/wooden_pantograph_head_strips");
+	public static final PartialModel WOODEN_PANTOGRAPH_HEAD_HORN_LEFT = block("catenary/wooden_pantograph_head_horn_left");
+	public static final PartialModel WOODEN_PANTOGRAPH_HEAD_HORN_RIGHT = block("catenary/wooden_pantograph_head_horn_right");
 
     static {
         putTrainStep("train_step_andesite");

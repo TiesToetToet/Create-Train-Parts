@@ -43,26 +43,76 @@ public class Pantograph {
 	static final float HEAD_ANCHOR_Z = 13;
 	/** The top of the contact strips when folded. */
 	static final float HEAD_TOP = 5;
+	/** Where the straight part of the strips starts and ends, before the horns. */
+	static final float STRIP_START = 1, STRIP_END = 15;
+	/** How far each carrier, under the strips, moves out per extra block of width. */
+	static final float CARRIER_SHIFT = 4;
+	/** How much longer the arms are on a head two blocks wide, so it stands taller. */
+	static final float WIDE_ARM_SCALE = 1.25f;
 
 	public static final float FOLDED = 4;
 	public static final float MAX_ANGLE = 75;
 	/** How far the item shows it raised. */
 	public static final float ITEM_ANGLE = 25;
 
-	/** Highest the head reaches above the bottom of the block, in blocks. */
-	public static final double MAX_RISE = headTop(MAX_ANGLE) / 16;
+	/** Highest a head one block wide reaches above the bottom of the block, in blocks. */
+	public static final double MAX_RISE = maxRise(1);
 	/** How far a placed pantograph raises its arms when clicked: half the way up. */
-	public static final float SHOW_ANGLE = angleFor(MAX_RISE / 2);
-	/** How far sideways of the pantograph the wire may run and still touch the head. */
+	public static final float SHOW_ANGLE = showAngle(1);
+	/** How far sideways of the pantograph the wire may run and still touch a head one block wide. */
 	public static final double REACH = .8;
 
-	private static double headTop(float angle) {
-		return HEAD_TOP + (LOWER + UPPER) * Math.sin(Math.toRadians(angle));
+	/** How many blocks wide the head is. */
+	public static int width(BlockState state) {
+		return state.hasProperty(PantographBlock.WIDTH) ? state.getValue(PantographBlock.WIDTH) : 1;
+	}
+
+	/** How far sideways the wire may run and still touch the head: further on wider heads. */
+	public static double reach(BlockState state) {
+		return REACH + (width(state) - 1) / 2.0;
+	}
+
+	/** How much longer the arms are than in their models, for a head this many blocks wide. */
+	static float armScale(int width) {
+		return width > 1 ? WIDE_ARM_SCALE : 1;
+	}
+
+	/** From the hinge to the middle joint, for a head this many blocks wide. */
+	static float lower(int width) {
+		return LOWER * armScale(width);
+	}
+
+	/** From the upper pivot to the head, for a head this many blocks wide. */
+	static float upper(int width) {
+		return UPPER * armScale(width);
+	}
+
+	private static double headTop(float angle, int width) {
+		return HEAD_TOP + (lower(width) + upper(width)) * Math.sin(Math.toRadians(angle));
+	}
+
+	/** Highest the head reaches above the bottom of the block, in blocks. */
+	public static double maxRise(int width) {
+		return headTop(MAX_ANGLE, width) / 16;
+	}
+
+	public static double maxRise(BlockState state) {
+		return maxRise(width(state));
+	}
+
+	/** How far a placed pantograph raises its arms when clicked: half the way up. */
+	public static float showAngle(int width) {
+		return angleFor(maxRise(width) / 2, width);
+	}
+
+	/** The arm angle that puts the top of a head one block wide at this height above the block's bottom. */
+	public static float angleFor(double rise) {
+		return angleFor(rise, 1);
 	}
 
 	/** The arm angle that puts the top of the head at this height above the block's bottom. */
-	public static float angleFor(double rise) {
-		double sin = (rise * 16 - HEAD_TOP) / (LOWER + UPPER);
+	public static float angleFor(double rise, int width) {
+		double sin = (rise * 16 - HEAD_TOP) / (lower(width) + upper(width));
 		float angle = (float) Math.toDegrees(Math.asin(Math.max(-1, Math.min(1, sin))));
 		return Math.max(FOLDED, Math.min(MAX_ANGLE, angle));
 	}
@@ -71,16 +121,16 @@ public class Pantograph {
 	 * The arms and head raised to this angle, as a shape facing north: small
 	 * boxes along each arm, kept inside the block sideways.
 	 */
-	public static VoxelShape raisedShape(float angle) {
+	public static VoxelShape raisedShape(float angle, int width) {
 		double radians = Math.toRadians(angle);
 		double sin = Math.sin(radians);
 		double cos = Math.cos(radians);
-		double elbowY = HINGE_Y + LOWER * sin;
-		double elbowZ = HINGE_Z - LOWER * cos;
+		double elbowY = HINGE_Y + lower(width) * sin;
+		double elbowZ = HINGE_Z - lower(width) * cos;
 		double pivotY = elbowY + UPPER_PIVOT_Y;
 		double pivotZ = elbowZ + UPPER_PIVOT_Z;
-		double headY = pivotY + UPPER * sin;
-		double headZ = pivotZ + UPPER * cos;
+		double headY = pivotY + upper(width) * sin;
+		double headZ = pivotZ + upper(width) * cos;
 		double headShiftY = headY - (HINGE_Y + UPPER_PIVOT_Y);
 		double headShiftZ = headZ - (HINGE_Z - LOWER + UPPER_PIVOT_Z) - UPPER;
 
@@ -128,6 +178,11 @@ public class Pantograph {
 	}
 
 	public static void render(float yRot, float angle, boolean wooden, PartDrawer drawer) {
+		render(yRot, angle, wooden, 1, drawer);
+	}
+
+	/** As above, with a head this many blocks wide. */
+	public static void render(float yRot, float angle, boolean wooden, int width, PartDrawer drawer) {
 		PartialModel lowerArm = wooden ? AllPartialModels.WOODEN_PANTOGRAPH_LOWER_ARM : AllPartialModels.PANTOGRAPH_LOWER_ARM;
 		PartialModel middle = wooden ? AllPartialModels.WOODEN_PANTOGRAPH_MIDDLE : AllPartialModels.PANTOGRAPH_MIDDLE;
 		PartialModel upperArm = wooden ? AllPartialModels.WOODEN_PANTOGRAPH_UPPER_ARM : AllPartialModels.PANTOGRAPH_UPPER_ARM;
@@ -137,16 +192,19 @@ public class Pantograph {
 		float sin = (float) Math.sin(radians);
 		float cos = (float) Math.cos(radians);
 
-		// the middle joint, and where it sits when folded
-		float elbowY = HINGE_Y + LOWER * sin;
-		float elbowZ = HINGE_Z - LOWER * cos;
+		// the middle joint, and where it sits when folded in the models
+		float armScale = armScale(width);
+		float lower = lower(width);
+		float upper = upper(width);
+		float elbowY = HINGE_Y + lower * sin;
+		float elbowZ = HINGE_Z - lower * cos;
 		float foldedElbowZ = HINGE_Z - LOWER;
 		float pivotY = elbowY + UPPER_PIVOT_Y;
 		float pivotZ = elbowZ + UPPER_PIVOT_Z;
 		float foldedPivotY = HINGE_Y + UPPER_PIVOT_Y;
 		float foldedPivotZ = foldedElbowZ + UPPER_PIVOT_Z;
-		float headY = pivotY + UPPER * sin;
-		float headZ = pivotZ + UPPER * cos;
+		float headY = pivotY + upper * sin;
+		float headZ = pivotZ + upper * cos;
 		// aim the bars at the carriers, a little steeper than the lower arm
 		float headShiftY = headY - foldedPivotY;
 		float headShiftZ = headZ - foldedPivotZ - UPPER;
@@ -156,23 +214,60 @@ public class Pantograph {
 		drawer.draw(lowerArm, t -> facing(t, yRot)
 			.translate(8 / 16f, HINGE_Y / 16, HINGE_Z / 16)
 			.rotateXDegrees(angle)
+			.scale(1, 1, armScale)
 			.translate(-8 / 16f, -HINGE_Y / 16, -HINGE_Z / 16));
 
 		drawer.draw(middle, t -> facing(t, yRot)
 			.translate(0, (elbowY - HINGE_Y) / 16, (elbowZ - foldedElbowZ) / 16));
 
+		// On a wider head the carriers sit further out: the upper bars spread
+		// further, and grow to still reach as far towards the head, which their
+		// longer length puts further out too.
+		float carrierShift = CARRIER_SHIFT * (Math.max(1, width) - 1);
+		double splayRadians = Math.toRadians(SPLAY);
+		double sideways = UPPER * Math.sin(splayRadians) + carrierShift;
+		double along = upper * Math.cos(splayRadians);
+		float barSplay = (float) Math.toDegrees(Math.atan2(sideways, along));
+		float barStretch = (float) (Math.hypot(sideways, along) / UPPER);
 		for (int side = 0; side < 2; side++) {
 			float barX = BAR_X + side * BAR_GAP;
-			float splay = side == 0 ? -SPLAY : SPLAY;
+			float splay = side == 0 ? -barSplay : barSplay;
 			drawer.draw(upperArm, t -> facing(t, yRot)
 				.translate(barX / 16, pivotY / 16, pivotZ / 16)
 				.rotateXDegrees(-barPitch)
 				.rotateYDegrees(splay)
+				.scale(1, 1, barStretch)
 				.translate(-BAR_X / 16, -foldedPivotY / 16, -foldedPivotZ / 16));
 		}
 
-		drawer.draw(head, t -> facing(t, yRot)
-			.translate(0, headShiftY / 16, headShiftZ / 16));
+		if (width <= 1) {
+			drawer.draw(head, t -> facing(t, yRot)
+				.translate(0, headShiftY / 16, headShiftZ / 16));
+			return;
+		}
+
+		// Wider heads: the straight strips are stretched about the middle, the
+		// bent horns at their ends moved out with them, and the carriers under
+		// them moved out part of the way.
+		drawer.draw(wooden ? AllPartialModels.WOODEN_PANTOGRAPH_HEAD_FRAME_LEFT : AllPartialModels.PANTOGRAPH_HEAD_FRAME_LEFT,
+			t -> facing(t, yRot)
+				.translate(-carrierShift / 16, headShiftY / 16, headShiftZ / 16));
+		drawer.draw(wooden ? AllPartialModels.WOODEN_PANTOGRAPH_HEAD_FRAME_RIGHT : AllPartialModels.PANTOGRAPH_HEAD_FRAME_RIGHT,
+			t -> facing(t, yRot)
+				.translate(carrierShift / 16, headShiftY / 16, headShiftZ / 16));
+		float stretch = (16f * width - 2) / (STRIP_END - STRIP_START);
+		drawer.draw(wooden ? AllPartialModels.WOODEN_PANTOGRAPH_HEAD_STRIPS : AllPartialModels.PANTOGRAPH_HEAD_STRIPS,
+			t -> facing(t, yRot)
+				.translate(.5f, headShiftY / 16, headShiftZ / 16)
+				.scale(stretch, 1, 1)
+				.translate(-.5f, 0, 0));
+		float shift = (width - 1) / 2f;
+		drawer.draw(wooden ? AllPartialModels.WOODEN_PANTOGRAPH_HEAD_HORN_LEFT : AllPartialModels.PANTOGRAPH_HEAD_HORN_LEFT,
+			t -> facing(t, yRot)
+				.translate(-shift, headShiftY / 16, headShiftZ / 16));
+		drawer.draw(wooden ? AllPartialModels.WOODEN_PANTOGRAPH_HEAD_HORN_RIGHT : AllPartialModels.PANTOGRAPH_HEAD_HORN_RIGHT,
+			t -> facing(t, yRot)
+				.translate(shift, headShiftY / 16, headShiftZ / 16));
 	}
 
 	/** The turn that points the north-facing models the way the block faces. */

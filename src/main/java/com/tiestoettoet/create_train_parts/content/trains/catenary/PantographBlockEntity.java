@@ -38,9 +38,11 @@ public class PantographBlockEntity extends SmartBlockEntity {
 	private float targetAngle() {
 		if (!getBlockState().getValue(PantographBlock.RAISED))
 			return Pantograph.FOLDED;
-		double rise = ClientCatenary.liveWireRise(level, Vec3.atBottomCenterOf(worldPosition), Pantograph.REACH,
-			Pantograph.MAX_RISE);
-		return Double.isNaN(rise) ? Pantograph.SHOW_ANGLE : Pantograph.angleFor(rise);
+		BlockState state = getBlockState();
+		int width = Pantograph.width(state);
+		double rise = ClientCatenary.liveWireRise(level, Vec3.atBottomCenterOf(worldPosition), Pantograph.reach(state),
+			Pantograph.maxRise(width));
+		return Double.isNaN(rise) ? Pantograph.showAngle(width) : Pantograph.angleFor(rise, width);
 	}
 
 	public float getAngle(float partialTicks) {

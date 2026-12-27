@@ -42,11 +42,14 @@ public class PantographMovementBehaviour implements MovementBehaviour {
 		Vec3 base = context.position.subtract(0, .5, 0);
 
 		if (context.world.isClientSide) {
-			double rise = ClientCatenary.liveWireRise(context.world, base, Pantograph.REACH, Pantograph.MAX_RISE);
+			double reach = Pantograph.reach(context.state);
+			double maxRise = Pantograph.maxRise(context.state);
+			double rise = ClientCatenary.liveWireRise(context.world, base, reach, maxRise);
 			if (Double.isNaN(rise))
-				rise = ForeignWires.rise(context.world, base, Pantograph.REACH, Pantograph.MAX_RISE);
+				rise = ForeignWires.rise(context.world, base, reach, maxRise);
 			LerpedFloat angle = animation(context);
-			angle.chase(Double.isNaN(rise) ? Pantograph.FOLDED : Pantograph.angleFor(rise), .2, LerpedFloat.Chaser.EXP);
+			angle.chase(Double.isNaN(rise) ? Pantograph.FOLDED : Pantograph.angleFor(rise, Pantograph.width(context.state)),
+				.2, LerpedFloat.Chaser.EXP);
 			angle.tickChaser();
 			if (Double.isNaN(rise))
 				return;
@@ -57,7 +60,7 @@ public class PantographMovementBehaviour implements MovementBehaviour {
 			return;
 		}
 
-		touchServer(context, base, Pantograph.REACH, Pantograph.MAX_RISE);
+		touchServer(context, base, Pantograph.reach(context.state), Pantograph.maxRise(context.state));
 	}
 
 	/**
@@ -139,7 +142,8 @@ public class PantographMovementBehaviour implements MovementBehaviour {
 		ContraptionMatrices matrices, MultiBufferSource buffer) {
 		float angle = animation(context).getValue(AnimationTickHolder.getPartialTicks());
 		int light = LevelRenderer.getLightColor(renderWorld, context.localPos);
-		Pantograph.render(Pantograph.yRot(context.state), angle, Pantograph.isWooden(context.state), (partial, transform) -> {
+		Pantograph.render(Pantograph.yRot(context.state), angle, Pantograph.isWooden(context.state),
+			Pantograph.width(context.state), (partial, transform) -> {
 			SuperByteBuffer sbb = CachedBuffers.partial(partial, context.state)
 				.transform(matrices.getModel());
 			transform.accept(sbb);
