@@ -256,7 +256,12 @@ tasks.named('jar', Jar).configure {
                 'Implementation-Title'    : project.name,
                 'Implementation-Version'  : project.jar.archiveVersion,
                 'Implementation-Vendor'   : mod_authors,
-                'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+                'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
+                // Forge 1.20.1 only finds mixin configs listed here. The
+                // [[mixins]] entry in mods.toml is NeoForge's and is ignored,
+                // and dev runs pass the config on the command line instead,
+                // so without this the mixins only ever applied in runClient.
+                'MixinConfigs'            : "${mod_id}.mixins.json"
         ])
     }
 
