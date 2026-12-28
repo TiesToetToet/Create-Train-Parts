@@ -143,12 +143,8 @@ public class TrainStepBlockEntity extends SmartBlockEntity {
                 continue;
 
             BlockState neighbourState = level.getBlockState(currentPos);
-            if (
-
-            !AllBlocks.TRAIN_STEP_ANDESITE.has(neighbourState) &&
-                    !AllBlocks.TRAIN_STEP_BRASS.has(neighbourState) &&
-                    !AllBlocks.TRAIN_STEP_COPPER.has(neighbourState) &&
-                    !AllBlocks.TRAIN_STEP_TRAIN.has(neighbourState))
+            // same block only, so copycat steps group with copycat steps
+            if (neighbourState.getBlock() != state.getBlock())
                 continue;
             if (!TrainStepBlock.sameKind(state, neighbourState))
                 continue;
