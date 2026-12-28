@@ -118,10 +118,11 @@ public class SlidingWindowBlockEntity extends SmartBlockEntity implements IHaveG
         return range.getValue();
     }
 
-    public List<BlockPos> getIncludedBlockPositions(Direction forcedMovement, boolean visualize) {
+    /** The blocks a mode change applies to, for the wrench highlight: this window alone. */
+    public List<BlockPos> getIncludedBlockPositions() {
         if (!(getBlockState().getBlock() instanceof SlidingWindowBlock))
             return Collections.emptyList();
-        return getIncludedBlockPositionsLinear(forcedMovement, visualize);
+        return List.of(worldPosition);
     }
 
     public List<SlidingWindowBlockEntity> collectSlidingWindowGroup() {
@@ -160,13 +161,8 @@ public class SlidingWindowBlockEntity extends SmartBlockEntity implements IHaveG
                 continue;
 
             BlockState neighbourState = level.getBlockState(currentPos);
-            if (
-                    !AllBlocks.GLASS_SLIDING_WINDOW.has(neighbourState) &&
-                            !AllBlocks.ANDESITE_SLIDING_WINDOW.has(neighbourState) &&
-                            !AllBlocks.BRASS_SLIDING_WINDOW.has(neighbourState) &&
-                            !AllBlocks.COPPER_SLIDING_WINDOW.has(neighbourState) &&
-                            !AllBlocks.TRAIN_SLIDING_WINDOW.has(neighbourState)
-            )
+            // same block only, so copycat windows group with copycat windows
+            if (neighbourState.getBlock() != state.getBlock())
                 continue;
             if (!SlidingWindowBlock.sameKind(state, neighbourState))
                 continue;
@@ -284,38 +280,6 @@ public class SlidingWindowBlockEntity extends SmartBlockEntity implements IHaveG
                 .orElse(false);
     }
 
-    private List<BlockPos> getIncludedBlockPositionsLinear(Direction forcedMovement, boolean visualize) {
-        List<BlockPos> positions = new ArrayList<>();
-        BlockState state = getBlockState();
-        SlidingWindowBlock block = (SlidingWindowBlock) state.getBlock();
-        Direction.Axis axis = state.getValue(SlidingWindowBlock.FACING).getAxis();
-        Direction facing = Direction.get(Direction.AxisDirection.POSITIVE, axis);
-        int chassisRange = visualize ? currentlySelectedRange : getRange();
-
-        for (int offset : new int[]{1, -1}) {
-            if (offset == -1)
-                facing = facing.getOpposite();
-            boolean sticky = true;
-            for (int i = 1; i <= chassisRange; i++) {
-                BlockPos current = worldPosition.relative(facing, i);
-                BlockState currentState = level.getBlockState(current);
-
-                // Ignore replaceable Blocks and Air-like
-                if (!BlockMovementChecks.isMovementNecessary(currentState, level, current))
-                    break;
-                if (BlockMovementChecks.isBrittle(currentState))
-                    break;
-
-                positions.add(current);
-
-                if (BlockMovementChecks.isNotSupportive(currentState, facing))
-                    break;
-            }
-        }
-
-        return positions;
-    }
-
     public class SlidingWindowOptionBehaviour<E extends Enum<E> & INamedIconOptions> extends BulkScrollOptionBehaviour<E> {
         Function<SmartBlockEntity, List<? extends SmartBlockEntity>> groupGetter;
         private E[] options;
@@ -346,12 +310,6 @@ public class SlidingWindowBlockEntity extends SmartBlockEntity implements IHaveG
         public void newSettingHovered(ValueSettings valueSetting) {
             if (!level.isClientSide)
                 return;
-            if (!AllKeys.ctrlDown())
-                currentlySelectedRange = valueSetting.value() + 1;
-            else
-                for (SmartBlockEntity be : getBulk())
-                    if (be instanceof SlidingWindowBlockEntity cbe)
-                        cbe.currentlySelectedRange = valueSetting.value() + 1;
             SlidingWindowRangeDisplay.display(SlidingWindowBlockEntity.this);
         }
 

@@ -40,7 +40,7 @@ public class SlidingWindowRangeDisplay {
 
         protected Set<BlockPos> createSelection(SlidingWindowBlockEntity slidingWindow) {
             Set<BlockPos> positions = new HashSet<>();
-            List<BlockPos> includedBlockPositions = slidingWindow.getIncludedBlockPositions(null, true);
+            List<BlockPos> includedBlockPositions = slidingWindow.getIncludedBlockPositions();
             if (includedBlockPositions == null)
                 return Collections.emptySet();
             positions.addAll(includedBlockPositions);
@@ -134,14 +134,9 @@ public class SlidingWindowRangeDisplay {
 
 //        System.out.println("Entries: " + entries.toString());
 
-        if (!entries.containsKey(pos) || ctrl) {
-//            System.out.println("Displaying sliding window at pos: " + pos + ", ctrl: " + ctrl+ ", entries: " + entries.toString() + ", groupEntries: " + groupEntries.toString());
+        // ctrl shows the group; letting go of ctrl takes it away again
+        if (ctrl || !groupEntries.isEmpty())
             display(slidingWindowBlockEntity);
-        }
-        else {
-            if (!ctrl)
-                entries.get(pos).timer = DISPLAY_TIME;
-        }
     }
 
     private static boolean tickEntry(Entry entry, boolean hasWrench) {
@@ -189,14 +184,12 @@ public class SlidingWindowRangeDisplay {
             return;
         }
 
-        BlockPos pos = slidingWindow.getBlockPos();
-        GroupEntry entry = getExistingGroupForPos(pos);
-        if (entry != null)
-            Outliner.getInstance().remove(entry.getOutlineKey());
+        // A single window needs no highlight: only a ctrl group shows which windows change
+        groupEntries.forEach(entry -> Outliner.getInstance().remove(entry.getOutlineKey()));
+        entries.values().forEach(entry -> Outliner.getInstance().remove(entry.getOutlineKey()));
 
         groupEntries.clear();
         entries.clear();
-        entries.put(pos, new Entry(slidingWindow));
 
     }
 
