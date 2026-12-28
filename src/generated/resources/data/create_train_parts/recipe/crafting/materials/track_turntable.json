@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "create:railway_casing"
+    },
+    "S": {
+      "item": "create:shaft"
+    },
+    "T": {
+      "item": "create:track"
+    }
+  },
+  "pattern": [
+    "T",
+    "C",
+    "S"
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_train_parts:track_turntable"
+  }
+}
