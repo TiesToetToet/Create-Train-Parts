@@ -1,5 +1,6 @@
 package com.tiestoettoet.create_train_parts.content.decoration.slidingWindow;
 
+import com.tiestoettoet.create_train_parts.content.decoration.TrainPartRow;
 import com.mojang.serialization.MapCodec;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
@@ -275,6 +276,8 @@ public class SlidingWindowBlock extends WrenchableHorizontalDirectionalBlock
             open = !state.getValue(OPEN);
         }
 
+        if (open && !state.getValue(OPEN))
+            TrainPartRow.playOpenSound(level, pos);
         // Update the current block's state
         state = state.setValue(OPEN, open).setValue(POWERED, open);
         if (open) {

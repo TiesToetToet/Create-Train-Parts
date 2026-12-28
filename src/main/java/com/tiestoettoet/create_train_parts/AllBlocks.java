@@ -32,17 +32,20 @@ public class AllBlocks {
         }
         public static final BlockEntry<TrainStepBlock> TRAIN_STEP_ANDESITE = REGISTRATE
                         .block("train_step_andesite", TrainStepBlock::new)
-                        .properties(p -> p.mapColor(MapColor.PODZOL))
+                        .properties(p -> p.mapColor(MapColor.PODZOL)
+                                        .sound(SoundType.STONE))
                         .transform(BuilderTransformers.trainStep("andesite", () -> AllSpriteShifts.TRAIN_STEP_ANDESITE))
                         .register();
         public static final BlockEntry<TrainStepBlock> TRAIN_STEP_BRASS = REGISTRATE
                         .block("train_step_brass", TrainStepBlock::new)
-                        .properties(p -> p.mapColor(MapColor.PODZOL))
+                        .properties(p -> p.mapColor(MapColor.PODZOL)
+                                        .sound(SoundType.METAL))
                         .transform(BuilderTransformers.trainStep("brass", () -> AllSpriteShifts.TRAIN_STEP_BRASS))
                         .register();
         public static final BlockEntry<TrainStepBlock> TRAIN_STEP_COPPER = REGISTRATE
                         .block("train_step_copper", TrainStepBlock::new)
-                        .properties(p -> p.mapColor(MapColor.PODZOL))
+                        .properties(p -> p.mapColor(MapColor.PODZOL)
+                                        .sound(SoundType.COPPER))
                         .transform(BuilderTransformers.trainStep("copper", () -> AllSpriteShifts.TRAIN_STEP_COPPER))
                         .register();
 
@@ -58,20 +61,23 @@ public class AllBlocks {
 
         public static final BlockEntry<TrainSlideBlock> TRAIN_SLIDE_ANDESITE = REGISTRATE
                         .block("train_slide_andesite", TrainSlideBlock::new)
-                        .properties(p -> p.mapColor(MapColor.PODZOL))
+                        .properties(p -> p.mapColor(MapColor.PODZOL)
+                                        .sound(SoundType.STONE))
                         .transform(BuilderTransformers.trainSlide("andesite",
                                         () -> AllSpriteShifts.TRAIN_STEP_ANDESITE))
                         .register();
 
         public static final BlockEntry<TrainSlideBlock> TRAIN_SLIDE_BRASS = REGISTRATE
                         .block("train_slide_brass", TrainSlideBlock::new)
-                        .properties(p -> p.mapColor(MapColor.PODZOL))
+                        .properties(p -> p.mapColor(MapColor.PODZOL)
+                                        .sound(SoundType.METAL))
                         .transform(BuilderTransformers.trainSlide("brass", () -> AllSpriteShifts.TRAIN_STEP_BRASS))
                         .register();
 
         public static final BlockEntry<TrainSlideBlock> TRAIN_SLIDE_COPPER = REGISTRATE
                         .block("train_slide_copper", TrainSlideBlock::new)
-                        .properties(p -> p.mapColor(MapColor.PODZOL))
+                        .properties(p -> p.mapColor(MapColor.PODZOL)
+                                        .sound(SoundType.COPPER))
                         .transform(BuilderTransformers.trainSlide("copper", () -> AllSpriteShifts.TRAIN_STEP_COPPER))
                         .register();
 

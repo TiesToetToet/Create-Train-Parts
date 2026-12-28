@@ -7,6 +7,8 @@ import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -70,10 +72,16 @@ public final class TrainPartRow {
 	 */
 	public static void setOpen(Level level, List<BlockPos> row, boolean open, Properties properties,
 		@Nullable Entity entity, int flags) {
+		boolean opened = false;
 		for (BlockPos pos : row) {
 			BlockState state = level.getBlockState(pos);
 			if (!state.hasProperty(properties.open()) || state.getValue(properties.open()) == open)
 				continue;
+			// once for the row; closing sounds as each part comes to rest
+			if (open && !opened) {
+				opened = true;
+				playOpenSound(level, pos);
+			}
 			BlockState changed = state.setValue(properties.open(), open);
 			// Open parts are drawn by their block entity until they close again
 			if (open)
@@ -81,6 +89,12 @@ public final class TrainPartRow {
 			level.setBlock(pos, changed, flags);
 			level.gameEvent(entity, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
 		}
+	}
+
+	/** The sound of a train part starting to open; its closing sounds once it has slid shut. */
+	public static void playOpenSound(Level level, BlockPos pos) {
+		level.playSound(null, pos, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, .5f,
+			level.random.nextFloat() * .1f + .9f);
 	}
 
 	/**
