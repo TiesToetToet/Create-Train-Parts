@@ -1,5 +1,6 @@
 package com.tiestoettoet.create_train_parts.content.decoration.trainStep;
 
+import net.minecraft.world.item.context.UseOnContext;
 import com.tiestoettoet.create_train_parts.content.decoration.TrainPartRow;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.foundation.block.IHaveBigOutline;
@@ -265,6 +266,16 @@ public class TrainStepBlock extends WrenchableHorizontalDirectionalBlock impleme
 
         level.gameEvent(entity, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
 
+    }
+
+    @Override
+    public BlockState updateAfterWrenched(BlockState newState, UseOnContext context) {
+        // Turned by a wrench, the neighbours re-check their connections, but this
+        // block would only on its next update: work out its own right away
+        BlockState updated = super.updateAfterWrenched(newState, context);
+        if (!(updated.getBlock() instanceof TrainStepBlock))
+            return updated;
+        return getState(updated, context.getClickedPos(), context.getLevel(), updated.getValue(FACING), "wrenched");
     }
 
     @Override
