@@ -102,6 +102,18 @@ public class SlidingWindowBlockEntity extends SmartBlockEntity implements IHaveG
         });
     }
 
+    @Override
+    public void initialize() {
+        super.initialize();
+        // A window placed with its mode already set, as by the placement guide,
+        // starts with the block's mode in its selection too
+        if (level != null && !level.isClientSide && selectionMode != null) {
+            SelectionMode mode = getBlockState().getValue(SlidingWindowBlock.MODE);
+            if (selectionMode.get() != mode)
+                selectionMode.setValue(mode.ordinal());
+        }
+    }
+
     public boolean isVisible() {
         return getBlockState().getValue(SlidingWindowBlock.VISIBLE);
     }
