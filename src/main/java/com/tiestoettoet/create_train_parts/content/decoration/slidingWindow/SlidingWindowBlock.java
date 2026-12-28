@@ -11,6 +11,9 @@ import com.tiestoettoet.create_train_parts.AllBlockEntityTypes;
 import com.tiestoettoet.create_train_parts.AllBlocks;
 import com.tiestoettoet.create_train_parts.foundation.block.WrenchableHorizontalDirectionalBlock;
 import net.createmod.catnip.data.Iterate;
+import net.createmod.catnip.placement.IPlacementHelper;
+import net.createmod.catnip.placement.PlacementHelpers;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -78,6 +81,8 @@ public class SlidingWindowBlock extends WrenchableHorizontalDirectionalBlock
 
 
 
+    private static final int placementHelperId = PlacementHelpers.register(new SlidingWindowPlacementHelper());
+
     public SlidingWindowBlock(Properties properties) {
         super(properties);
     }
@@ -98,6 +103,10 @@ public class SlidingWindowBlock extends WrenchableHorizontalDirectionalBlock
     protected InteractionResult use(
             ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult
     ) {
+        IPlacementHelper helper = PlacementHelpers.get(placementHelperId);
+        if (!player.isShiftKeyDown() && helper.matchesItem(stack))
+            return helper.getOffset(player, level, state, pos, hitResult)
+                    .placeInWorld(level, (BlockItem) stack.getItem(), player, hand, hitResult);
         if (stack.getItem() == AllItems.WRENCH.asItem()) {
             System.out.println("Wrench");
             rotate(state, Rotation.CLOCKWISE_90);
