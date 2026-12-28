@@ -37,6 +37,8 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 public class ClientEvents {
     @SubscribeEvent
     public static void onTickPre(ClientTickEvent.Pre event) {
+        com.tiestoettoet.create_train_parts.content.trains.turntable.TurntableHolds.clientPreTick();
+        com.tiestoettoet.create_train_parts.content.trains.turntable.TurntableRangeDisplay.tick();
         onTick(true);
     }
 
@@ -58,6 +60,7 @@ public class ClientEvents {
 		WoodenGirderWrenchBehavior.tick();
 		TrainSpeedometer.tick();
 		com.tiestoettoet.create_train_parts.content.decoration.slidingDoor.CopycatDoorKeys.tick();
+		com.tiestoettoet.create_train_parts.content.trains.turntable.TurntableHolds.clientTick();
     }
 
     @SubscribeEvent

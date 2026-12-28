@@ -23,6 +23,7 @@ public final class SableCompat {
 		if (!mods.isLoaded(SABLE))
 			return;
 		SableJacobsJoints.register();
+		SableTurntableRide.register();
 		if (FMLEnvironment.dist.isClient())
 			SableJacobsFrames.register();
 		if (mods.isLoaded(LOCONAUTICS))

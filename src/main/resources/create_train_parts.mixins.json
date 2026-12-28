@@ -6,6 +6,10 @@
   "mixins": [
     "compat.electroenergetics.PantographBlockEntityMixin",
     "compat.electroenergetics.PantographMovementBehaviourMixin",
+    "compat.loconautics.TrainDerailmentTurntableMixin",
+    "compat.loconautics.TrainStatusChatTurntableMixin",
+    "compat.loconautics.SableTrainDriverTurntableMixin",
+    "compat.loconautics.SableTrainSpawnerTurntableMixin",
     "compat.moderntrainparts.PantographMovementBehaviourMixin",
     "compat.pantographsandwires.PantographBlockEntityMixin",
     "compat.pantographsandwires.PantographMovementBehaviourMixin",
@@ -21,7 +25,14 @@
     "CarriageContraptionMixin",
     "StationBlockEntityAccessor",
     "SlidingDoorBlockEntityAccessor",
-    "CarriageContraptionEntityMixin"
+    "CarriageContraptionEntityMixin",
+    "TrainAccessor",
+    "TrainMigrationAccessor",
+    "TrainReattachMixin",
+    "DimensionalCarriageEntityMixin",
+    "CarriageContraptionEntityTurntableMixin",
+    "CarriageBogeyTurntableMixin",
+    "EntityTurntableCollisionMixin"
   ],
   "client": [
     "BogeyStyleRendererAccessor",

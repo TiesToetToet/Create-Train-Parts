@@ -86,5 +86,16 @@
   "create_train_parts.configuration.regenerativeBraking.tooltip": "Share of the energy it took to reach a speed that rolling out puts back in the accumulators. Holding the brake gives nothing back.",
   "create_train_parts.train.battery_empty": "Accumulators empty: an electric train can't drive here",
   "create_train_parts.configuration.batteryDrainMultiplier": "Accumulator Drain Multiplier",
-  "create_train_parts.configuration.batteryDrainMultiplier.tooltip": "How many times more energy a train uses running on its accumulators than on an energy-fed wire."
+  "create_train_parts.configuration.batteryDrainMultiplier.tooltip": "How many times more energy a train uses running on its accumulators than on an energy-fed wire.",
+  "create_train_parts.track_turntable.radius": "Track Radius",
+  "create_train_parts.track_turntable.no_track": "Needs straight track on the block on top of it",
+  "create_train_parts.track_turntable.train_overhangs": "A train only partly on it is in the way",
+  "create_train_parts.track_turntable.train_moving": "Waiting for the train on it to stop",
+  "create_train_parts.track_turntable.other_track": "Curved or sloped track is in the way",
+  "create_train_parts.track_turntable.unmovable": "A block on it can't be moved",
+  "create_train_parts.track_turntable.stops": "Stops",
+  "create_train_parts.track_turntable.stops.quarter": "Every quarter turn",
+  "create_train_parts.track_turntable.stops.eighth": "Every eighth turn, onto diagonal track",
+  "create_train_parts.track_turntable.inactive": "Inactive: right-click with an empty hand to make it active",
+  "create_train_parts.track_turntable.returning": "Turning back to where it was made active"
 }
