@@ -47,8 +47,6 @@ public class TrainStepBlockEntity extends SmartBlockEntity {
     Map<String, BlockState> neighborStates = new HashMap<>();
     TrainStepType trainStepType;
     public ScrollOptionBehaviour<SlideMode> slideMode;
-    public int currentlySelectedRange;
-    ScrollValueBehaviour range;
     protected AssemblyException lastException;
     Object openObj = null;
 
@@ -97,14 +95,11 @@ public class TrainStepBlockEntity extends SmartBlockEntity {
         return slideMode.get();
     }
 
-    public int getRange() {
-        return range.getValue();
-    }
-
-    public List<BlockPos> getIncludedBlockPositions(Direction forcedMovement, boolean visualize) {
+    /** The blocks a mode change applies to, for the wrench highlight: this step alone. */
+    public List<BlockPos> getIncludedBlockPositions() {
         if (!(getBlockState().getBlock() instanceof TrainStepBlock))
             return Collections.emptyList();
-        return getIncludedBlockPositionsLinear(forcedMovement, visualize);
+        return List.of(worldPosition);
     }
 
     public List<TrainStepBlockEntity> collectTrainStepGroup() {
@@ -250,38 +245,6 @@ public class TrainStepBlockEntity extends SmartBlockEntity {
         level.playSound(null, worldPosition, SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, .5f, 1);
     }
 
-    private List<BlockPos> getIncludedBlockPositionsLinear(Direction forcedMovement, boolean visualize) {
-        List<BlockPos> positions = new ArrayList<>();
-        BlockState state = getBlockState();
-        TrainStepBlock block = (TrainStepBlock) state.getBlock();
-        Direction.Axis axis = state.getValue(TrainStepBlock.FACING).getAxis();
-        Direction facing = Direction.get(Direction.AxisDirection.POSITIVE, axis);
-        int chassisRange = visualize ? currentlySelectedRange : getRange();
-
-        for (int offset : new int[] { 1, -1 }) {
-            if (offset == -1)
-                facing = facing.getOpposite();
-            boolean sticky = true;
-            for (int i = 1; i <= chassisRange; i++) {
-                BlockPos current = worldPosition.relative(facing, i);
-                BlockState currentState = level.getBlockState(current);
-
-                // Ignore replaceable Blocks and Air-like
-                if (!BlockMovementChecks.isMovementNecessary(currentState, level, current))
-                    break;
-                if (BlockMovementChecks.isBrittle(currentState))
-                    break;
-
-                positions.add(current);
-
-                if (BlockMovementChecks.isNotSupportive(currentState, facing))
-                    break;
-            }
-        }
-
-        return positions;
-    }
-
     public enum SlideMode implements INamedIconOptions, StringRepresentable {
         SLIDE(AllIcons.I_OPEN_SLIDE),
         NO_SLIDE(AllIcons.I_CLOSE_SLIDE)
@@ -347,12 +310,6 @@ public class TrainStepBlockEntity extends SmartBlockEntity {
         public void newSettingHovered(ValueSettings valueSetting) {
             if (!level.isClientSide)
                 return;
-            if (!AllKeys.ctrlDown())
-                currentlySelectedRange = valueSetting.value() + 1;
-            else
-                for (SmartBlockEntity be : getBulk())
-                    if (be instanceof TrainStepBlockEntity cbe)
-                        cbe.currentlySelectedRange = valueSetting.value() + 1;
             TrainStepRangeDisplay.display(TrainStepBlockEntity.this);
         }
 

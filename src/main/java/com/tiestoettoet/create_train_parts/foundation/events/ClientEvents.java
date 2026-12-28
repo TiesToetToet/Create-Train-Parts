@@ -56,6 +56,7 @@ public class ClientEvents {
 
 		SoundScapes.tick();
 		SlidingWindowRangeDisplay.tick();
+		com.tiestoettoet.create_train_parts.content.decoration.trainStep.TrainStepRangeDisplay.tick();
 		JacobsBogeyConnections.tick();
 		WoodenGirderWrenchBehavior.tick();
 		TrainSpeedometer.tick();

@@ -39,7 +39,7 @@ public class TrainStepRangeDisplay {
 
         protected Set<BlockPos> createSelection(TrainStepBlockEntity trainStep) {
             Set<BlockPos> positions = new HashSet<>();
-            List<BlockPos> includedBlockPositions = trainStep.getIncludedBlockPositions(null, true);
+            List<BlockPos> includedBlockPositions = trainStep.getIncludedBlockPositions();
             if (includedBlockPositions == null)
                 return Collections.emptySet();
             positions.addAll(includedBlockPositions);
