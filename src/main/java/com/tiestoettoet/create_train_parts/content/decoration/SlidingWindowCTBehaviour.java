@@ -3,6 +3,7 @@ package com.tiestoettoet.create_train_parts.content.decoration;
 import com.simibubi.create.content.decoration.TrainTrapdoorBlock;
 import com.simibubi.create.foundation.block.connected.CTSpriteShiftEntry;
 import com.simibubi.create.foundation.block.connected.ConnectedTextureBehaviour;
+import com.tiestoettoet.create_train_parts.content.decoration.slidingWindow.SlidingWindowBlock;
 import com.tiestoettoet.create_train_parts.content.decoration.slidingWindow.SlidingWindowBlockEntity;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
@@ -49,14 +50,8 @@ public class SlidingWindowCTBehaviour extends ConnectedTextureBehaviour.Base {
         } catch (Exception e) {
             otherFacing = null; // Handle the case where the property is missing
         }
-        BlockEntity blockEntity = reader.getBlockEntity(pos);
-        SlidingWindowBlockEntity.SelectionMode mode = blockEntity instanceof SlidingWindowBlockEntity slidingWindowBlockEntity
-                ? slidingWindowBlockEntity.getMode()
-                : SlidingWindowBlockEntity.SelectionMode.UP;
-        BlockEntity otherBlockEntity = reader.getBlockEntity(otherPos);
-        SlidingWindowBlockEntity.SelectionMode otherMode = otherBlockEntity instanceof SlidingWindowBlockEntity slidingWindowBlockEntity
-                ? slidingWindowBlockEntity.getMode()
-                : SlidingWindowBlockEntity.SelectionMode.UP;
+        SlidingWindowBlockEntity.SelectionMode mode = modeOf(state, reader, pos);
+        SlidingWindowBlockEntity.SelectionMode otherMode = modeOf(other, reader, otherPos);
 //
 //        if (mode == SlidingWindowBlockEntity.SelectionMode.DOWN || mode == SlidingWindowBlockEntity.SelectionMode.UP) {
 //            int yLevel = pos.getY();
@@ -78,4 +73,17 @@ public class SlidingWindowCTBehaviour extends ConnectedTextureBehaviour.Base {
     }
 
 
+
+    /**
+     * The mode from the block state, which reaches the client together with the
+     * block update that redraws it; the block entity's copy can arrive a moment
+     * later, which left the texture a block update behind after a ctrl change.
+     */
+    private static SlidingWindowBlockEntity.SelectionMode modeOf(BlockState state, BlockAndTintGetter reader, BlockPos pos) {
+        if (state.hasProperty(SlidingWindowBlock.MODE))
+            return state.getValue(SlidingWindowBlock.MODE);
+        return reader.getBlockEntity(pos) instanceof SlidingWindowBlockEntity be
+                ? be.getMode()
+                : SlidingWindowBlockEntity.SelectionMode.UP;
+    }
 }

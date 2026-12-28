@@ -68,7 +68,8 @@ public class TrainStepRangeDisplay {
             if (includedBEs == null)
                 return list;
             for (TrainStepBlockEntity trainStepBlockEntity : includedBEs)
-                list.addAll(super.createSelection(trainStepBlockEntity));
+                if (trainStepBlockEntity.isVisible())
+                    list.addAll(super.createSelection(trainStepBlockEntity));
             return list;
         }
 
@@ -112,6 +113,9 @@ public class TrainStepRangeDisplay {
         if (blockEntity == null || blockEntity.isRemoved())
             return;
         if (!(blockEntity instanceof TrainStepBlockEntity trainStepBlockEntity))
+            return;
+        // open parts show no highlight
+        if (!trainStepBlockEntity.isVisible())
             return;
 
         boolean ctrl = AllKeys.ctrlDown();

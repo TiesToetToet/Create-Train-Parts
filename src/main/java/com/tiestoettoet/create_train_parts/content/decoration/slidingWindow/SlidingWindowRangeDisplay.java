@@ -69,7 +69,8 @@ public class SlidingWindowRangeDisplay {
             if (includedBEs == null)
                 return list;
             for (SlidingWindowBlockEntity slidingWindowBlockEntity : includedBEs)
-                list.addAll(super.createSelection(slidingWindowBlockEntity));
+                if (slidingWindowBlockEntity.isVisible())
+                    list.addAll(super.createSelection(slidingWindowBlockEntity));
             return list;
         }
 
@@ -113,6 +114,9 @@ public class SlidingWindowRangeDisplay {
         if (blockEntity == null || blockEntity.isRemoved())
             return;
         if (!(blockEntity instanceof SlidingWindowBlockEntity slidingWindowBlockEntity))
+            return;
+        // open parts show no highlight
+        if (!slidingWindowBlockEntity.isVisible())
             return;
 
         boolean ctrl = AllKeys.ctrlDown();
