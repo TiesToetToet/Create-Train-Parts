@@ -277,6 +277,16 @@ public class TrainStepBlock extends WrenchableHorizontalDirectionalBlock impleme
     }
 
     @Override
+    public BlockState updateAfterWrenched(BlockState newState, UseOnContext context) {
+        // Turned by a wrench, the neighbours re-check their connections, but this
+        // block would only on its next update: work out its own right away
+        BlockState updated = super.updateAfterWrenched(newState, context);
+        if (!(updated.getBlock() instanceof TrainStepBlock))
+            return updated;
+        return getState(updated, context.getClickedPos(), context.getLevel(), updated.getValue(FACING), "wrenched");
+    }
+
+    @Override
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos,
                                    boolean isMoving) {
         if (!(state.getBlock() instanceof TrainStepBlock))
