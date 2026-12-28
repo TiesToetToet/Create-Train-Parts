@@ -21,6 +21,7 @@ import com.tiestoettoet.create_train_parts.AllBlocks;
 import com.tiestoettoet.create_train_parts.CreateTrainParts;
 import com.tiestoettoet.create_train_parts.content.trains.accumulator.AccumulatorFeature;
 import com.tiestoettoet.create_train_parts.content.trains.catenary.CatenaryFeature;
+import com.tiestoettoet.create_train_parts.content.trains.turntable.TrackTurntableFeature;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import com.tterrag.registrate.util.entry.ItemEntry;
 import com.tterrag.registrate.util.entry.ItemProviderEntry;
@@ -322,7 +323,16 @@ public final class CreateTrainPartsStandardRecipeGen extends BaseRecipeProvider 
 			.define('C', com.simibubi.create.AllBlocks.COPPER_CASING.get())
 			.pattern(" P ")
 			.pattern("RCR")
-			.pattern(" P "));
+			.pattern(" P ")),
+
+	TRACK_TURNTABLE = create(TrackTurntableFeature.TRACK_TURNTABLE).returns(1)
+		.unlockedBy(com.simibubi.create.AllBlocks.RAILWAY_CASING::get)
+		.viaShaped(b -> b.define('T', com.simibubi.create.AllBlocks.TRACK.get())
+			.define('C', com.simibubi.create.AllBlocks.RAILWAY_CASING.get())
+			.define('S', com.simibubi.create.AllBlocks.SHAFT.get())
+			.pattern("T")
+			.pattern("C")
+			.pattern("S"));
 
 
 	/*

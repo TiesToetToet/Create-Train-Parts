@@ -193,9 +193,9 @@
       "faces": {
         "east": {
           "uv": [
-            14,
-            0,
             15,
+            0,
+            16,
             16
           ],
           "texture": "#edge_front"
@@ -216,9 +216,9 @@
       "faces": {
         "west": {
           "uv": [
-            1,
             0,
-            2,
+            0,
+            1,
             16
           ],
           "texture": "#edge_back"

@@ -67,7 +67,7 @@ SIDES = {
 # the copied block's front (east face) or back (west face), as Create's door
 # texture numbers them, left to right seen from outside.
 FACE_COLUMNS = {
-    "andesite_door": {7: 14, 8: 1},
+    "andesite_door": {7: 15, 8: 0},
 }
 
 
