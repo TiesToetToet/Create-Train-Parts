@@ -2,6 +2,7 @@ package com.tiestoettoet.create_train_parts;
 
 import com.tiestoettoet.create_train_parts.content.trains.speedSign.SpeedSignFeature;
 import com.tiestoettoet.create_train_parts.content.trains.catenary.CatenaryFeature;
+import com.tiestoettoet.create_train_parts.content.trains.turntable.TrackTurntableFeature;
 import com.tiestoettoet.create_train_parts.content.trains.accumulator.AccumulatorFeature;
 import com.tiestoettoet.create_train_parts.infrastructure.config.CTPClientConfig;
 import com.tiestoettoet.create_train_parts.infrastructure.config.CTPConfigScreen;
@@ -79,6 +80,7 @@ public class CreateTrainParts {
         AllBlockEntityTypes.register();
         AllBogeySizes.register();
         CatenaryFeature.register();
+        TrackTurntableFeature.register();
         AccumulatorFeature.register();
         modLoadingContext.registerConfig(ModConfig.Type.SERVER, CTPServerConfig.SPEC);
         modLoadingContext.registerConfig(ModConfig.Type.CLIENT, CTPClientConfig.SPEC);

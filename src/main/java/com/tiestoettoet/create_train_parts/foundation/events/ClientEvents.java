@@ -21,9 +21,11 @@ import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 public class ClientEvents {
 	@SubscribeEvent
     public static void onTick(ClientTickEvent event) {
-        // Fires for both START and END, only tick once
-        if (event.phase != TickEvent.Phase.END)
+        if (event.phase == TickEvent.Phase.START) {
+            com.tiestoettoet.create_train_parts.content.trains.turntable.TurntableHolds.clientPreTick();
+            com.tiestoettoet.create_train_parts.content.trains.turntable.TurntableRangeDisplay.tick();
             return;
+        }
 
         if (!isGameActive())
             return;
@@ -36,6 +38,7 @@ public class ClientEvents {
         WoodenGirderWrenchBehavior.tick();
         TrainSpeedometer.tick();
         com.tiestoettoet.create_train_parts.content.decoration.slidingDoor.CopycatDoorKeys.tick();
+        com.tiestoettoet.create_train_parts.content.trains.turntable.TurntableHolds.clientTick();
 
     }
 

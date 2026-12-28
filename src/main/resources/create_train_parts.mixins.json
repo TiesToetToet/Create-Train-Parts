@@ -20,7 +20,14 @@
     "CarriageContraptionMixin",
     "StationBlockEntityAccessor",
     "SlidingDoorBlockEntityAccessor",
-    "CarriageContraptionEntityMixin"
+    "CarriageContraptionEntityMixin",
+    "TrainAccessor",
+    "TrainMigrationAccessor",
+    "TrainReattachMixin",
+    "DimensionalCarriageEntityMixin",
+    "CarriageContraptionEntityTurntableMixin",
+    "CarriageBogeyTurntableMixin",
+    "EntityTurntableCollisionMixin"
   ],
   "client": [
     "BogeyStyleRendererAccessor",
