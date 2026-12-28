@@ -97,55 +97,32 @@ public abstract class ArmHelper<T extends Comparable<T>> implements IPlacementHe
 
     @Override
     public PlacementOffset getOffset(Player player, Level world, BlockState state, BlockPos pos, BlockHitResult ray) {
-//        List<Direction> directions = IPlacementHelper.orderedByDistance(pos, ray.getLocation(), dir -> dir.getAxis() == axisFunction.apply(state));
-        List<Direction> directions = IPlacementHelper.orderedByDistance(
-                pos,
-                ray.getLocation(),
-                dir -> {
-                    // Crossings only extend clockwise
-                    if (CrossingBlock.isCrossing(state))
-                        return dir == state.getValue(HORIZONTAL_FACING).getClockWise();
+        // An arm always runs clockwise of its crossing's facing, and its extenders share
+        // that facing, so the guide only ever extends that way: never back past the
+        // crossing, nor onto the wrong side of the arm.
+        Direction facing = state.getValue(HORIZONTAL_FACING);
+        Direction dir = facing.getClockWise();
 
-                    // Arm extenders extend along their axis like before
-                    return dir.getAxis() == axisFunction.apply(state);
-                });
+        int range = AllConfigs.server().equipment.placementAssistRange.get();
+        AttributeInstance reach = player.getAttribute(Attributes.BLOCK_INTERACTION_RANGE);
+        if (reach != null && reach.hasModifier(ExtendoGripItem.singleRangeAttributeModifier.id()))
+            range += 4;
 
-        for (Direction dir : directions) {
-            int range = AllConfigs.server().equipment.placementAssistRange.get();
-            AttributeInstance reach = player.getAttribute(Attributes.BLOCK_INTERACTION_RANGE);
-            if (reach != null && reach.hasModifier(ExtendoGripItem.singleRangeAttributeModifier.id()))
-                range += 4;
+        int arms = attachedArms(world, pos, dir, state);
+        if (arms >= range)
+            return PlacementOffset.fail();
 
-            //            int arms = attachedArms(world, pos, dir);
-            int arms = CrossingBlock.isCrossing(state)
-                    ? attachedArms(world, pos, dir, state)
-                    : attachedArms(world, pos, dir);
-            if (arms >= range)
-                continue;
+        BlockPos newPos = pos.relative(dir, arms + 1);
+        if (!world.getBlockState(newPos).canBeReplaced())
+            return PlacementOffset.fail();
 
-            BlockPos newPos = pos.relative(dir, arms + 1);
-            BlockState newState = world.getBlockState(newPos);
-
-
-            if (newState.canBeReplaced()) {
-                // Copy the FLIPPED property from the original state
-                Direction facing = state.getValue(HORIZONTAL_FACING);
-                boolean flipped = state.getValue(CrossingBlock.isCrossing(state)
-                        ? CrossingBlock.FLIPPED
-                        : ArmExtenderBlock.FLIPPED);
-
-                boolean barrier = state.getValue(CrossingBlock.isCrossing(state)
-                        ? CrossingBlock.BARRIER
-                        : ArmExtenderBlock.BARRIER);
-                return PlacementOffset.success(newPos, bState -> bState
-                        .setValue(HORIZONTAL_FACING, facing)
-                        .setValue(ArmExtenderBlock.FLIPPED, flipped)
-                        .setValue(ArmExtenderBlock.OPEN, true)
-                        .setValue(ArmExtenderBlock.BARRIER, barrier));
-            }
-
-        }
-
-        return PlacementOffset.fail();
+        boolean crossing = CrossingBlock.isCrossing(state);
+        boolean flipped = state.getValue(crossing ? CrossingBlock.FLIPPED : ArmExtenderBlock.FLIPPED);
+        boolean barrier = state.getValue(crossing ? CrossingBlock.BARRIER : ArmExtenderBlock.BARRIER);
+        return PlacementOffset.success(newPos, bState -> bState
+                .setValue(HORIZONTAL_FACING, facing)
+                .setValue(ArmExtenderBlock.FLIPPED, flipped)
+                .setValue(ArmExtenderBlock.OPEN, true)
+                .setValue(ArmExtenderBlock.BARRIER, barrier));
     }
 }
