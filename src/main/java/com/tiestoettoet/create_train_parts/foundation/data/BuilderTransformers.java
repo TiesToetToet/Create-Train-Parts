@@ -72,7 +72,6 @@ public class BuilderTransformers {
 
     public static <B extends TrainStepBlock, P> NonNullUnaryOperator<BlockBuilder<B, P>> trainStep(String type, Supplier<CTSpriteShiftEntry> ct, @Nullable Supplier<CTSpriteShiftEntry> ct2) {
         return b -> b.initialProperties(SharedProperties::stone)
-                .properties(p -> p.sound(SoundType.WOOD))
                 .transform(axeOrPickaxe())
                 .blockstate(new TrainStepGenerator(type)::generate)
 //                .addLayer(() -> RenderType::cutoutMipped)
@@ -98,7 +97,6 @@ public class BuilderTransformers {
 
     public static <B extends TrainSlideBlock, P>NonNullUnaryOperator<BlockBuilder<B, P>> trainSlide(String type, Supplier<CTSpriteShiftEntry> ct, @Nullable Supplier<CTSpriteShiftEntry> ct2) {
         return b -> b.initialProperties(SharedProperties::stone)
-                .properties(p -> p.sound(SoundType.WOOD))
                 .transform(axeOrPickaxe())
                 .blockstate(new TrainSlideGenerator(type)::generate)
 //                .addLayer(() -> RenderType::cutoutMipped)
@@ -121,7 +119,6 @@ public class BuilderTransformers {
 
     public static <B extends SlidingWindowBlock, P>NonNullUnaryOperator<BlockBuilder<B, P>> slidingWindow(String type, Supplier<CTSpriteShiftEntry> ct) {
         return b -> b.initialProperties(SharedProperties::stone)
-                .properties(p -> p.sound(SoundType.WOOD))
                 .transform(axeOrPickaxe())
                 .blockstate(new SlidingWindowGenerator(type)::generate)
                 .onRegister(connectedTextures(() -> new SlidingWindowCTBehaviour(ct.get())))
@@ -309,7 +306,6 @@ public class BuilderTransformers {
     public static <B extends BellowBlock, P>NonNullUnaryOperator<BlockBuilder<B, P>> bellow(BellowSize size) {
 		return b -> b.initialProperties(SharedProperties::softMetal)
 			.properties(p -> p.mapColor(MapColor.COLOR_GRAY))
-			.properties(p -> p.sound(SoundType.NETHERITE_BLOCK))
 			// The collision shape grows a passage on Sable sub-levels, and
 			// Minecraft only asks the block again for shapes that may change
 			.properties(p -> p.dynamicShape())

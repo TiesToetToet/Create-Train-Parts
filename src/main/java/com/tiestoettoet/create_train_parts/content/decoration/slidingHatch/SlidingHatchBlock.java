@@ -1,5 +1,6 @@
 package com.tiestoettoet.create_train_parts.content.decoration.slidingHatch;
 
+import com.tiestoettoet.create_train_parts.content.decoration.TrainPartRow;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -208,10 +209,16 @@ public class SlidingHatchBlock extends Block implements IBE<SlidingHatchBlockEnt
 	 * Opens or closes the hatch at {@code pos} and every hatch in its group.
 	 */
 	public void setOpen(Level level, BlockPos pos, boolean open, @Nullable Entity entity, int flags) {
+		boolean opened = false;
 		for (BlockPos member : collectGroup(level, pos)) {
 			BlockState state = level.getBlockState(member);
 			if (state.getValue(OPEN) == open)
 				continue;
+			// once for the group; closing sounds as each hatch comes to rest
+			if (open && !opened) {
+				opened = true;
+				TrainPartRow.playOpenSound(level, member);
+			}
 			BlockState changed = state.setValue(OPEN, open);
 			if (open)
 				changed = changed.setValue(VISIBLE, false);
