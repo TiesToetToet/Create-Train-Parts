@@ -49,11 +49,14 @@ public class TrackTurntableBlock extends KineticBlock implements IBE<TrackTurnta
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
 		BlockHitResult hitResult) {
-		if (!player.mayBuild() || player.isShiftKeyDown())
+		// a held block falls through to here too: only a truly empty hand counts
+		if (!player.getMainHandItem().isEmpty() || !player.mayBuild() || player.isShiftKeyDown())
 			return InteractionResult.PASS;
-		if (level.isClientSide)
-			return InteractionResult.SUCCESS;
-		withBlockEntityDo(level, pos, TrackTurntableBlockEntity::toggleActive);
+		TrackTurntableBlockEntity be = getBlockEntity(level, pos);
+		if (be == null || !be.canToggle())
+			return InteractionResult.PASS;
+		if (!level.isClientSide)
+			be.toggleActive();
 		return InteractionResult.SUCCESS;
 	}
 

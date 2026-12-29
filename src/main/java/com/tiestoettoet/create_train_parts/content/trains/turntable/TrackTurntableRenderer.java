@@ -18,7 +18,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.ColorResolver;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.RenderShape;
 import net.neoforged.neoforge.client.RenderTypeHelper;
@@ -74,11 +78,16 @@ public class TrackTurntableRenderer extends SafeBlockEntityRenderer<TrackTurntab
 
 	private static void renderPieces(TrackTurntableBlockEntity be, List<TrackTurntableBlockEntity.Piece> pieces,
 		BlockRenderDispatcher blocks, PoseStack ms, MultiBufferSource buffer) {
+		// the lifted blocks as they stood, so connected textures join among them
+		Map<BlockPos, BlockState> lifted = new HashMap<>();
+		for (TrackTurntableBlockEntity.Piece piece : pieces)
+			lifted.put(be.trackCenter().offset(piece.offset()), piece.state());
+		LiftedBlocks world = new LiftedBlocks(be.getLevel(), lifted);
 		for (TrackTurntableBlockEntity.Piece piece : pieces) {
 			ms.pushPose();
 			ms.translate(piece.offset().getX() - .5, piece.offset().getY(), piece.offset().getZ() - .5);
 			BlockPos from = be.trackCenter().offset(piece.offset());
-			renderBlock(blocks, piece.state(), be.getLevel(), from, ms, buffer,
+			renderBlock(blocks, piece.state(), be.getLevel(), world, from, ms, buffer,
 				LevelRenderer.getLightColor(be.getLevel(), from));
 			ms.popPose();
 		}
@@ -91,7 +100,7 @@ public class TrackTurntableRenderer extends SafeBlockEntityRenderer<TrackTurntab
 		SuperByteBuffer shaft = CachedBuffers.partialFacing(AllPartialModels.SHAFT_HALF, state, Direction.DOWN);
 		KineticBlockEntityRenderer.standardKineticRotationTransform(shaft, be, light)
 			.renderInto(ms, buffer.getBuffer(RenderType.solid()));
-		CachedBuffers.partial(AllPartialModels.BEARING_TOP, state)
+		CachedBuffers.partial(AllPartialModels.BEARING_TOP_WOODEN, state)
 			// as the track: still turned at an eighth
 			.rotateCentered((float) Math.toRadians(-be.getBearingAngle(partialTicks)), Direction.UP)
 			.light(light)
@@ -102,19 +111,20 @@ public class TrackTurntableRenderer extends SafeBlockEntityRenderer<TrackTurntab
 	 * Draws a lifted block tinted as where it was lifted from: grass and
 	 * leaves take their biome's colour, which a block drawn on its own lacks.
 	 */
-	private static void renderBlock(BlockRenderDispatcher blocks, BlockState state, Level level, BlockPos from,
-		PoseStack ms, MultiBufferSource buffer, int light) {
+	private static void renderBlock(BlockRenderDispatcher blocks, BlockState state, Level level,
+		BlockAndTintGetter lifted, BlockPos from, PoseStack ms, MultiBufferSource buffer, int light) {
 		if (state.getRenderShape() != RenderShape.MODEL) {
 			blocks.renderSingleBlock(state, ms, buffer, light, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
 			return;
 		}
 		BakedModel model = blocks.getBlockModel(state);
+		ModelData data = model.getModelData(lifted, from, state, ModelData.EMPTY);
 		int color = Minecraft.getInstance().getBlockColors().getColor(state, level, from, 0);
 		float r = (color >> 16 & 255) / 255f, g = (color >> 8 & 255) / 255f, b = (color & 255) / 255f;
-		for (RenderType type : model.getRenderTypes(state, RandomSource.create(42), ModelData.EMPTY))
+		for (RenderType type : model.getRenderTypes(state, RandomSource.create(42), data))
 			blocks.getModelRenderer().renderModel(ms.last(),
 				buffer.getBuffer(RenderTypeHelper.getEntityRenderType(type, false)), state, model, r, g, b, light,
-				OverlayTexture.NO_OVERLAY, ModelData.EMPTY, type);
+				OverlayTexture.NO_OVERLAY, data, type);
 	}
 
 	/** The marks of the stations, signals and observers lifted with it, on the turning track. */
@@ -170,6 +180,54 @@ public class TrackTurntableRenderer extends SafeBlockEntityRenderer<TrackTurntab
 		@Override
 		public int getMinBuildHeight() {
 			return level.getMinBuildHeight();
+		}
+
+	}
+
+	/**
+	 * The lifted blocks where they stood and nothing else, with the world's
+	 * light and tints: a lifted casing joins the casings lifted with it.
+	 */
+	private record LiftedBlocks(Level level, Map<BlockPos, BlockState> lifted) implements BlockAndTintGetter {
+
+		@Override
+		public BlockEntity getBlockEntity(BlockPos pos) {
+			return null;
+		}
+
+		@Override
+		public BlockState getBlockState(BlockPos pos) {
+			return lifted.getOrDefault(pos, Blocks.AIR.defaultBlockState());
+		}
+
+		@Override
+		public FluidState getFluidState(BlockPos pos) {
+			return getBlockState(pos).getFluidState();
+		}
+
+		@Override
+		public int getHeight() {
+			return level.getHeight();
+		}
+
+		@Override
+		public int getMinBuildHeight() {
+			return level.getMinBuildHeight();
+		}
+
+		@Override
+		public float getShade(Direction direction, boolean shade) {
+			return level.getShade(direction, shade);
+		}
+
+		@Override
+		public LevelLightEngine getLightEngine() {
+			return level.getLightEngine();
+		}
+
+		@Override
+		public int getBlockTint(BlockPos pos, ColorResolver resolver) {
+			return level.getBlockTint(pos, resolver);
 		}
 
 	}

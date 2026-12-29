@@ -48,6 +48,8 @@ import com.tiestoettoet.create_train_parts.foundation.utility.CreateTrainPartsLa
 import net.createmod.catnip.data.Couple;
 import net.createmod.catnip.math.VecHelper;
 import net.minecraft.ChatFormatting;
+import com.simibubi.create.foundation.item.TooltipHelper;
+import net.createmod.catnip.lang.FontHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -407,7 +409,7 @@ public class TrackTurntableBlockEntity extends KineticBlockEntity {
 			return;
 		float step = poweredStep();
 		if (returning) {
-			float target = returnTarget();
+			float target = returnGoal();
 			float speed = returnSpeed();
 			angle = Math.abs(target - angle) <= speed ? target : angle + Math.copySign(speed, target - angle);
 		} else if (step != 0) {
@@ -463,6 +465,21 @@ public class TrackTurntableBlockEntity extends KineticBlockEntity {
 		return -turned;
 	}
 
+	/**
+	 * The angle to turn back to from where it stands now: the return target, or
+	 * whole turns from it, whichever is nearest. Left spinning for rounds, it
+	 * turns back at most half a turn, not all of them.
+	 */
+	private float returnGoal() {
+		float target = returnTarget();
+		return target + 360 * Math.round((angle - target) / 360);
+	}
+
+	/** Back where it was made active: a whole number of turns, give or take a rounding. */
+	private boolean isHome() {
+		return Math.abs(returnTarget()) < 1e-3f;
+	}
+
 	/** How far the client may be off before it takes the server's angle: a tick or so apart is no reason to jump. */
 	private float resyncAngle() {
 		return Math.max(RESYNC_ANGLE, 2 * Math.abs(stepFor(getSpeed())));
@@ -475,7 +492,7 @@ public class TrackTurntableBlockEntity extends KineticBlockEntity {
 	/** Turns back to where it was made active, lifting the track first, then lets go. */
 	private void tickReturn() {
 		if (!turning) {
-			if (returnTarget() == 0) {
+			if (isHome()) {
 				returning = false;
 				restAngle = 0;
 				setChanged();
@@ -486,7 +503,7 @@ public class TrackTurntableBlockEntity extends KineticBlockEntity {
 			if (!turning)
 				return;
 		}
-		float target = returnTarget();
+		float target = returnGoal();
 		float speed = returnSpeed();
 		if (Math.abs(target - angle) <= speed) {
 			if (fits(target)) {
@@ -509,20 +526,35 @@ public class TrackTurntableBlockEntity extends KineticBlockEntity {
 	 * is where it turns back to; active, it is made inactive, turning back
 	 * there first.
 	 */
-	void toggleActive() {
-		if (returning)
-			return;
+	/** False if there is nothing to make active: no straight track on it, nor anything it carries. */
+	boolean toggleActive() {
+		if (!canToggle())
+			return false;
 		if (!active) {
 			active = true;
 			if (!turning)
 				restAngle = 0;
 		} else {
 			active = false;
-			if (turning || returnTarget() != 0)
+			if (turning || !isHome())
 				returning = true;
 		}
 		setChanged();
 		sendData();
+		return true;
+	}
+
+	/** Whether a click would make it active, or inactive. */
+	boolean canToggle() {
+		return !returning && (active || hasStructure());
+	}
+
+	/** Straight track on top, the structure it turns, or what it still carries at a stop. */
+	private boolean hasStructure() {
+		if (isCarrying() || turning)
+			return true;
+		BlockPos center = trackCenter();
+		return straightAxis(level.getBlockState(center)) != null && !hasCurves(center);
 	}
 
 	public boolean isActive() {
@@ -1351,10 +1383,10 @@ public class TrackTurntableBlockEntity extends KineticBlockEntity {
 		super.destroy();
 		if (level != null && !level.isClientSide) {
 			// broken while turned: all back where it was made active, at once
-			if (!turning && returnTarget() != 0)
+			if (!turning && !isHome())
 				tryStart();
 			if (turning) {
-				float target = returnTarget();
+				float target = returnGoal();
 				if (fits(target)) {
 					angle = target;
 					layDown();
@@ -1406,15 +1438,33 @@ public class TrackTurntableBlockEntity extends KineticBlockEntity {
 		return new AABB(worldPosition).inflate(radius == null ? MAX_RADIUS : radius.getValue() * 1.5 + 2);
 	}
 
+	/**
+	 * As the windmill bearing: inactive, with something to turn, a hint on how to
+	 * make it active shows even without goggles. Goggles show more besides.
+	 */
+	@Override
+	public boolean addToTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+		if (super.addToTooltip(tooltip, isPlayerSneaking))
+			return true;
+		if (isPlayerSneaking || active || !canToggle())
+			return false;
+		CreateTrainPartsLang.translate("hint.inactive_turntable.title")
+			.style(ChatFormatting.GOLD)
+			.forGoggles(tooltip);
+		for (Component line : TooltipHelper.cutTextComponent(
+			CreateTrainPartsLang.translateDirect("hint.inactive_turntable"), FontHelper.Palette.GRAY_AND_WHITE))
+			CreateTrainPartsLang.builder().add(line).forGoggles(tooltip);
+		return true;
+	}
+
 	@Override
 	public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
 		boolean added = super.addToGoggleTooltip(tooltip, isPlayerSneaking);
-		if (returning || !active) {
-			CreateTrainPartsLang.translate(returning ? "track_turntable.returning" : "track_turntable.inactive")
-				.style(ChatFormatting.GRAY)
-				.forGoggles(tooltip);
-			added = true;
-		}
+		CreateTrainPartsLang.translate(returning ? "track_turntable.returning"
+				: active ? "track_turntable.active" : "track_turntable.inactive")
+			.style(active && !returning ? ChatFormatting.GREEN : ChatFormatting.GRAY)
+			.forGoggles(tooltip);
+		added = true;
 		if (problem == null || turning)
 			return added;
 		CreateTrainPartsLang.translate(problem)

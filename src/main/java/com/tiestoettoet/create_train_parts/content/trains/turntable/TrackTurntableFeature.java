@@ -22,8 +22,8 @@ public class TrackTurntableFeature {
 	/** Stress per rpm it puts on its shaft. */
 	public static final double IMPACT = 4;
 
-	private static final ResourceLocation CREATE_BEARING_ITEM = ResourceLocation.fromNamespaceAndPath("create", "item/mechanical_bearing");
-	private static final ResourceLocation CREATE_BEARING = ResourceLocation.fromNamespaceAndPath("create", "block/mechanical_bearing");
+	private static final ResourceLocation WINDMILL_BEARING = ResourceLocation.fromNamespaceAndPath("create", "block/windmill_bearing");
+	private static final ResourceLocation WINDMILL_BEARING_ITEM = ResourceLocation.fromNamespaceAndPath("create", "item/windmill_bearing");
 
 	public static final BlockEntry<TrackTurntableBlock> TRACK_TURNTABLE = REGISTRATE
 		.block("track_turntable", TrackTurntableBlock::new)
@@ -31,13 +31,13 @@ public class TrackTurntableFeature {
 		.properties(p -> p.mapColor(MapColor.COLOR_GRAY)
 			.noOcclusion()
 			.sound(SoundType.NETHERITE_BLOCK))
-		// Create's turntable for now, until it has a model of its own
-		.blockstate((c, p) -> p.simpleBlock(c.get(), new ModelFile.UncheckedModelFile(CREATE_BEARING)))
+		// the windmill bearing's
+		.blockstate((c, p) -> p.simpleBlock(c.get(), new ModelFile.UncheckedModelFile(WINDMILL_BEARING)))
 		.transform(pickaxeOnly())
 		.onRegister(block -> BlockStressValues.IMPACTS.register(block, () -> IMPACT))
 		.lang("Turntable Bearing")
 		.item()
-		.model((c, p) -> p.getBuilder(c.getName()).parent(new ModelFile.UncheckedModelFile(CREATE_BEARING_ITEM)))
+		.model((c, p) -> p.getBuilder(c.getName()).parent(new ModelFile.UncheckedModelFile(WINDMILL_BEARING_ITEM)))
 		.build()
 		.register();
 
