@@ -3,6 +3,8 @@ package com.tiestoettoet.create_train_parts.infrastructure.ponder;
 import com.tiestoettoet.create_train_parts.AllBlocks;
 import com.tiestoettoet.create_train_parts.content.trains.accumulator.AccumulatorFeature;
 import com.tiestoettoet.create_train_parts.content.trains.catenary.CatenaryFeature;
+import com.tiestoettoet.create_train_parts.content.trains.turntable.TrackTurntableFeature;
+import com.tiestoettoet.create_train_parts.infrastructure.ponder.scenes.TurntableScenes;
 import com.tiestoettoet.create_train_parts.infrastructure.ponder.scenes.AccumulatorScenes;
 import com.tiestoettoet.create_train_parts.infrastructure.ponder.scenes.CatenaryScenes;
 import com.tiestoettoet.create_train_parts.infrastructure.ponder.scenes.BellowScenes;
@@ -59,6 +61,10 @@ public class AllCreateTrainPartsPonderScenes {
 
 		HELPER.forComponents(CatenaryFeature.PANTOGRAPH, CatenaryFeature.WOODEN_PANTOGRAPH, AccumulatorFeature.TRAIN_ACCUMULATOR)
 			.addStoryBoard("catenary/overhead_wire", CatenaryScenes::overheadWire);
+
+		HELPER.forComponents(TrackTurntableFeature.TRACK_TURNTABLE)
+			.addStoryBoard("turntable/turntable_90", TurntableScenes::turntable)
+			.addStoryBoard("turntable/turntable_45", TurntableScenes::turntable45);
 
 		// alongside Create's "Assembling Trains", on the Train Station
 		helper.forComponents(ResourceLocation.fromNamespaceAndPath("create", "track_station"))
