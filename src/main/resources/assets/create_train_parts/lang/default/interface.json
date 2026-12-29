@@ -94,6 +94,9 @@
   "create_train_parts.track_turntable.stops": "Stops",
   "create_train_parts.track_turntable.stops.quarter": "Every quarter turn",
   "create_train_parts.track_turntable.stops.eighth": "Every eighth turn, onto diagonal track",
-  "create_train_parts.track_turntable.inactive": "Inactive: right-click with an empty hand to make it active",
-  "create_train_parts.track_turntable.returning": "Turning back to where it was made active"
+  "create_train_parts.track_turntable.active": "Active",
+  "create_train_parts.track_turntable.inactive": "Inactive",
+  "create_train_parts.track_turntable.returning": "Turning back to where it was made active",
+  "create_train_parts.hint.inactive_turntable.title": "Inactive Turntable Bearing",
+  "create_train_parts.hint.inactive_turntable": "_Right-click_ the bearing with an _empty hand_ to make it _active_, so it turns the track on it and what is glued to it."
 }
