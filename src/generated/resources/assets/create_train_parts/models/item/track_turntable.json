@@ -1,3 +1,3 @@
 {
-  "parent": "create:item/windmill_bearing"
+  "parent": "create_train_parts:block/turntable/item"
 }

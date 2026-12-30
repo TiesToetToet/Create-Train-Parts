@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "create:block/windmill_bearing"
+      "model": "create_train_parts:block/turntable/block"
     }
   }
 }
