@@ -100,5 +100,8 @@
   "create_train_parts.track_turntable.inactive": "Inactive",
   "create_train_parts.track_turntable.returning": "Turning back to where it was made active",
   "create_train_parts.hint.inactive_turntable.title": "Inactive Turntable Bearing",
-  "create_train_parts.hint.inactive_turntable": "_Right-click_ the bearing with an _empty hand_ to make it _active_, so it turns the track on it and what is glued to it."
+  "create_train_parts.hint.inactive_turntable": "_Right-click_ the bearing with an _empty hand_ to make it _active_, so it turns the track on it and what is glued to it.",
+  "create_train_parts.creative.section.track_and_trackside": "Track & Trackside",
+  "create_train_parts.creative.section.in_and_on_the_train": "In & On the Train",
+  "create_train_parts.creative.section.electrification": "Electrification"
 }

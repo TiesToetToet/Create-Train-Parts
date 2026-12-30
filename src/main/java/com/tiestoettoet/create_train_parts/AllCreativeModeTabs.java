@@ -79,6 +79,8 @@ public class AllCreativeModeTabs {
 
         private static Predicate<Item> makeExclusionPredicate() {
             Set<Item> exclusions = new ReferenceOpenHashSet<>();
+            // not in the tab
+            exclusions.add(AllBlocks.JACOBS_BOGEY.asItem());
             return exclusions::contains;
         }
 
@@ -152,7 +154,7 @@ public class AllCreativeModeTabs {
                 "copycat_door", "copycat_folding_door",
                 // between and under carriages
                 "bellow_1x2", "bellow_2x2", "bellow_2x3", "bellow_3x2", "bellow_3x3", "bellow_",
-                "jacobs_bogey", "track_turntable",
+                "track_turntable",
                 // by the track
                 "crossing", "arm_extender", "pole",
                 "sign_pole", "speed_sign",
