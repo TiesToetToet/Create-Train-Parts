@@ -17,6 +17,9 @@ import net.minecraft.network.chat.Component;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 import com.simibubi.create.infrastructure.config.CTrains;
 import com.tiestoettoet.create_train_parts.CreateTrainParts;
+import com.tiestoettoet.create_train_parts.compat.loconautics.LoconauticsSpeedometer;
+import com.tiestoettoet.create_train_parts.compat.sable.SableCompat;
+import net.neoforged.fml.ModList;
 import com.tiestoettoet.create_train_parts.content.trains.catenary.ElectricTrain;
 import com.tiestoettoet.create_train_parts.infrastructure.config.CTPClientConfig;
 import com.tiestoettoet.create_train_parts.infrastructure.config.CTPServerConfig;
@@ -81,6 +84,12 @@ public class TrainSpeedometer {
 
 	private enum Power { NONE, FUEL, ELECTRIC, BATTERY, NO_WIRE }
 
+	private static final boolean LOCONAUTICS = ModList.get().isLoaded(SableCompat.LOCONAUTICS);
+	/** Driving a Loconautics train from its Analog Controller, rather than Create's controls. */
+	private static boolean analog;
+	/** The top of the scale while driving a Loconautics train: its own top speed counts too. */
+	private static int analogMax;
+
 	private static final Component NO_WIRE = Component.translatable("create_train_parts.train.no_wire");
 	private static final Component BATTERY_EMPTY = Component.translatable("create_train_parts.train.battery_empty");
 
@@ -91,6 +100,9 @@ public class TrainSpeedometer {
 
 	public static void tick() {
 		Train train = train();
+		analog = train == null && tickAnalog();
+		if (analog)
+			return;
 		if (train == null) {
 			needle.setValue(0);
 			return;
@@ -128,6 +140,25 @@ public class TrainSpeedometer {
 
 		needle.chase(Math.abs(train.speed) * 20 * KMH, .4f, Chaser.EXP);
 		needle.tickChaser();
+	}
+
+	/**
+	 * A Loconautics train driven from its Analog Controller: the same dial, its
+	 * red past the train's own top speed. It runs on neither fuel nor a wire.
+	 */
+	private static boolean tickAnalog() {
+		double[] driven = LOCONAUTICS ? LoconauticsSpeedometer.driven() : null;
+		if (driven == null)
+			return false;
+		power = Power.NONE;
+		battery = null;
+		charge.setValue(0);
+		float top = (float) driven[1] * 20 * KMH;
+		topSpeed = top > 0 ? top : Float.MAX_VALUE;
+		analogMax = Math.max(dialMax(), top > 0 ? (int) Math.ceil(top / 20) * 20 : 0);
+		needle.chase(Math.abs(driven[0]) * 20 * KMH, .4f, Chaser.EXP);
+		needle.tickChaser();
+		return true;
 	}
 
 	private static Train train() {
@@ -205,13 +236,15 @@ public class TrainSpeedometer {
 		Minecraft mc = Minecraft.getInstance();
 		if (!CTPClientConfig.SHOW_SPEEDOMETER.get() || mc.options.hideGui || mc.player == null || mc.gameMode.getPlayerMode() == GameType.SPECTATOR)
 			return;
-		if (!GogglesItem.isWearingGoggles(mc.player) || ControlsHandler.getControlsPos() == null || train() == null)
+		if (!GogglesItem.isWearingGoggles(mc.player))
+			return;
+		if (!analog && (ControlsHandler.getControlsPos() == null || train() == null))
 			return;
 
 		float partialTicks = deltaTracker.getGameTimeDeltaPartialTick(false);
 		Font font = mc.font;
 		PoseStack ms = graphics.pose();
-		int max = dialMax();
+		int max = analog ? analogMax : dialMax();
 		// right of the hotbar, resting on the bottom of the screen
 		int x = graphics.guiWidth() / 2 + 91 + 6;
 		int y = graphics.guiHeight() - SIZE - 1;
