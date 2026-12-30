@@ -22,8 +22,9 @@ public class TrackTurntableFeature {
 	/** Stress per rpm it puts on its shaft. */
 	public static final double IMPACT = 4;
 
-	private static final ResourceLocation WINDMILL_BEARING = ResourceLocation.fromNamespaceAndPath("create", "block/windmill_bearing");
-	private static final ResourceLocation WINDMILL_BEARING_ITEM = ResourceLocation.fromNamespaceAndPath("create", "item/windmill_bearing");
+	/** Its own models and textures, in block/turntable: the clockwork bearing's to start from. */
+	private static final ResourceLocation MODEL = CreateTrainParts.asResource("block/turntable/block");
+	private static final ResourceLocation ITEM_MODEL = CreateTrainParts.asResource("block/turntable/item");
 
 	public static final BlockEntry<TrackTurntableBlock> TRACK_TURNTABLE = REGISTRATE
 		.block("track_turntable", TrackTurntableBlock::new)
@@ -31,13 +32,12 @@ public class TrackTurntableFeature {
 		.properties(p -> p.mapColor(MapColor.COLOR_GRAY)
 			.noOcclusion()
 			.sound(SoundType.NETHERITE_BLOCK))
-		// the windmill bearing's
-		.blockstate((c, p) -> p.simpleBlock(c.get(), new ModelFile.UncheckedModelFile(WINDMILL_BEARING)))
+		.blockstate((c, p) -> p.simpleBlock(c.get(), new ModelFile.UncheckedModelFile(MODEL)))
 		.transform(pickaxeOnly())
 		.onRegister(block -> BlockStressValues.IMPACTS.register(block, () -> IMPACT))
 		.lang("Turntable Bearing")
 		.item()
-		.model((c, p) -> p.getBuilder(c.getName()).parent(new ModelFile.UncheckedModelFile(WINDMILL_BEARING_ITEM)))
+		.model((c, p) -> p.getBuilder(c.getName()).parent(new ModelFile.UncheckedModelFile(ITEM_MODEL)))
 		.build()
 		.register();
 

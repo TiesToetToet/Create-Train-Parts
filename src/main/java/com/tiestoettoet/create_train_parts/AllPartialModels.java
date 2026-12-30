@@ -116,6 +116,9 @@ public class AllPartialModels {
 	public static final PartialModel WOODEN_PANTOGRAPH_HEAD_HORN_LEFT = block("catenary/wooden_pantograph_head_horn_left");
 	public static final PartialModel WOODEN_PANTOGRAPH_HEAD_HORN_RIGHT = block("catenary/wooden_pantograph_head_horn_right");
 
+	/** The Turntable Bearing's top, which turns with it. */
+	public static final PartialModel TURNTABLE_TOP = block("turntable/top");
+
     static {
         putTrainStep("train_step_andesite");
         putTrainStep("train_step_brass");

@@ -100,7 +100,7 @@ public class TrackTurntableRenderer extends SafeBlockEntityRenderer<TrackTurntab
 		SuperByteBuffer shaft = CachedBuffers.partialFacing(AllPartialModels.SHAFT_HALF, state, Direction.DOWN);
 		KineticBlockEntityRenderer.standardKineticRotationTransform(shaft, be, light)
 			.renderInto(ms, buffer.getBuffer(RenderType.solid()));
-		CachedBuffers.partial(AllPartialModels.BEARING_TOP_WOODEN, state)
+		CachedBuffers.partial(com.tiestoettoet.create_train_parts.AllPartialModels.TURNTABLE_TOP, state)
 			// as the track: still turned at an eighth
 			.rotateCentered((float) Math.toRadians(-be.getBearingAngle(partialTicks)), Direction.UP)
 			.light(light)
