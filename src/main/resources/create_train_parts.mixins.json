@@ -27,7 +27,8 @@
     "DimensionalCarriageEntityMixin",
     "CarriageContraptionEntityTurntableMixin",
     "CarriageBogeyTurntableMixin",
-    "EntityTurntableCollisionMixin"
+    "EntityTurntableCollisionMixin",
+    "CreativeModeTabMixin"
   ],
   "client": [
     "BogeyStyleRendererAccessor",
@@ -37,7 +38,8 @@
     "ElectricTrainSoundsMixin",
     "ElectricTrainParticlesMixin",
     "AssemblyScreenMixin",
-    "compat.moderntrainparts.PantographRendererMixin"
+    "compat.moderntrainparts.PantographRendererMixin",
+    "CreativeModeInventoryScreenMixin"
   ],
   "server": [],
   "injectors": {
