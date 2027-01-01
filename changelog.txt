@@ -1,0 +1,26 @@
+Create Train Parts 0.8.0 for Minecraft 1.21.1 (NeoForge)
+
+New
+- Turntable Bearing: turns the straight track on top of it, with any train standing on it, by quarter turns, or by eighth turns onto diagonal track. Right-click it with an empty hand to make it active. Blocks glued to it turn along, and a Sequenced Gearshift sets the angle. Comes with a recipe and two ponders.
+- Copycat sliding doors and copycat folding doors.
+- Click a pantograph with a wrench to widen its head to two blocks: it stands higher and reaches a wire further to the side.
+- Placement guide for sliding windows: hold a window while looking at one of the same kind to place the next one beside it.
+- Ctrl now also selects groups of copycat steps and windows, and highlights the train steps a mode change applies to.
+- Train parts sound like their material, and steps, slides, windows and hatches make a sound when they start to open.
+- The creative tab is grouped under three banners: Track & Trackside, In & On the Train, and Electrification.
+- Translations: every string is now translated into Simplified Chinese, Japanese and Russian, and Brazilian Portuguese, German, Spanish, French, Korean, Traditional Chinese and Dutch are new.
+
+Compatibility
+- Create: Electro Energetics: a train assembled as electric with its pantographs also runs under that mod's wires.
+- Sable physics trains, such as Loconautics': bellows between them have collision, and the Turntable Bearing can turn them.
+- Loconautics: the train speedometer shows while driving from an Analog Controller.
+
+Fixes
+- Trains with bellows no longer fail to disassemble and drop their blocks.
+- Carriages behind bellows can go through portals again.
+- Jacobs bogie frames stay in place on a turning turntable.
+- A carriage standing on a single Jacobs bogie can no longer be assembled with a carriage behind it, which would have been joined without a visible coupling.
+- The modern catenary connector's brace on girders shows the girder texture instead of a black box.
+- The crossing arm placement guide no longer places extenders on the far side of the crossing.
+- Wrenched train steps and slides reconnect right away, window joins redraw after a mode change, and the wrench highlight is hidden on open parts.
+- The mod no longer writes to the log.
