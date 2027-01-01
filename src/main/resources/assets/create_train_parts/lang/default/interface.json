@@ -15,6 +15,7 @@
   "create_train_parts.bogey.size.small": "Standard",
   "create_train_parts.bogey.size.large": "Large",
   "create_train_parts.bogey.size.jacobs": "Jacobs",
+  "create_train_parts.train_assembly.jacobs_single_bogey": "Carriage %1$s stands on one shared Jacobs bogey, so it cannot couple to another carriage",
   "create_train_parts.catenary.first": "Wire attached: click another connector",
   "create_train_parts.catenary.first_cable": "Cable attached: click a connector or generator",
   "create_train_parts.catenary.linked": "Wire hung",

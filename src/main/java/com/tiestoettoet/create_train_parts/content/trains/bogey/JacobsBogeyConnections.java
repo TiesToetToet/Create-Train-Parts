@@ -7,7 +7,9 @@ import java.util.Map;
 import com.simibubi.create.CreateClient;
 import com.simibubi.create.content.trains.entity.Carriage;
 import com.simibubi.create.content.trains.entity.CarriageBogey;
+import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.content.trains.entity.Train;
+import com.tiestoettoet.create_train_parts.content.trains.turntable.TurntableHolds;
 import com.tiestoettoet.create_train_parts.foundation.mixin.CarriageBogeyAccessor;
 
 import net.minecraft.util.Mth;
@@ -48,19 +50,13 @@ public final class JacobsBogeyConnections {
 				});
 			}
 
-			for (int i = 0; i < carriages.size() - 1; i++) {
+			boolean[] joined = JacobsBogey.joinedCouplings(carriages, train.carriageSpacing);
+			for (int i = 0; i < joined.length; i++) {
+				if (!joined[i])
+					continue;
 				CarriageBogey front = carriages.get(i).trailingBogey();
 				CarriageBogey back = carriages.get(i + 1).leadingBogey();
-				if (!JacobsBogey.isJacobs(front) || !JacobsBogey.isJacobs(back))
-					continue;
-				// A carriage on a single bogey could otherwise join on both ends
-				if (JacobsBogey.read(front.bogeyData) != null || JacobsBogey.read(back.bogeyData) != null)
-					continue;
-				// The spacing runs between the two bogeys, which each sit under
-				// their carriage's last block, so the gap is one block less
 				int gap = train.carriageSpacing.get(i) - 1;
-				if (gap > JacobsBogey.MAX_GAP)
-					continue;
 				join(front, back, gap == JacobsBogey.MAX_GAP, previous);
 			}
 		}
@@ -93,7 +89,10 @@ public final class JacobsBogeyConnections {
 	 * the bogey's own frame, the one its renderer draws in.
 	 */
 	private static JacobsBogey.Placement placement(CarriageBogey bogey, Vec3 toCoupling, Vec3 toPair) {
-		float yaw = ((CarriageBogeyAccessor) bogey).createTrainParts$getYaw().getValue() * Mth.DEG_TO_RAD;
+		// On a turning turntable the bogey is turned with its carriage while the
+		// track, and so its anchor, stays where it was: work in the track's frame
+		float yaw = (((CarriageBogeyAccessor) bogey).createTrainParts$getYaw().getValue() + turntableTurn(bogey))
+			* Mth.DEG_TO_RAD;
 		Vec3 length = new Vec3(0, 0, 1).yRot(yaw);
 		Vec3 across = new Vec3(1, 0, 0).yRot(yaw);
 		float turn = (float) Math.toDegrees(Math.atan2(toPair.dot(across), toPair.dot(length)));
@@ -104,5 +103,10 @@ public final class JacobsBogeyConnections {
 		else if (turn < -90)
 			turn += 180;
 		return new JacobsBogey.Placement((float) toCoupling.dot(length), (float) toCoupling.dot(across), turn);
+	}
+
+	private static float turntableTurn(CarriageBogey bogey) {
+		CarriageContraptionEntity entity = bogey.carriage == null ? null : bogey.carriage.anyAvailableEntity();
+		return entity == null ? 0 : TurntableHolds.bogeyTurn(entity);
 	}
 }
