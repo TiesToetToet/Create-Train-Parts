@@ -348,10 +348,6 @@ public class TrackTurntableBlockEntity extends KineticBlockEntity {
 		// sequenced gearshift turning it a little past or short of one means
 		float nearest = nearestStop(angle);
 		boolean nearestFits = powered || fits(nearest);
-		if (!powered && !nearestFits && nearest != skippedStop) {
-			skippedStop = nearest;
-			CreateTrainParts.LOGGER.info("Track turntable at {} can't stop at {}: {}", worldPosition, nearest, whyNot);
-		}
 		if (!powered && nearestFits) {
 			if (Math.abs(nearest - angle) <= finishing) {
 				angle = nearest;
@@ -384,8 +380,6 @@ public class TrackTurntableBlockEntity extends KineticBlockEntity {
 			finish();
 			return;
 		}
-		if (!powered && passesStop && stop != skippedStop)
-			CreateTrainParts.LOGGER.info("Track turntable at {} can't stop at {}: {}", worldPosition, stop, whyNot);
 		angle = next;
 		for (UUID train : heldTrains)
 			TurntableHolds.setAngle(false, train, angle);
@@ -567,7 +561,7 @@ public class TrackTurntableBlockEntity extends KineticBlockEntity {
 	 * False, with the problem set, if something there can't be turned.
 	 */
 	private boolean collectGlued(BlockPos center, Set<BlockPos> line, List<Piece> found, Set<SuperGlueEntity> glue,
-		List<BlockPos> others, @Nullable String lastProblemBlock) {
+		List<BlockPos> others) {
 		// glue on any of the track, or on the turntable itself, counts
 		Set<BlockPos> reached = new HashSet<>(line);
 		reached.add(TABLE);
@@ -612,9 +606,6 @@ public class TrackTurntableBlockEntity extends KineticBlockEntity {
 					continue;
 				}
 				if (!canLift(state, pos)) {
-					if (!state.getBlock().getDescriptionId().equals(lastProblemBlock))
-						CreateTrainParts.LOGGER.info("Track turntable at {} can't move {} at {}", worldPosition,
-							state, pos);
 					problemBlock = state.getBlock().getDescriptionId();
 					setProblem("track_turntable.unmovable");
 					return false;
@@ -629,7 +620,6 @@ public class TrackTurntableBlockEntity extends KineticBlockEntity {
 	/** Lifts the track and the train on it, if there is track and no train is in the way. */
 	private void tryStart() {
 		problem = null;
-		String lastProblemBlock = problemBlock;
 		problemBlock = null;
 		BlockPos center = trackCenter();
 		BlockState centerState = level.getBlockState(center);
@@ -670,7 +660,7 @@ public class TrackTurntableBlockEntity extends KineticBlockEntity {
 		// what is already carried, held at an eighth turn, is all that goes with it
 		if (!isCarrying())
 			carriedAngle = 0;
-		if (!isCarrying() && !collectGlued(center, line, found, glue, others, lastProblemBlock))
+		if (!isCarrying() && !collectGlued(center, line, found, glue, others))
 			return;
 
 		// trains wholly on it go round with it; one only partly on it, or moving, holds it up
@@ -733,15 +723,12 @@ public class TrackTurntableBlockEntity extends KineticBlockEntity {
 		liftOthers(center, others);
 		liftStanding(center);
 		findFollowers(center);
-		CreateTrainParts.LOGGER.info("Track turntable at {} lifted {} track and {} glued blocks, with {} glue",
-			worldPosition, pieces.size(), carried.size(), glue.size());
 		for (SuperGlueEntity entity : glue) {
 			liftedGlue.add(entity.getBoundingBox());
 			entity.discard();
 		}
 
 		turning = true;
-		skippedStop = Float.NaN;
 		angle = prevAngle = 0;
 		lastStep = stepFor(getSpeed());
 		forceAngle = true;
@@ -786,16 +773,10 @@ public class TrackTurntableBlockEntity extends KineticBlockEntity {
 		return true;
 	}
 
-	/** What kept it from stopping, for the log. */
-	private String whyNot = "";
-	/** The last stop it went past for want of room, so it is logged once. */
-	private float skippedStop = Float.NaN;
 
 	/** Whether a block can go here: nothing there, or something it may break out of the way. */
 	private boolean isFree(BlockPos pos) {
 		boolean free = level.isLoaded(pos) && (level.getBlockState(pos).canBeReplaced() || canBreak(pos));
-		if (!free)
-			whyNot = level.getBlockState(pos) + " at " + pos;
 		return free;
 	}
 
@@ -835,7 +816,6 @@ public class TrackTurntableBlockEntity extends KineticBlockEntity {
 			for (TrainMigration migration : ((TrainAccessor) train).createTrainParts$getMigratingPoints()) {
 				Vec3 offset = ((TrainMigrationAccessor) migration).createTrainParts$getFallback().subtract(pivot);
 				if (Math.sqrt(offset.x * offset.x + offset.z * offset.z) > reach + .01) {
-					whyNot = "train " + train.name.getString() + " too long for the track";
 					return false;
 				}
 			}
@@ -1055,8 +1035,6 @@ public class TrackTurntableBlockEntity extends KineticBlockEntity {
 			BlockPos from = center.offset(piece.offset());
 			BlockPos pos = BlockPos.containing(TurntableHolds.rotate(Vec3.atCenterOf(from), pivot, turned));
 			if (taken.contains(pos) || !isEmpty(pos)) {
-				CreateTrainParts.LOGGER.info("Track turntable at {} has no room to put {} down at {}", worldPosition,
-					block.getName().getString(), pos);
 				continue;
 			}
 			BlockPos target = from.offset(NbtUtils.readBlockPos(data.getCompound("TargetTrack")));
@@ -1089,8 +1067,6 @@ public class TrackTurntableBlockEntity extends KineticBlockEntity {
 			standing.put(piece.offset(), pos);
 			collisionCache = null;
 			taken.add(pos);
-			CreateTrainParts.LOGGER.info("Track turntable at {} put {} down at {}, aimed at {}", worldPosition,
-				block.getName().getString(), pos, aim);
 		}
 	}
 
@@ -1198,8 +1174,6 @@ public class TrackTurntableBlockEntity extends KineticBlockEntity {
 			be.setChanged();
 			if (be instanceof com.simibubi.create.foundation.blockEntity.SmartBlockEntity smart)
 				smart.sendData();
-			CreateTrainParts.LOGGER.info("Track turntable at {} aimed {} at {} again, at {}", worldPosition,
-				be.getBlockState().getBlock().getName().getString(), pos, aim);
 		}
 		followers.clear();
 	}
@@ -1251,9 +1225,6 @@ public class TrackTurntableBlockEntity extends KineticBlockEntity {
 			boolean ready = train == null || train.graph != null || fitsGraph(train);
 			if (!ready && settleTicks < MAX_SETTLE_TICKS)
 				continue;
-			if (!ready)
-				CreateTrainParts.LOGGER.warn("Track turntable at {} found no track for train {} after turning",
-					worldPosition, train.name.getString());
 			TurntableHolds.release(false, id, 0);
 			iterator.remove();
 		}
@@ -1313,11 +1284,6 @@ public class TrackTurntableBlockEntity extends KineticBlockEntity {
 		tag.putInt("z", pos.getZ());
 		be.load(tag);
 		transform.apply(be);
-		TrackTargetingBehaviour<?> target = BlockEntityBehaviour.get(be, TrackTargetingBehaviour.TYPE);
-		if (target != null)
-			CreateTrainParts.LOGGER.info("Track turntable at {} turned {} to {}, aimed at {}, which is {}track",
-				worldPosition, state.getBlock().getName().getString(), pos, target.getGlobalPosition(),
-				target.hasValidTrack() ? "" : "not ");
 	}
 
 	/** Glue lies on block edges; turning it a quarter turn about a block's middle keeps it there. */

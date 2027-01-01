@@ -98,7 +98,6 @@ public class ModelOutline {
 				shapes.merge(key, box, Shapes::or);
 			}
 		} catch (Exception e) {
-			CreateTrainParts.LOGGER.warn("Could not read the outline of {}", model, e);
 			return List.of();
 		}
 
