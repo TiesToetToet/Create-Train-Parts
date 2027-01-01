@@ -6,7 +6,10 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.simibubi.create.content.trains.bogey.AbstractBogeyBlock;
 import com.simibubi.create.content.trains.station.StationBlockEntity;
 import com.simibubi.create.content.trains.track.ITrackBlock;
+import com.tiestoettoet.create_train_parts.content.trains.bogey.JacobsBogey;
 import com.tiestoettoet.create_train_parts.content.trains.bogey.JacobsBogeyBlock;
+import com.simibubi.create.content.contraptions.AssemblyException;
+import com.simibubi.create.content.trains.entity.Carriage;
 import com.tiestoettoet.create_train_parts.content.trains.catenary.ElectricContraption;
 import com.tiestoettoet.create_train_parts.content.trains.catenary.ElectricStation;
 import com.tiestoettoet.create_train_parts.content.trains.catenary.ElectricTrain;
@@ -123,6 +126,31 @@ public abstract class StationBlockEntityMixin implements ElectricStation {
 		((ElectricTrain) train).createTrainParts$setElectricOnly(createTrainParts$electricRequested);
 		((ElectricTrain) train).createTrainParts$battery().takeFrom(createTrainParts$assembledBattery);
 		return train;
+	}
+
+	@Shadow(remap = false)
+	private void exception(AssemblyException exception, int carriage) {
+		throw new AssertionError();
+	}
+
+	/**
+	 * A carriage on a single Jacobs bogey joined to the carriage ahead has no
+	 * coupling left for one behind it, nor the other way around, so such a
+	 * train is refused before its blocks are taken out of the world.
+	 */
+	@Inject(method = "assemble", remap = false, cancellable = true, at = @At(value = "INVOKE", ordinal = 0, remap = false,
+		target = "Lcom/simibubi/create/content/trains/entity/CarriageContraption;removeBlocksFromWorld(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V"))
+	private void createTrainParts$refundCarriageWithoutCoupling(java.util.UUID playerUUID, CallbackInfo ci,
+		@Local(name = "carriages") java.util.List<Carriage> carriages,
+		@Local(name = "spacing") java.util.List<Integer> spacing) {
+		int carriage = JacobsBogey.carriageWithoutCoupling(carriages, spacing);
+		if (carriage < 0)
+			return;
+		exception(new AssemblyException(Component.translatable("create_train_parts.train_assembly.jacobs_single_bogey",
+			carriage + 1)), carriage + 1);
+		createTrainParts$electricRequested = false;
+		createTrainParts$assembledBattery = new com.tiestoettoet.create_train_parts.content.trains.accumulator.TrainBattery();
+		ci.cancel();
 	}
 
 	/** The request is for one assembly only, whether it worked or not. */

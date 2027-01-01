@@ -256,6 +256,7 @@
   "create_train_parts.track_turntable.unmovable": "A block on it can't be moved",
   "create_train_parts.train.battery_empty": "Accumulators empty: an electric train can't drive here",
   "create_train_parts.train.no_wire": "No live wire: an electric train can't drive here",
+  "create_train_parts.train_assembly.jacobs_single_bogey": "Carriage %1$s stands on one shared Jacobs bogey, so it cannot couple to another carriage",
   "create_train_parts.train_step.mode": "Slide mode",
   "crossing.mode.barrier": "Barrier",
   "crossing.mode.no_barrier": "Normal",

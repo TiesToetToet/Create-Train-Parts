@@ -1,7 +1,10 @@
 package com.tiestoettoet.create_train_parts.content.trains.bogey;
 
+import java.util.List;
+
 import javax.annotation.Nullable;
 
+import com.simibubi.create.content.trains.entity.Carriage;
 import com.simibubi.create.content.trains.entity.CarriageBogey;
 import com.tiestoettoet.create_train_parts.AllBogeySizes;
 
@@ -105,6 +108,48 @@ public final class JacobsBogey {
 		public Placement at(float partialTicks) {
 			return previous.lerp(placement, partialTicks);
 		}
+	}
+
+	/**
+	 * Which couplings join into a Jacobs bogie: entry {@code i} is the one
+	 * between carriages {@code i} and {@code i + 1}. Both bogeys at a coupling
+	 * have to be Jacobs bogeys, at most {@link #MAX_GAP} blocks apart. A carriage
+	 * on a single bogey joins the carriage ahead if it can, and then not the one
+	 * behind as well.
+	 *
+	 * @param spacing the train's carriage spacing, bogey to bogey
+	 */
+	public static boolean[] joinedCouplings(List<Carriage> carriages, List<Integer> spacing) {
+		boolean[] joined = new boolean[Math.max(0, carriages.size() - 1)];
+		for (int i = 0; i < joined.length; i++) {
+			Carriage carriage = carriages.get(i);
+			if (!isJacobs(carriage.trailingBogey()) || !isJacobs(carriages.get(i + 1).leadingBogey()))
+				continue;
+			if (i > 0 && joined[i - 1] && !carriage.isOnTwoBogeys())
+				continue;
+			// The spacing runs between the two bogeys, which each sit under
+			// their carriage's last block, so the gap is one block less
+			if (spacing.get(i) - 1 > MAX_GAP)
+				continue;
+			joined[i] = true;
+		}
+		return joined;
+	}
+
+	/**
+	 * The first carriage that stands on a single Jacobs bogey joined to one
+	 * neighbour while it has another neighbour on its other end, or -1. A
+	 * joined Jacobs bogey draws no coupling, so that other carriage would float
+	 * along without anything holding it.
+	 */
+	public static int carriageWithoutCoupling(List<Carriage> carriages, List<Integer> spacing) {
+		boolean[] joined = joinedCouplings(carriages, spacing);
+		for (int i = 1; i < carriages.size() - 1; i++) {
+			Carriage carriage = carriages.get(i);
+			if (!carriage.isOnTwoBogeys() && isJacobs(carriage.leadingBogey()) && (joined[i - 1] || joined[i]))
+				return i;
+		}
+		return -1;
 	}
 
 	public static boolean isJacobs(@Nullable CarriageBogey bogey) {
