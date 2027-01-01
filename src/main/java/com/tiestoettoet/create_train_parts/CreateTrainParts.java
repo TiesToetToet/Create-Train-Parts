@@ -118,7 +118,6 @@ public class CreateTrainParts {
     @SubscribeEvent
     public void onServerStarting(ServerStartingEvent event) {
         // Do something when the server starts
-        LOGGER.info("create_train_parts is starting up on the server side!");
     }
 
     @EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
@@ -126,7 +125,6 @@ public class CreateTrainParts {
         @SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event) {
             // Some client setup code
-            LOGGER.info("create_train_parts is starting up on the client side!");
         }
     }
 }

@@ -458,7 +458,6 @@ public final class CreateTrainPartsStandardRecipeGen extends BaseRecipeProvider 
 	@Override
 	public void buildRecipes(RecipeOutput output) {
 		all.forEach(c -> c.register(output));
-		CreateTrainParts.LOGGER.info("{} registered {} recipe{}", getName(), all.size(), all.size() == 1 ? "" : "s");
 	}
 
 	protected GeneratedRecipe register(GeneratedRecipe recipe) {

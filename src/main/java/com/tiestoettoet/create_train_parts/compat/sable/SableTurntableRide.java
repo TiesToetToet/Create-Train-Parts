@@ -101,7 +101,6 @@ public final class SableTurntableRide {
 			return null;
 		LIVE.add(ride);
 		ride.place(0);
-		CreateTrainParts.LOGGER.info("Track turntable holds {} Sable sub-levels out of physics for its turn", ride.riders.size());
 		return ride;
 	}
 

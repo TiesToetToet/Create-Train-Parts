@@ -227,8 +227,6 @@ public final class SableJacobsJoints {
 		Joint joint = new Joint(handle, a, first.pos(), b, second.pos(), length);
 		JOINTS.add(joint);
 		hold(container, joint);
-		CreateTrainParts.LOGGER.debug("Joined Sable sub-levels {} and {} at a Jacobs bogie", a.getUniqueId(),
-			b.getUniqueId());
 		return true;
 	}
 
