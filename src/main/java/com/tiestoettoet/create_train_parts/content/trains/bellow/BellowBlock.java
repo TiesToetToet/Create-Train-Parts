@@ -31,7 +31,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.AABB;
@@ -51,7 +50,6 @@ import java.lang.reflect.Field;
 import static net.minecraft.world.level.block.Block.box;
 
 public class BellowBlock extends HorizontalDirectionalBlock implements IHaveBigOutline, IBE<BellowBlockEntity> {
-    public static final BooleanProperty VISIBLE = BooleanProperty.create("visible");
     public static final IntegerProperty WIDTH = IntegerProperty.create("width", BellowSize.MIN, BellowSize.MAX);
     public static final IntegerProperty HEIGHT = IntegerProperty.create("height", BellowSize.MIN, BellowSize.MAX);
 
@@ -70,7 +68,6 @@ public class BellowBlock extends HorizontalDirectionalBlock implements IHaveBigO
         this.shapes = buildShapes(size);
         registerDefaultState(stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
-                .setValue(VISIBLE, true)
                 .setValue(WIDTH, size.width())
                 .setValue(HEIGHT, size.height()));
     }
@@ -133,7 +130,6 @@ public class BellowBlock extends HorizontalDirectionalBlock implements IHaveBigO
 
 		return stateForPlacement
 			.setValue(FACING, facing)
-			.setValue(VISIBLE, true)
 			.setValue(WIDTH, size.width())
 			.setValue(HEIGHT, size.height());
 	}
@@ -144,7 +140,7 @@ public class BellowBlock extends HorizontalDirectionalBlock implements IHaveBigO
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, VISIBLE, WIDTH, HEIGHT);
+        builder.add(FACING, WIDTH, HEIGHT);
     }
 
     protected BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level,

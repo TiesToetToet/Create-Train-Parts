@@ -37,15 +37,15 @@ public abstract class ContraptionMixin {
         BlockState state = info.state();
         boolean modified = false;
 
-        if (state.hasProperty(TrainStepBlock.VISIBLE)) {
+        if (state.getBlock() instanceof TrainStepBlock) {
             state = state.setValue(TrainStepBlock.VISIBLE, false);
             modified = true;
         }
-        if (state.hasProperty(TrainSlideBlock.VISIBLE)) {
+        if (state.getBlock() instanceof TrainSlideBlock) {
             state = state.setValue(TrainSlideBlock.VISIBLE, false);
             modified = true;
         }
-        if (state.hasProperty(SlidingWindowBlock.VISIBLE)) {
+        if (state.getBlock() instanceof SlidingWindowBlock) {
             state = state.setValue(SlidingWindowBlock.VISIBLE, false);
             modified = true;
         }
@@ -65,15 +65,15 @@ public abstract class ContraptionMixin {
      */
     @ModifyExpressionValue(method = "addBlocksToWorld", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/contraptions/StructureTransform;apply(Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/block/state/BlockState;"))
     private BlockState modifyStateOnDisassembly(BlockState state) {
-        if (state.hasProperty(TrainStepBlock.VISIBLE)) {
+        if (state.getBlock() instanceof TrainStepBlock) {
             state = state.setValue(TrainStepBlock.VISIBLE, !state.getValue(TrainStepBlock.OPEN))
                     .setValue(TrainStepBlock.POWERED, false);
         }
-        if (state.hasProperty(TrainSlideBlock.VISIBLE)) {
+        if (state.getBlock() instanceof TrainSlideBlock) {
             state = state.setValue(TrainSlideBlock.VISIBLE, !state.getValue(TrainSlideBlock.OPEN))
                     .setValue(TrainSlideBlock.POWERED, false);
         }
-        if (state.hasProperty(SlidingWindowBlock.VISIBLE)) {
+        if (state.getBlock() instanceof SlidingWindowBlock) {
             state = state.setValue(SlidingWindowBlock.VISIBLE, !state.getValue(SlidingWindowBlock.OPEN))
                     .setValue(SlidingWindowBlock.POWERED, false);
         }

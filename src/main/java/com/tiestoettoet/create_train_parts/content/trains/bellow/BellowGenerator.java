@@ -17,7 +17,7 @@ public class BellowGenerator extends SpecialBlockStateGen {
 
     @Override
     protected Property<?>[] getIgnoredProperties() {
-        return new Property<?>[] { BellowBlock.VISIBLE, BellowBlock.WIDTH, BellowBlock.HEIGHT };
+        return new Property<?>[] { BellowBlock.WIDTH, BellowBlock.HEIGHT };
     }
 
     @Override
