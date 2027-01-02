@@ -80,9 +80,15 @@ public class TrackTurntableRenderer extends SafeBlockEntityRenderer<TrackTurntab
 		BlockRenderDispatcher blocks, PoseStack ms, MultiBufferSource buffer) {
 		// the lifted blocks as they stood, so connected textures join among them
 		Map<BlockPos, BlockState> lifted = new HashMap<>();
-		for (TrackTurntableBlockEntity.Piece piece : pieces)
-			lifted.put(be.trackCenter().offset(piece.offset()), piece.state());
-		LiftedBlocks world = new LiftedBlocks(be.getLevel(), lifted);
+		Map<BlockPos, BlockEntity> looks = new HashMap<>();
+		for (TrackTurntableBlockEntity.Piece piece : pieces) {
+			BlockPos from = be.trackCenter().offset(piece.offset());
+			lifted.put(from, piece.state());
+			BlockEntity look = be.lookOf(piece);
+			if (look != null)
+				looks.put(from, look);
+		}
+		LiftedBlocks world = new LiftedBlocks(be.getLevel(), lifted, looks);
 		for (TrackTurntableBlockEntity.Piece piece : pieces) {
 			ms.pushPose();
 			ms.translate(piece.offset().getX() - .5, piece.offset().getY(), piece.offset().getZ() - .5);
@@ -118,7 +124,9 @@ public class TrackTurntableRenderer extends SafeBlockEntityRenderer<TrackTurntab
 			return;
 		}
 		BakedModel model = blocks.getBlockModel(state);
-		ModelData data = model.getModelData(lifted, from, state, ModelData.EMPTY);
+		// a copycat's material, as its block entity gives it
+		BlockEntity look = lifted.getBlockEntity(from);
+		ModelData data = model.getModelData(lifted, from, state, look == null ? ModelData.EMPTY : look.getModelData());
 		int color = Minecraft.getInstance().getBlockColors().getColor(state, level, from, 0);
 		float r = (color >> 16 & 255) / 255f, g = (color >> 8 & 255) / 255f, b = (color & 255) / 255f;
 		for (RenderType type : model.getRenderTypes(state, RandomSource.create(42), data))
@@ -188,11 +196,12 @@ public class TrackTurntableRenderer extends SafeBlockEntityRenderer<TrackTurntab
 	 * The lifted blocks where they stood and nothing else, with the world's
 	 * light and tints: a lifted casing joins the casings lifted with it.
 	 */
-	private record LiftedBlocks(Level level, Map<BlockPos, BlockState> lifted) implements BlockAndTintGetter {
+	private record LiftedBlocks(Level level, Map<BlockPos, BlockState> lifted, Map<BlockPos, BlockEntity> looks)
+		implements BlockAndTintGetter {
 
 		@Override
 		public BlockEntity getBlockEntity(BlockPos pos) {
-			return null;
+			return looks.get(pos);
 		}
 
 		@Override

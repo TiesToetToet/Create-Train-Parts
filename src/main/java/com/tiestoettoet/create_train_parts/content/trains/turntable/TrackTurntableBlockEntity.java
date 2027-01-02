@@ -102,9 +102,15 @@ public class TrackTurntableBlockEntity extends KineticBlockEntity {
 
 	/**
 	 * A lifted block: where it was, from the middle of the track, what it
-	 * was, and, on the server, its block entity's data.
+	 * was, and, on the server, its block entity's data. Its look is what its
+	 * block entity tells the client, as Create's contraptions send it: a
+	 * copycat's material, drawn while it turns.
 	 */
-	record Piece(BlockPos offset, BlockState state, @Nullable CompoundTag data) {
+	record Piece(BlockPos offset, BlockState state, @Nullable CompoundTag data, @Nullable CompoundTag look) {
+
+		Piece(BlockPos offset, BlockState state, @Nullable CompoundTag data) {
+			this(offset, state, data, null);
+		}
 
 		boolean isTrack() {
 			return state.getBlock() instanceof TrackBlock;
@@ -872,7 +878,8 @@ public class TrackTurntableBlockEntity extends KineticBlockEntity {
 				addMarker(center, pos, state);
 				letGoOfTrack(pos);
 			}
-			lifted.add(new Piece(offset, state, be == null ? null : be.saveWithFullMetadata()));
+			lifted.add(new Piece(offset, state, be == null ? null : be.saveWithFullMetadata(),
+				be == null ? null : be.getUpdateTag()));
 		}
 		for (boolean brittles : new boolean[] { true, false })
 			for (Piece piece : lifted) {
@@ -1096,7 +1103,7 @@ public class TrackTurntableBlockEntity extends KineticBlockEntity {
 					data = data.copy();
 					if (now.contains("Migrate"))
 						data.put("Migrate", now.getCompound("Migrate"));
-					carried.set(i, new Piece(piece.offset(), piece.state(), data));
+					carried.set(i, new Piece(piece.offset(), piece.state(), data, piece.look()));
 				}
 				level.removeBlockEntity(pos);
 				level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_MOVE_BY_PISTON
@@ -1201,6 +1208,31 @@ public class TrackTurntableBlockEntity extends KineticBlockEntity {
 
 	List<Piece> carried() {
 		return carried;
+	}
+
+	/** On the client, the block entities the lifted blocks are drawn with, made from their looks. */
+	private final Map<BlockPos, Map.Entry<Piece, BlockEntity>> looks = new HashMap<>();
+
+	/**
+	 * A lifted block's block entity as the client knew it, standing where it
+	 * was lifted from, so a copycat keeps its material while it turns; made
+	 * again only when the piece changes. Null for one with none.
+	 */
+	@Nullable
+	BlockEntity lookOf(Piece piece) {
+		if (piece.look() == null || !(piece.state().getBlock() instanceof net.minecraft.world.level.block.EntityBlock block))
+			return null;
+		BlockPos pos = trackCenter().offset(piece.offset());
+		Map.Entry<Piece, BlockEntity> known = looks.get(pos);
+		if (known != null && known.getKey().equals(piece))
+			return known.getValue();
+		BlockEntity be = block.newBlockEntity(pos, piece.state());
+		if (be != null) {
+			be.setLevel(level);
+			be.handleUpdateTag(piece.look().copy());
+		}
+		looks.put(pos, new java.util.AbstractMap.SimpleEntry<>(piece, be));
+		return be;
 	}
 
 	/** How far the top of the bearing is turned, in degrees. */
@@ -1465,6 +1497,8 @@ public class TrackTurntableBlockEntity extends KineticBlockEntity {
 			pieceTag.put("State", NbtUtils.writeBlockState(piece.state()));
 			if (!clientPacket && piece.data() != null)
 				pieceTag.put("Data", piece.data());
+			if (piece.look() != null)
+				pieceTag.put("Look", piece.look());
 			pieceList.add(pieceTag);
 		}
 		tag.put("Pieces", pieceList);
@@ -1532,6 +1566,8 @@ public class TrackTurntableBlockEntity extends KineticBlockEntity {
 			pieceTag.put("State", NbtUtils.writeBlockState(piece.state()));
 			if (!clientPacket && piece.data() != null)
 				pieceTag.put("Data", piece.data());
+			if (piece.look() != null)
+				pieceTag.put("Look", piece.look());
 			tags.add(pieceTag);
 		}
 		return tags;
@@ -1543,7 +1579,8 @@ public class TrackTurntableBlockEntity extends KineticBlockEntity {
 			CompoundTag pieceTag = (CompoundTag) t;
 			list.add(new Piece(NbtUtils.readBlockPos(pieceTag.getCompound("Offset")),
 				NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), pieceTag.getCompound("State")),
-				pieceTag.contains("Data") ? pieceTag.getCompound("Data") : null));
+				pieceTag.contains("Data") ? pieceTag.getCompound("Data") : null,
+				pieceTag.contains("Look") ? pieceTag.getCompound("Look") : null));
 		}
 		return list;
 	}
@@ -1566,11 +1603,14 @@ public class TrackTurntableBlockEntity extends KineticBlockEntity {
 			CompoundTag pieceTag = (CompoundTag) t;
 			pieces.add(new Piece(NbtUtils.readBlockPos(pieceTag.getCompound("Offset")),
 				NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), pieceTag.getCompound("State")),
-				pieceTag.contains("Data") ? pieceTag.getCompound("Data") : null));
+				pieceTag.contains("Data") ? pieceTag.getCompound("Data") : null,
+				pieceTag.contains("Look") ? pieceTag.getCompound("Look") : null));
 		}
 		collisionCache = null;
 		carried.clear();
 		carried.addAll(readPieces(tag.getList("Carried", Tag.TAG_COMPOUND)));
+		if (carried.isEmpty())
+			looks.clear();
 		carriedAngle = tag.getFloat("CarriedAngle");
 		restAngle = tag.getFloat("RestAngle");
 		active = tag.getBoolean("Active");
