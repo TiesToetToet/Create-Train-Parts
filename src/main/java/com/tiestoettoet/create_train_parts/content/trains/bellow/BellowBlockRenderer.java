@@ -1,6 +1,6 @@
 package com.tiestoettoet.create_train_parts.content.trains.bellow;
 
-import com.tiestoettoet.create_train_parts.compat.sable.SableBellowConnections;
+import com.tiestoettoet.create_train_parts.compat.sable.SableBellowConnectionsClient;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -48,7 +48,7 @@ public class BellowBlockRenderer implements BlockEntityRenderer<BellowBlockEntit
 		// The arrow only guides placement, so it is left out of contraptions,
 		// which render their block entities against a virtual level, and of
 		// bellows connected across Sable sub-levels.
-		if (!(be.getLevel() instanceof VirtualRenderWorld) && !SableBellowConnections.isConnectedOnClient(be))
+		if (!(be.getLevel() instanceof VirtualRenderWorld) && !SableBellowConnectionsClient.isConnectedOnClient(be))
 			part(AllPartialModels.BELLOW_ARROW, state, facing, 0, 1/16f, 1, 1, 1, light, ms, vb);
 
 		float innerBarScale = (width > 1) ? (16.0f / 15.95f) : 1.0f;

@@ -10,7 +10,7 @@ import com.simibubi.create.content.contraptions.actors.seat.ContraptionPlayerPas
 import com.simibubi.create.content.contraptions.actors.trainControls.ControlsHandler;
 import com.simibubi.create.content.kinetics.fan.AirCurrent;
 import com.simibubi.create.content.redstone.link.controller.LinkedControllerClientHandler;
-import com.tiestoettoet.create_train_parts.compat.sable.SableBellowConnections;
+import com.tiestoettoet.create_train_parts.compat.sable.SableBellowConnectionsClient;
 import net.createmod.catnip.animation.AnimationTickHolder;
 import net.createmod.catnip.render.DefaultSuperRenderTypeBuffer;
 import net.createmod.catnip.render.SuperRenderTypeBuffer;
@@ -76,7 +76,7 @@ public class ClientEvents {
         Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera()
                 .getPosition();
 
-        SableBellowConnections.renderAll(ms, buffer, camera, AnimationTickHolder.getPartialTicks());
+        SableBellowConnectionsClient.renderAll(ms, buffer, camera, AnimationTickHolder.getPartialTicks());
 
         buffer.draw();
         RenderSystem.enableCull();

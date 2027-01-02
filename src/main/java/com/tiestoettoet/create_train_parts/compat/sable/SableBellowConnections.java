@@ -10,22 +10,14 @@ import java.util.WeakHashMap;
 
 import org.jetbrains.annotations.Nullable;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.tiestoettoet.create_train_parts.content.trains.bellow.BellowBlock;
 import com.tiestoettoet.create_train_parts.content.trains.bellow.BellowBlockEntity;
-import com.tiestoettoet.create_train_parts.content.trains.entity.BellowRenderer;
 import com.tiestoettoet.create_train_parts.foundation.collision.BellowCollisionGeometry;
 import com.tiestoettoet.create_train_parts.foundation.collision.BellowSize;
 
-import dev.ryanhcode.sable.companion.ClientSubLevelAccess;
 import dev.ryanhcode.sable.companion.SableCompanion;
 import dev.ryanhcode.sable.companion.SubLevelAccess;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
@@ -42,7 +34,8 @@ import net.neoforged.fml.ModList;
  * The curve is drawn on the client, and each bellow gives entities a floor,
  * walls and roof up to the middle of the passage, see {@link #passageShape}.
  * Without Sable installed the companion finds no sub-levels and this does
- * nothing.
+ * nothing. The drawing is in {@link SableBellowConnectionsClient}: this class
+ * is also loaded on dedicated servers, so it must not touch client classes.
  */
 public final class SableBellowConnections {
 
@@ -68,13 +61,10 @@ public final class SableBellowConnections {
     private static final double MIDDLE_GAP = 1 / 32.0;
 
     // The integrated server ticks on its own thread, so each side keeps its own.
-    private static final Set<BellowBlockEntity> CLIENT_LOADED = Collections.newSetFromMap(new WeakHashMap<>());
+    static final Set<BellowBlockEntity> CLIENT_LOADED = Collections.newSetFromMap(new WeakHashMap<>());
     private static final Set<BellowBlockEntity> SERVER_LOADED = Collections.newSetFromMap(new WeakHashMap<>());
 
     private static Boolean sableLoaded;
-
-    /** Bellows the client drew a passage from in the last frame. */
-    private static final Set<BellowBlockEntity> CLIENT_CONNECTED = Collections.newSetFromMap(new WeakHashMap<>());
 
     /** The connected pairs of each level, worked out at most once a tick. */
     private static final Map<Level, Passages> PASSAGES = Collections.synchronizedMap(new WeakHashMap<>());
@@ -106,7 +96,7 @@ public final class SableBellowConnections {
     private SableBellowConnections() {
     }
 
-    private record PlacedBellow(BellowBlockEntity be, UUID subLevel, Vec3 position, Vec3 outward, Vec3 up,
+    record PlacedBellow(BellowBlockEntity be, UUID subLevel, Vec3 position, Vec3 outward, Vec3 up,
             BellowSize size) {
     }
 
@@ -214,7 +204,7 @@ public final class SableBellowConnections {
                 Math.max(a.x, b.x), yMax, Math.max(a.z, b.z));
     }
 
-    private static PlacedBellow place(BellowBlockEntity be, SubLevelAccess subLevel, Pose3dc pose) {
+    static PlacedBellow place(BellowBlockEntity be, SubLevelAccess subLevel, Pose3dc pose) {
         Direction facing = be.getBlockState().getValue(BellowBlock.FACING);
         // The frame sits on the face opposite the block's facing.
         Vec3 localOutward = Vec3.atLowerCornerOf(facing.getOpposite().getNormal());
@@ -225,64 +215,6 @@ public final class SableBellowConnections {
                 pose.transformNormal(localOutward).normalize(),
                 pose.transformNormal(new Vec3(0, 1, 0)).normalize(),
                 be.getSize());
-    }
-
-    public static void renderAll(PoseStack ms, MultiBufferSource buffer, Vec3 camera, float partialTicks) {
-        CLIENT_CONNECTED.clear();
-        Level level = Minecraft.getInstance().level;
-        if (level == null || CLIENT_LOADED.isEmpty())
-            return;
-
-        List<PlacedBellow> bellows = findBellows(level, partialTicks);
-        if (bellows.size() < 2)
-            return;
-
-        VertexConsumer vb = buffer.getBuffer(RenderType.solid());
-        for (int i = 0; i < bellows.size(); i++) {
-            PlacedBellow first = bellows.get(i);
-            PlacedBellow second = closestPartner(first, bellows);
-            if (second == null)
-                continue;
-            // Both ends find each other, so only one of them draws the curve.
-            int j = bellows.indexOf(second);
-            if (j < i || closestPartner(second, bellows) != first)
-                continue;
-            CLIENT_CONNECTED.add(first.be());
-            CLIENT_CONNECTED.add(second.be());
-            if (!first.position().closerThan(camera, 64))
-                continue;
-
-            Vec3 middle = first.position().add(second.position()).scale(0.5);
-            int light = LevelRenderer.getLightColor(level, BlockPos.containing(middle));
-            BellowRenderer.renderSegments(
-                    BellowCollisionGeometry.buildSegments(first.position(), first.outward(), first.up(),
-                            second.position(), second.outward(), second.up(), first.size()),
-                    camera, light, ms, vb);
-        }
-    }
-
-    private static List<PlacedBellow> findBellows(Level level, float partialTicks) {
-        List<PlacedBellow> bellows = new ArrayList<>();
-        for (BellowBlockEntity be : CLIENT_LOADED) {
-            if (be.isRemoved() || be.getLevel() != level)
-                continue;
-            ClientSubLevelAccess subLevel = SableCompanion.INSTANCE.getContainingClient(be);
-            if (subLevel == null)
-                continue;
-
-            // Matches the pose Sable draws the sub-level with, so the curve
-            // stays attached to the frames between ticks.
-            bellows.add(place(be, subLevel, subLevel.renderPose(partialTicks)));
-        }
-        return bellows;
-    }
-
-    /**
-     * Whether the client drew a passage from this bellow, which then needs no
-     * arrow to show where to put the other one.
-     */
-    public static boolean isConnectedOnClient(BellowBlockEntity be) {
-        return CLIENT_CONNECTED.contains(be);
     }
 
     /**
@@ -358,7 +290,7 @@ public final class SableBellowConnections {
         return point.distanceTo(from.add(line.scale(t)));
     }
 
-    private static PlacedBellow closestPartner(PlacedBellow bellow, List<PlacedBellow> candidates) {
+    static PlacedBellow closestPartner(PlacedBellow bellow, List<PlacedBellow> candidates) {
         PlacedBellow closest = null;
         double closestDistanceSqr = MAX_CONNECTION_DISTANCE * MAX_CONNECTION_DISTANCE;
 
